@@ -1,0 +1,2312 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>헥사 에테르 (Hexa Aether)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0b1120;
+      color: #f8fafc;
+    }
+    #appRoot {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+    }
+    .panel-glass {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.94) 0%, rgba(10, 15, 28, 0.96) 100%);
+      border-color: rgba(251, 191, 36, 0.28);
+      backdrop-filter: blur(8px);
+    }
+    .game-btn {
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    .game-btn:active:not(:disabled) { transform: scale(0.95); }
+    .game-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    #hexCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+    #hexCanvas:active { cursor: grabbing; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(15,23,42,0.5); }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(217,119,6,0.6); border-radius: 999px; }
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.65); }
+      50% { box-shadow: 0 0 0 6px rgba(251, 191, 36, 0); }
+    }
+    .tut-pulse { animation: pulseBorder 1.6s infinite; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.22s ease-out; }
+  </style>
+</head>
+<body>
+  <div id="appRoot">
+    <!-- 오류 배너 (예외 발생 시에만 표시) -->
+    <div id="errorBanner" class="hidden fixed top-2 left-2 right-2 z-[100] bg-rose-900/95 border border-rose-400 text-rose-100 text-xs font-bold px-3 py-2 rounded-xl shadow-2xl"></div>
+
+    <!-- 1. 상단 상태 바 -->
+    <header class="panel-glass border-b px-2.5 py-1.5 sm:px-4 sm:py-2 flex items-center justify-between gap-1.5 shrink-0 z-20">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <span id="turnText" class="text-[11px] sm:text-xs font-black text-amber-300 bg-slate-800/90 px-2 py-0.5 rounded-lg border border-amber-400/30 whitespace-nowrap">턴 1</span>
+        <span id="timeBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-400 text-amber-950 whitespace-nowrap">☀️ 낮(3)</span>
+        <span id="phaseBadge" class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-600 text-white whitespace-nowrap">내 턴</span>
+      </div>
+
+      <div class="hidden md:flex items-center gap-2 text-xs font-bold">
+        <span class="bg-blue-950/90 border border-blue-500/40 px-2 py-0.5 rounded-lg text-blue-200" id="desktopPlayerStat">🔵 HP 20 · MP 10 · 💎 1</span>
+        <span class="bg-red-950/90 border border-red-500/40 px-2 py-0.5 rounded-lg text-red-200" id="desktopAiStat">🔴 AI · 💎 1</span>
+      </div>
+
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <button id="openAssetsBtn" class="game-btn bg-slate-800 text-emerald-300 text-[11px] font-bold px-2 py-1 rounded-lg border border-emerald-400/35 whitespace-nowrap" title="외부 에셋 현황">🖼️ <span id="assetCountMini">0/28</span></button>
+        <button id="resetCamBtn" class="game-btn bg-slate-800 text-amber-200 text-[11px] font-bold px-2 py-1 rounded-lg border border-amber-400/30" title="시점 초기화">🎯</button>
+        <button id="endTurnBtn" class="game-btn bg-amber-500 text-slate-950 text-[11px] sm:text-xs font-black px-2.5 sm:px-3 py-1 rounded-lg">턴 종료</button>
+        <button id="openHubBtn" class="game-btn bg-slate-700 text-slate-100 text-[11px] sm:text-xs font-bold px-2 py-1 rounded-lg border border-slate-500">허브</button>
+      </div>
+    </header>
+
+    <!-- 모바일 2줄 요약 바 + OA 턴 큐 타임라인 -->
+    <div class="panel-glass border-b px-2.5 py-1 flex items-center justify-between gap-2 text-[10px] sm:text-[11px] font-bold shrink-0 z-10">
+      <div class="md:hidden text-blue-300 whitespace-nowrap" id="mobilePlayerStat">🔵 HP 20 · MP 10 · 💎 1</div>
+      <div id="oaTimeline" class="flex items-center gap-1 overflow-x-auto no-scrollbar min-w-0 flex-1"></div>
+      <div class="md:hidden text-amber-300 whitespace-nowrap" id="mobileShardStat">✨ 0</div>
+      <div class="hidden sm:block text-amber-200 whitespace-nowrap" id="mapTraitBadge"></div>
+    </div>
+
+    <!-- 2. 메인 캔버스 영역 -->
+    <main class="relative flex-1 min-h-0 overflow-hidden bg-slate-950">
+      <canvas id="hexCanvas"></canvas>
+
+      <!-- 상단 배너 & 실시간 전투 미리보기 배지 -->
+      <div class="pointer-events-none absolute top-2 left-2 right-2 flex flex-wrap items-center justify-between gap-1.5 z-10">
+        <div id="modeBanner" class="bg-slate-950/80 text-amber-200 text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full border border-amber-400/30 backdrop-blur-sm">
+          탭: 선택/이동/공격 · 드래그: 이동 · 핀치/휠: 줌
+        </div>
+        <div id="previewBadge" class="hidden bg-slate-950/95 text-slate-100 text-[10px] sm:text-xs font-bold px-2.5 py-1 rounded-xl border border-amber-400/70 shadow-lg"></div>
+      </div>
+
+      <!-- 상시 노출 4속성 상성표 UI -->
+      <div id="elementChart" class="pointer-events-none absolute top-11 right-2 z-10 panel-glass border border-amber-400/40 rounded-xl px-2.5 py-1.5 text-[10px] sm:text-[11px] shadow-lg">
+        <div class="font-black text-amber-300 text-center mb-0.5 tracking-tight">4속성 상성 (+30% / -20%)</div>
+        <div class="flex items-center gap-1 font-bold text-slate-100 whitespace-nowrap">
+          <span class="text-lime-400">🌿땅</span><span class="text-slate-400">▸</span>
+          <span class="text-sky-400">💧물</span><span class="text-slate-400">▸</span>
+          <span class="text-rose-400">🔥불</span><span class="text-slate-400">▸</span>
+          <span class="text-purple-300">🌪️하늘</span><span class="text-slate-400">▸</span>
+          <span class="text-lime-400">🌿</span>
+        </div>
+      </div>
+
+      <!-- 5단계 인터랙티브 튜토리얼 카드 -->
+      <div id="tutorialCard" class="hidden absolute top-[104px] sm:top-11 left-2 right-2 sm:right-auto sm:max-w-[320px] z-20 fade-up">
+        <div class="panel-glass tut-pulse rounded-xl p-2.5 border border-amber-400/80">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <div class="flex items-center gap-1.5">
+              <span id="tutBadge" class="bg-amber-500 text-slate-950 text-[10px] font-black px-1.5 py-0.5 rounded-full">1/5</span>
+              <span id="tutTitle" class="text-xs font-black text-amber-200">이동하기</span>
+            </div>
+            <button id="tutSkipBtn" class="game-btn text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600">건너뛰기</button>
+          </div>
+          <p id="tutDesc" class="text-[11px] text-slate-200 leading-snug"></p>
+        </div>
+      </div>
+
+      <!-- 6방향 시선(Facing) 수동 선택 바 -->
+      <div id="facingBar" class="hidden absolute bottom-[116px] sm:bottom-2 left-1/2 -translate-x-1/2 z-20 panel-glass border border-amber-400/70 rounded-2xl px-3 py-2 flex flex-col items-center gap-1.5 shadow-2xl fade-up">
+        <span class="text-[11px] font-black text-amber-300">바라볼 방향(시선) 선택</span>
+        <div class="flex items-center gap-1.5">
+          <button data-dir="2" class="facing-btn game-btn bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-xs font-bold px-2.5 py-1 rounded-lg border border-slate-600">↖</button>
+          <button data-dir="1" class="facing-btn game-btn bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-xs font-bold px-2.5 py-1 rounded-lg border border-slate-600">↗</button>
+          <button data-dir="0" class="facing-btn game-btn bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-xs font-bold px-2.5 py-1 rounded-lg border border-slate-600">→</button>
+          <button data-dir="5" class="facing-btn game-btn bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-xs font-bold px-2.5 py-1 rounded-lg border border-slate-600">↘</button>
+          <button data-dir="4" class="facing-btn game-btn bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-xs font-bold px-2.5 py-1 rounded-lg border border-slate-600">↙</button>
+          <button data-dir="3" class="facing-btn game-btn bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-xs font-bold px-2.5 py-1 rounded-lg border border-slate-600">←</button>
+        </div>
+      </div>
+
+      <!-- 우측 하단 인터랙티브 미니맵 -->
+      <div id="minimapWrap" class="absolute bottom-2 right-2 z-10 rounded-xl border border-amber-400/40 bg-slate-950/85 p-1 shadow-xl">
+        <canvas id="minimapCanvas" width="96" height="86" class="block rounded-lg sm:w-[120px] sm:h-[106px] cursor-pointer"></canvas>
+      </div>
+    </main>
+
+    <!-- 3. 하단 액션 바 -->
+    <footer class="panel-glass border-t px-2.5 py-2 shrink-0 z-20 flex flex-col gap-1.5">
+      <div class="flex items-center justify-between gap-2 min-w-0">
+        <div id="selectedInfo" class="text-[11px] sm:text-xs text-slate-200 leading-tight flex-1 min-w-0 font-medium">
+          유닛을 탭해 능력치와 이동/공격 범위를 확인하세요.
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="skillBtn" class="hidden game-btn bg-violet-600 hover:bg-violet-500 text-white text-[11px] font-black px-2.5 py-1 rounded-lg border border-violet-300/50 whitespace-nowrap"></button>
+          <button id="cancelModeBtn" class="hidden game-btn bg-slate-600 text-white text-[11px] font-bold px-2 py-1 rounded-lg whitespace-nowrap">취소</button>
+          <button id="toggleSummonBtn" class="game-btn bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg border border-emerald-400/40 whitespace-nowrap">소환 ▼</button>
+        </div>
+      </div>
+      <div id="summonDrawer" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+    </footer>
+  </div>
+
+  <!-- 4. 타이틀 / 허브 모달 -->
+  <div id="hubModal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-4">
+    <div class="panel-glass border border-amber-400/40 rounded-2xl w-full max-w-3xl max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 border-b border-slate-700/80 flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h1 class="text-base sm:text-xl font-black text-amber-300 tracking-tight">⚔️ 헥사 에테르 <span class="text-xs font-medium text-slate-400">Hexa Aether</span></h1>
+          <p class="text-[11px] text-slate-400">HD-2D 픽셀아트 헥사 전술 RPG · 모바일/PC 완벽 대응</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="hubShardCount" class="text-xs font-black text-amber-300 bg-amber-950/80 border border-amber-400/40 px-2.5 py-1 rounded-xl">✨ 0</span>
+          <button id="closeHubBtn" class="hidden game-btn bg-slate-700 text-slate-100 text-xs font-bold px-2.5 py-1 rounded-lg">닫기</button>
+        </div>
+      </div>
+
+      <div class="flex border-b border-slate-700/80 shrink-0">
+        <button data-tab="campaign" class="hub-tab flex-1 py-2.5 text-xs sm:text-sm font-black border-b-2 border-amber-400 text-amber-300 bg-slate-900/50">캠페인 (1~5장)</button>
+        <button data-tab="free" class="hub-tab flex-1 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400">프리 배틀</button>
+        <button data-tab="shop" class="hub-tab flex-1 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400">마정석 상점</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto custom-scroll p-3 sm:p-4">
+        <!-- 캠페인 탭 -->
+        <div id="tab-campaign" class="space-y-3">
+          <div>
+            <div class="text-xs font-bold text-amber-300 mb-1.5">플레이할 마스터 선택 (8종)</div>
+            <div id="campaignMasterGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-amber-300 mb-1.5">스테이지 선택</div>
+            <div id="stageList" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- 프리 배틀 탭 -->
+        <div id="tab-free" class="hidden space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-slate-900/60 p-3 rounded-xl border border-slate-700">
+            <div>
+              <label class="block text-[11px] font-bold text-amber-300 mb-1">맵 프리셋 (6종 · 고유 특성)</label>
+              <select id="freeMapSelect" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-100"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-amber-300 mb-1">맵 크기</label>
+              <select id="freeSizeSelect" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-100">
+                <option value="4">소형 (R=4 · 61타일)</option>
+                <option value="6" selected>중형 (R=6 · 127타일)</option>
+                <option value="7">대형 (R=7 · 169타일)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-amber-300 mb-1">상대 AI 마스터</label>
+              <select id="freeAiSelect" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-100"></select>
+            </div>
+          </div>
+          <div id="freeMapTraitDesc" class="text-[11px] text-amber-200 bg-slate-900/70 border border-amber-400/25 px-3 py-2 rounded-xl"></div>
+          <div>
+            <div class="text-xs font-bold text-amber-300 mb-1.5">내 마스터 선택 (8종)</div>
+            <div id="freeMasterGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button id="startTutBtn" class="game-btn bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl border border-emerald-400/40">🎓 튜토리얼</button>
+            <button id="startFreeBtn" class="game-btn bg-amber-500 text-slate-950 text-xs sm:text-sm font-black px-6 py-2 rounded-xl">전투 시작 →</button>
+          </div>
+        </div>
+
+        <!-- 마정석 강화 상점 탭 -->
+        <div id="tab-shop" class="hidden space-y-3">
+          <div class="flex items-center justify-between bg-slate-900/70 p-2.5 rounded-xl border border-slate-700">
+            <span class="text-xs text-slate-300 font-medium">캠페인/전투 보상으로 영구 강화 (`localStorage` 자동 저장)</span>
+            <button id="resetMetaBtn" class="game-btn bg-rose-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">100% 환불 초기화</button>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-amber-300 mb-1.5">마스터 공명 강화</div>
+            <div id="shopMasterList" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-amber-300 mb-1.5">4속성 소환수 제단</div>
+            <div id="shopElementList" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-amber-300 mb-1.5">전투 유물 (1개 장착)</div>
+            <div id="shopRelicList" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 컷신 대사 오버레이 -->
+  <div id="dialogueOverlay" class="hidden fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-[2px] flex items-end justify-center p-3 sm:p-5">
+    <div class="panel-glass border-2 border-amber-400/70 rounded-2xl w-full max-w-2xl p-4 shadow-2xl fade-up">
+      <div class="flex items-center justify-between mb-1.5">
+        <span id="dlgSpeaker" class="text-xs sm:text-sm font-black text-amber-300">내레이션</span>
+        <span id="dlgProgress" class="text-[11px] text-slate-400">1 / 3</span>
+      </div>
+      <p id="dlgText" class="text-xs sm:text-sm text-slate-100 leading-relaxed min-h-[42px]"></p>
+      <div class="mt-3 flex items-center justify-end gap-2">
+        <button id="dlgSkipBtn" class="game-btn text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-700 text-slate-200">건너뛰기</button>
+        <button id="dlgNextBtn" class="game-btn text-xs font-black px-4 py-1.5 rounded-lg bg-amber-500 text-slate-950">다음 ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. 승리/패배 모달 -->
+  <div id="resultModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="panel-glass border-2 border-amber-400/70 rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl fade-up">
+      <div id="resIcon" class="text-5xl mb-2">🏆</div>
+      <h2 id="resTitle" class="text-2xl font-black text-amber-300 mb-1">승리!</h2>
+      <p id="resDesc" class="text-xs sm:text-sm text-slate-200 mb-4"></p>
+      <button id="resHubBtn" class="game-btn w-full bg-amber-500 text-slate-950 font-black py-2.5 rounded-xl text-sm">허브로 돌아가기</button>
+    </div>
+  </div>
+
+  <!-- 7. 외부 에셋(SpriteManager) 현황 모달 -->
+  <div id="assetModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+    <div class="panel-glass border border-emerald-400/45 rounded-2xl w-full max-w-lg max-h-[86dvh] flex flex-col overflow-hidden shadow-2xl fade-up">
+      <div class="px-4 py-3 border-b border-slate-700/80 flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h2 class="text-sm sm:text-base font-black text-emerald-300">🖼️ 외부 에셋 로더 (SpriteManager)</h2>
+          <p class="text-[11px] text-slate-400">이미지 미존재 시 내장 2D 도트/절차적 그래픽으로 자동 폴백</p>
+        </div>
+        <button id="closeAssetBtn" class="game-btn bg-slate-700 text-slate-100 text-xs font-bold px-2.5 py-1 rounded-lg">닫기</button>
+      </div>
+      <div id="assetModalBody" class="flex-1 overflow-y-auto custom-scroll p-3.5 space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    function showError(err) {
+      const banner = document.getElementById('errorBanner');
+      if (banner) {
+        banner.textContent = '초기화/실행 오류: ' + (err && err.message ? err.message : String(err));
+        banner.classList.remove('hidden');
+      }
+      console.error(err);
+    }
+
+    // ============================================================
+    // 1. 상수 · 마스터 · 소환수 · 6종 맵 테마/특성 · 캠페인
+    // ============================================================
+    const HEX_DIRS = [
+      { q: 1, r: 0 }, { q: 1, r: -1 }, { q: 0, r: -1 },
+      { q: -1, r: 0 }, { q: -1, r: 1 }, { q: 0, r: 1 }
+    ];
+    const DIR_ANGLES = [0, -Math.PI / 3, (-2 * Math.PI) / 3, Math.PI, (2 * Math.PI) / 3, Math.PI / 3];
+
+    const ELEMENTS = {
+      earth: { name: '땅', icon: '🌿', color: '#84cc16', beats: 'water' },
+      water: { name: '물', icon: '💧', color: '#38bdf8', beats: 'fire' },
+      fire:  { name: '불', icon: '🔥', color: '#f87171', beats: 'air' },
+      air:   { name: '하늘', icon: '🌪️', color: '#c084fc', beats: 'earth' },
+      none:  { name: '무', icon: '⚔️', color: '#e2e8f0', beats: null }
+    };
+
+    const MASTER_CLASSES = [
+      { id: 'warlord',  name: '워로드',  charName: '가렌',   emoji: '🛡️', hp: 24, mp: 20, atk: 10, def: 8, range: 1, move: 3, spd: 6, skillId: 'iron_cry',         skillName: '철벽의 함성', passive: '인접 아군 받는 피해 -1' },
+      { id: 'summoner', name: '서머너',  charName: '엘라',   emoji: '🧙‍♀️', hp: 18, mp: 34, atk: 5,  def: 5, range: 1, move: 3, spd: 7, skillId: 'aether_resonance', skillName: '에테르 공명', passive: '소환 MP -1' },
+      { id: 'thief',    name: '시프',    charName: '카이',   emoji: '🗡️', hp: 20, mp: 24, atk: 8,  def: 6, range: 1, move: 4, spd: 9, skillId: 'shadow_leap',      skillName: '그림자 도약', passive: '점령 시 HP+3 MP+2' },
+      { id: 'paladin',  name: '팔라딘',  charName: '세라피나', emoji: '⚜️', hp: 22, mp: 26, atk: 7, def: 9, range: 1, move: 3, spd: 5, skillId: 'healing_light',    skillName: '치유의 빛',   passive: '턴 시작 인접 치유 +2' },
+      { id: 'mage',     name: '메이지',  charName: '발타자르', emoji: '🔮', hp: 17, mp: 32, atk: 4, def: 4, range: 2, move: 3, spd: 6, skillId: 'arcane_nova',      skillName: '아케인 노바', passive: '상성 배율 +0.1' },
+      { id: 'ranger',   name: '레인저',  charName: '리네아', emoji: '🏹', hp: 19, mp: 24, atk: 9,  def: 5, range: 2, move: 3, spd: 8, skillId: 'piercing_arrow',   skillName: '관통 화살',   passive: '고지대 사거리+1' },
+      { id: 'assassin', name: '어쌔신',  charName: '녹스',   emoji: '🥷', hp: 18, mp: 22, atk: 11, def: 4, range: 1, move: 4, spd: 10, skillId: 'backstab_ambush', skillName: '배후 강습',   passive: '후면 배율 1.55x' },
+      { id: 'eclipse',  name: '이클립스', charName: '솔라리스', emoji: '🌒', hp: 20, mp: 30, atk: 6, def: 6, range: 2, move: 3, spd: 7, skillId: 'eclipse_shift',    skillName: '일식/월식',   passive: '교대 시 MP+3' }
+    ];
+
+    const SUMMON_DEFS = [
+      { id: 'goblin',  name: '고블린',   element: 'earth', cost: 4,  upkeep: 1, hp: 10, atk: 5,  def: 6,  range: 1, move: 3, spd: 7, isFlying: false, knockback: false, emoji: '🪨' },
+      { id: 'golem',   name: '골렘',     element: 'earth', cost: 10, upkeep: 2, hp: 18, atk: 9,  def: 10, range: 1, move: 2, spd: 4, isFlying: false, knockback: true,  emoji: '🗿' },
+      { id: 'nix',     name: '닉스',     element: 'water', cost: 5,  upkeep: 1, hp: 9,  atk: 5,  def: 4,  range: 2, move: 3, spd: 6, isFlying: false, knockback: false, emoji: '🧜' },
+      { id: 'undine',  name: '운디네',   element: 'water', cost: 11, upkeep: 2, hp: 15, atk: 8,  def: 6,  range: 2, move: 3, spd: 6, isFlying: false, knockback: false, emoji: '🌊' },
+      { id: 'imp',     name: '임프',     element: 'fire',  cost: 5,  upkeep: 1, hp: 8,  atk: 7,  def: 3,  range: 1, move: 3, spd: 8, isFlying: false, knockback: false, emoji: '😈' },
+      { id: 'ifrit',   name: '이프리트', element: 'fire',  cost: 12, upkeep: 3, hp: 16, atk: 12, def: 5,  range: 1, move: 3, spd: 7, isFlying: false, knockback: true,  emoji: '🔥' },
+      { id: 'harpy',   name: '하피',     element: 'air',   cost: 6,  upkeep: 1, hp: 9,  atk: 6,  def: 4,  range: 1, move: 4, spd: 9, isFlying: true,  knockback: false, emoji: '🦅' },
+      { id: 'griffin', name: '그리핀',   element: 'air',   cost: 11, upkeep: 2, hp: 15, atk: 10, def: 6,  range: 1, move: 4, spd: 8, isFlying: true,  knockback: false, emoji: '🪽' }
+    ];
+
+    const RELICS = [
+      { id: 'hourglass', name: '황혼의 모래시계', cost: 50, desc: '낮/밤 전환 시 마스터 MP +2' },
+      { id: 'charm',     name: '마정석의 부적',   cost: 60, desc: '시작 시 인접 마정석 점령' },
+      { id: 'shield',    name: '수호자의 방패',   cost: 50, desc: '치명타 1회 HP 1로 생존' }
+    ];
+
+    const TUT_STEPS = [
+      { title: '이동하기', desc: '노란 화살표가 뜬 유닛 차례입니다. 파란색 타일을 탭해 이동하고 [턴 종료]를 누르세요.' },
+      { title: '마정석 점령', desc: '속도가 빠른 유닛부터 차례가 옵니다(상단 순서 참고). 마정석 위로 이동해 점령하세요.' },
+      { title: '정령 소환', desc: '마스터 차례에 하단 [소환] 바에서 정령을 고르고 초록색 타일에 소환하세요.' },
+      { title: '전투와 시선', desc: '적을 공격하면 측면/후면 보너스를 얻습니다. 행동 후 시선을 지정해 보세요.' },
+      { title: '고유 스킬', desc: '마스터 차례에 보라색 [스킬] 버튼을 써 보세요!' }
+    ];
+
+    // 6종 HD-2D 테마 & 고유 맵 기믹
+    const MAP_PRESETS = {
+      plains: {
+        id: 'plains', name: '평원의 결투장', cycle: 3,
+        traitTitle: '바람의 길', traitDesc: '흙길(road) 타일 이동 시 이동 비용 -0.5',
+        palette: {
+          daySky: [[124, 179, 224], [190, 224, 232], [244, 226, 174], [164, 146, 98]],
+          nightSky: [[22, 30, 56], [42, 54, 88], [64, 72, 102], [24, 28, 44]],
+          grass: ['#7ea349', '#4f682b'], road: ['#d4a44f', '#8c6228'], water: ['#4ca6c9', '#255c78'], stone: ['#a49a86', '#5e564a']
+        },
+        build(q, r, R) {
+          const d = hexDist({ q, r }, { q: 0, r: 0 });
+          const h = d === 0 ? 2 : (d <= Math.floor(R / 2) ? 1 : ((q + r) % 2 === 0 ? 1 : 0));
+          const isRoad = r === 0 && Math.abs(q) <= R - 1;
+          const isC = (q === 0 && r === 0) || (q === -2 && r === 1) || (q === 2 && r === -1) || (q === 0 && r === -3 && R >= 5) || (q === 0 && r === 3 && R >= 5);
+          return { q, r, height: isC ? Math.max(1, h) : h, terrain: isC ? 'stone' : (isRoad ? 'road' : 'grass'), isCrystal: isC };
+        }
+      },
+      twin_bridges: {
+        id: 'twin_bridges', name: '쌍둥이 다리', cycle: 3,
+        traitTitle: '급류와 다리', traitDesc: '물 타일 방어 -10% · 다리 위 방어 +15%',
+        palette: {
+          daySky: [[62, 34, 68], [168, 76, 102], [236, 148, 92], [118, 66, 74]],
+          nightSky: [[13, 14, 34], [32, 26, 58], [54, 42, 78], [22, 20, 42]],
+          grass: ['#6d5e3c', '#3d3024'], road: ['#8b5a3c', '#4a2d1d'], water: ['#b86f7c', '#663a4e'], stone: ['#7b6865', '#433538']
+        },
+        build(q, r) {
+          const bridge = (q === 0 && r === 0) || (q === -2 && r === 2) || (q === 2 && r === -2);
+          const river = (q + r === 0) && !bridge;
+          const isC = bridge || (q === -2 && r === 0) || (q === 2 && r === 0);
+          return { q, r, height: river ? 0 : 1, terrain: river ? 'water' : (bridge ? 'stone' : 'grass'), isCrystal: isC, isBridge: bridge };
+        }
+      },
+      sky_spire: {
+        id: 'sky_spire', name: '천공의 첨탑', cycle: 3,
+        traitTitle: '고지대 저격', traitDesc: '높이 차 1당 피해 +15% · 절벽 추락 피해 +3',
+        palette: {
+          daySky: [[56, 142, 214], [126, 198, 236], [238, 234, 204], [176, 134, 92]],
+          nightSky: [[16, 26, 52], [32, 48, 86], [56, 68, 104], [26, 24, 38]],
+          grass: ['#889c4e', '#52612b'], road: ['#c89862', '#7e5530'], water: ['#4b9bb8', '#27596e'], stone: ['#b08b6a', '#694d38']
+        },
+        build(q, r, R) {
+          const d = hexDist({ q, r }, { q: 0, r: 0 });
+          const h = Math.max(0, 3 - Math.floor((d / R) * 3.2));
+          const isC = (q === 0 && r === 0) || (q === 0 && Math.abs(r) === Math.max(2, R - 3));
+          return { q, r, height: h, terrain: h >= 2 ? 'stone' : (h === 0 ? 'water' : 'grass'), isCrystal: isC };
+        }
+      },
+      canyon: {
+        id: 'canyon', name: '갈라진 협곡', cycle: 3,
+        traitTitle: '모래 엄폐', traitDesc: '협곡 아래(H=0) 사거리 -1 · 바위 주변 방어 +20%',
+        palette: {
+          daySky: [[148, 72, 46], [218, 128, 78], [250, 212, 142], [134, 82, 52]],
+          nightSky: [[34, 18, 28], [62, 34, 46], [92, 52, 58], [32, 20, 24]],
+          grass: ['#c49a62', '#7d5a34'], road: ['#dab578', '#8f6f42'], water: ['#826856', '#4a392f'], stone: ['#a66d4a', '#5e3924']
+        },
+        build(q, r) {
+          let h = Math.abs(q) <= 1 ? 0 : (Math.abs(q) >= 3 ? 2 : 1);
+          if (q === 0 && r === 0) h = 1;
+          const pillar = (Math.abs(q) === 2 && Math.abs(r) === 2);
+          const isC = (q === 0 && r === 0) || (Math.abs(q) === 2 && r === 0) || (q === 0 && Math.abs(r) === 2);
+          return { q, r, height: pillar ? 3 : h, terrain: pillar ? 'pillar' : (h >= 2 ? 'stone' : 'grass'), isCrystal: isC };
+        }
+      },
+      crystal_altar: {
+        id: 'crystal_altar', name: '마정석의 제단', cycle: 3,
+        traitTitle: '에테르 공명', traitDesc: '마정석 유지비 -1 · 마정석 위 턴 시작 HP +2 회복',
+        palette: {
+          daySky: [[18, 22, 54], [32, 44, 92], [44, 78, 126], [18, 22, 44]],
+          nightSky: [[10, 12, 32], [20, 24, 58], [28, 48, 84], [10, 12, 26]],
+          grass: ['#465070', '#252a3f'], road: ['#56648a', '#2f3750'], water: ['#2e7f9e', '#174459'], stone: ['#5c5a7a', '#312f46']
+        },
+        build(q, r) {
+          const d = hexDist({ q, r }, { q: 0, r: 0 });
+          const h = d === 0 ? 2 : 1;
+          const keys = ['0,0', '-2,1', '2,-1', '0,-2', '0,2', '-3,0', '3,0'];
+          const isC = keys.includes(`${q},${r}`);
+          return { q, r, height: h, terrain: isC ? 'stone' : (d >= 4 ? 'water' : 'grass'), isCrystal: isC };
+        }
+      },
+      eclipse_ruins: {
+        id: 'eclipse_ruins', name: '이클립스 유적', cycle: 2,
+        traitTitle: '유적의 가호', traitDesc: '기둥 주변 방어 +1 · 낮/밤 보너스 +50% 증폭',
+        palette: {
+          daySky: [[44, 146, 142], [96, 198, 192], [198, 238, 224], [64, 118, 112]],
+          nightSky: [[14, 34, 46], [22, 58, 72], [38, 82, 92], [12, 24, 32]],
+          grass: ['#4f8c5c', '#2b5436'], road: ['#9ea692', '#5b6154'], water: ['#4ec6c8', '#226f73'], stone: ['#b8bdb0', '#6d7368']
+        },
+        build(q, r) {
+          const pillar = ((Math.abs(q) === 2 && r === 0) || (q === 0 && Math.abs(r) === 2)) && !(q === 0 && r === 0);
+          const h = pillar ? 3 : ((q === 0 && r === 0) ? 2 : 1);
+          const isC = (q === 0 && r === 0) || (q === -2 && r === 2) || (q === 2 && r === -2);
+          return { q, r, height: h, terrain: pillar ? 'pillar' : (isC ? 'stone' : (q + r === 1 ? 'water' : 'grass')), isCrystal: isC };
+        }
+      }
+    };
+
+    const CAMPAIGN_STAGES = [
+      { id: 'stage_1', title: '1장. 사라지는 고향 섬', mapId: 'plains', bossId: 'warlord', reward: 40,
+        opening: [{ s: '내레이션', t: '부서진 에테르 코어. 남은 마정석의 빛마저 흐려지기 시작했다.' }, { s: '가렌 (워로드)', t: '거기 멈춰라! 이 섬의 마정석은 단 한 칸도 내어주지 않는다!' }],
+        clear: [{ s: '가렌 (워로드)', t: '…젠장. 정말 이 세계를 다시 이을 수 있다면, 네 길을 지켜보지.' }] },
+      { id: 'stage_2', title: '2장. 은빛 강을 건너서', mapId: 'twin_bridges', bossId: 'paladin', reward: 60,
+        opening: [{ s: '세라피나 (팔라딘)', t: '더 이상의 진출은 불허합니다. 빛이 닿는 한 물러서지 않겠습니다.' }],
+        clear: [{ s: '세라피나 (팔라딘)', t: '당신의 정령들에게서 파괴가 아닌 공명의 기운이 느껴집니다.' }] },
+      { id: 'stage_3', title: '3장. 바람골의 첨탑', mapId: 'sky_spire', bossId: 'ranger', reward: 80,
+        opening: [{ s: '리네아 (레인저)', t: '바람의 방향과 고저차… 그 모든 게 내 화살을 돕고 있어.' }],
+        clear: [{ s: '리네아 (레인저)', t: '정상까지 오르다니 인정할게. 제단의 불꽃이 너를 기다릴 거야.' }] },
+      { id: 'stage_4', title: '4장. 금기된 제단의 불꽃', mapId: 'crystal_altar', bossId: 'mage', reward: 100,
+        opening: [{ s: '발타자르 (메이지)', t: '원소의 균형 따윈 파괴할 때 가장 아름다운 법이다!' }],
+        clear: [{ s: '발타자르 (메이지)', t: '서둘러라… 솔라리스가 낮과 밤을 통째로 멈추려 하고 있다.' }] },
+      { id: 'stage_5', title: '최종장. 멈춰버린 황혼', mapId: 'eclipse_ruins', bossId: 'eclipse', reward: 150,
+        opening: [{ s: '솔라리스 (이클립스)', t: '낮도 밤도, 이 끔찍한 순환은 내가 끝내겠다. 일식이 시작된다.' }],
+        clear: [{ s: '내레이션', t: '에테르 코어가 다시 맑은 빛을 내며 조각난 대륙이 하나로 이어진다.' }] }
+    ];
+
+    // ============================================================
+    // 2. Stage 3: 2D 픽셀아트 스프라이트 (8 마스터 + 8 소환수)
+    // ============================================================
+    const SPRITE_PAL = {
+      '.': null, 'k': '#120d16', 'w': '#f8fafc', 's': '#f5cfa3', 'g': '#f59e0b',
+      'b': '#3b82f6', 'r': '#ef4444', 'c': '#22d3ee', 'e': '#65a30d', 'd': '#475569',
+      'l': '#94a3b8', 'p': '#a855f7', 'o': '#fb923c', 'n': '#78350f', 'y': '#fef08a', 't': '#38bdf8'
+    };
+    const PIXEL_SPRITES = {
+      warlord:  ['..gggg..','.gllllg.','.lskksl.','.gddddg.','gldbbdlg','klbbbbkl','.kddddk.','.kd..dk.','.kn..nk.'],
+      summoner: ['..pppp..','.pwwwwp.','.wskksw.','..pppp..','.pbbbbp.','cpbggbpc','.kbbbbk.','.kb..bk.','.kk..kk.'],
+      thief:    ['..nnnn..','.nddddn.','.nskksw.','..nddn..','.lbbbbw.','klbggb.k','.kddddk.','.kd..dk.','.kk..kk.'],
+      paladin:  ['..yyyy..','.gwwwwg.','.wskksw.','.gllllg.','glwggwlg','klwwwwkl','.kllllk.','.kl..lk.','.kg..gk.'],
+      mage:     ['...pp...','..pppp..','.pppppp.','.kskksw.','..pgyp..','oppppppo','.kppppk.','.kp..pk.','.kk..kk.'],
+      ranger:   ['..eeee..','.egegge.','.eskksw.','..nnnn..','.neeeen.','ynenneny','.keeeek.','.kn..nk.','.kk..kk.'],
+      assassin: ['..kkkk..','.kddddk.','.kprrpk.','..kddk..','.lppppw.','kdkddkdk','.kddddk.','.kd..dk.','.kk..kk.'],
+      eclipse:  ['.yy..pp.','yykppkpp','.kskksw.','.gpyypg.','kpbyybpk','kppggppk','.kppppk.','.kp..pk.','.ky..yk.'],
+      goblin:   ['..eeee..','.eekeee.','.eskkse.','..nnnn..','.neeenn.','k.nenn.k','.keeee..','.ke..ek.','.kk..kk.'],
+      golem:    ['.dddddd.','dldggdld','dldkkdld','dddddddd','dlleelld','kddddddk','kdl..ldk','.kd..dk.','.kk..kk.'],
+      nix:      ['..cccc..','.ctwwtc.','.cskksc.','..cttc..','.ctccwc.','c.cccc.c','..cttc..','..c..c..','.tt..tt.'],
+      undine:   ['..wwww..','.wtcctw.','.tskkst.','..wccw..','ctwccwtc','.tcccc..','..cctc..','...cc...','..tttt..'],
+      imp:      ['r..rr..r','.rrrrrr.','.rkyykr.','..roor..','.orrrro.','k.roor.k','.krrrrk.','.kr..rk.','.kk..kk.'],
+      ifrit:    ['.y.oo.y.','yoorrooy','.rkyykr.','oorggroo','rroggorr','krrrrrrk','.ko..ok.','.kr..rk.','.yy..yy.'],
+      harpy:    ['..tttt..','.twkkwt.','wwsttsww','ttwttwtt','.kttttk.','..k..k..','..g..g..','..k..k..'],
+      griffin:  ['..gggg..','.gykkwg.','wwgllgww','wggggggw','.gnnnng.','.kg..gk.','.kn..nk.','.kg..gk.']
+    };
+    const AURA_COLORS = {
+      earth: { ring: 'rgba(132, 204, 22, 0.72)', glow: 'rgba(245, 158, 11, 0.25)' },
+      water: { ring: 'rgba(34, 211, 238, 0.78)', glow: 'rgba(56, 189, 248, 0.28)' },
+      fire:  { ring: 'rgba(249, 115, 22, 0.80)', glow: 'rgba(239, 68, 68, 0.28)' },
+      air:   { ring: 'rgba(224, 242, 254, 0.82)', glow: 'rgba(192, 132, 252, 0.26)' },
+      none:  { ring: 'rgba(251, 191, 36, 0.68)', glow: 'rgba(251, 191, 36, 0.22)' }
+    };
+
+    // ============================================================
+    // 2-1. Stage 4: 외부 PNG 에셋 매니페스트 & SpriteManager
+    // ============================================================
+    const ASSET_MANIFEST = {
+      sprites: {
+        // Masters (8)
+        ella:      './assets/sprites/ella.webp',
+        garen:     './assets/sprites/garen.webp',
+        seraphina: './assets/sprites/seraphina.webp',
+        balthazar: './assets/sprites/balthazar.webp',
+        linea:     './assets/sprites/linea.webp',
+        nox:       './assets/sprites/nox.webp',
+        kai:       './assets/sprites/kai.webp',
+        solaris:   './assets/sprites/solaris.webp',
+        // Summons (8)
+        goblin:    './assets/sprites/goblin.webp',
+        golem:     './assets/sprites/golem.webp',
+        nyx:       './assets/sprites/nyx.webp',
+        undine:    './assets/sprites/undine.webp',
+        imp:       './assets/sprites/imp.webp',
+        ifrit:     './assets/sprites/ifrit.webp',
+        harpy:     './assets/sprites/harpy.webp',
+        griffin:   './assets/sprites/griffin.webp'
+      },
+      backgrounds: {
+        plains:        './assets/maps/plains_bg.webp',
+        twin_bridges:  './assets/maps/twin_bridges_bg.webp',
+        sky_spire:     './assets/maps/sky_spire_bg.webp',
+        canyon:        './assets/maps/canyon_bg.webp',
+        crystal_altar: './assets/maps/crystal_altar_bg.webp',
+        eclipse_ruins: './assets/maps/eclipse_ruins_bg.webp'
+      },
+      // 3x2 grid order: [0,0] grass/floor, [1,0] stone/cliff, [2,0] water,
+      //                 [0,1] bridge,      [1,1] pillar,      [2,1] crystal
+      tileSheets: {
+        plains:        './assets/tiles/plains_tiles.webp',
+        twin_bridges:  './assets/tiles/twin_bridges_tiles.webp',
+        sky_spire:     './assets/tiles/sky_spire_tiles.webp',
+        canyon:        './assets/tiles/canyon_tiles.webp',
+        crystal_altar: './assets/tiles/crystal_altar_tiles.webp',
+        eclipse_ruins: './assets/tiles/eclipse_ruins_tiles.webp'
+      }
+      // [보너스 맵 예약] 7번째 맵 "빙하의 동굴" — 이미지는 assets/에 보관 중이며 아직 로드하지 않음.
+      // MAP_PRESETS에 glacial_cave를 추가할 때 아래 두 줄을 각 그룹에 넣으면 됩니다.
+      //   backgrounds: glacial_cave: './assets/maps/glacial_cave_bg.webp'
+      //   tileSheets:  glacial_cave: './assets/tiles/glacial_cave_tiles.webp'
+    };
+
+    const CLASS_TO_SPRITE_KEY = {
+      summoner: 'ella',
+      warlord:  'garen',
+      paladin:  'seraphina',
+      mage:     'balthazar',
+      ranger:   'linea',
+      assassin: 'nox',
+      thief:    'kai',
+      eclipse:  'solaris',
+      nix:      'nyx'
+    };
+
+    // 원본 그림이 왼쪽을 보는 캐릭터(진행 방향에 맞게 좌우 반전할 때 사용)
+    const LEFT_FACING = new Set(['ella', 'nox', 'kai', 'solaris', 'goblin', 'golem', 'nyx', 'undine', 'imp', 'ifrit', 'harpy']);
+
+    const SpriteManager = {
+      images: { sprites: {}, backgrounds: {}, tileSheets: {} },
+      status: { sprites: {}, backgrounds: {}, tileSheets: {} },
+      counts: { loaded: 0, fallback: 0, total: 0 },
+
+      preloadAll() {
+        const groups = ['sprites', 'backgrounds', 'tileSheets'];
+        this.counts = { loaded: 0, fallback: 0, total: 0 };
+        groups.forEach(group => {
+          const dict = ASSET_MANIFEST[group];
+          Object.keys(dict).forEach(key => {
+            this.counts.total += 1;
+            this.status[group][key] = 'loading';
+            const img = new Image();
+            img.onload = () => {
+              this.images[group][key] = img;
+              this.status[group][key] = 'loaded';
+              this.counts.loaded += 1;
+              this.updateBadge();
+            };
+            img.onerror = () => {
+              // WebP가 없으면 같은 이름의 PNG를 한 번 더 시도
+              if (img.src.endsWith('.webp')) { img.src = dict[key].replace(/\.webp$/, '.png'); return; }
+              this.images[group][key] = null;
+              this.status[group][key] = 'fallback';
+              this.counts.fallback += 1;
+              this.updateBadge();
+            };
+            img.src = dict[key];
+          });
+        });
+        this.updateBadge();
+      },
+
+      get(group, key) {
+        const k = group === 'sprites' ? (CLASS_TO_SPRITE_KEY[key] || key) : key;
+        const img = this.images[group][k];
+        return (img && this.status[group][k] === 'loaded') ? img : null;
+      },
+
+      getGroupStats(group) {
+        const keys = Object.keys(ASSET_MANIFEST[group]);
+        const loaded = keys.filter(k => this.status[group][k] === 'loaded').length;
+        return { loaded, total: keys.length, fallback: keys.length - loaded };
+      },
+
+      updateBadge() {
+        const mini = document.getElementById('assetCountMini');
+        if (mini) mini.textContent = `${this.counts.loaded}/${this.counts.total}`;
+      }
+    };
+
+    // ============================================================
+    // 3. 스킬 레지스트리
+    // ============================================================
+    const SKILL_REGISTRY = {
+      iron_cry: {
+        id: 'iron_cry', name: '철벽의 함성', mpCost: 4, cooldown: 3, targetType: 'self', range: 2,
+        execute(caster, _tile, sctx) {
+          sctx.getUnitsInRange(caster, 2, 'ally').forEach(a => sctx.applyEffect(a, { id: 'iron', name: '철벽', stat: 'def', value: 2, turns: 2 }));
+          sctx.floatText(caster.q, caster.r, '철벽!', '#60a5fa');
+          return true;
+        }
+      },
+      aether_resonance: {
+        id: 'aether_resonance', name: '에테르 공명', mpCost: 0, cooldown: 3, targetType: 'self', range: 0,
+        execute(caster, _tile, sctx) {
+          sctx.gainMp(caster.team, 6);
+          sctx.floatText(caster.q, caster.r, 'MP +6', '#38bdf8');
+          return true;
+        }
+      },
+      shadow_leap: {
+        id: 'shadow_leap', name: '그림자 도약', mpCost: 5, cooldown: 2, targetType: 'tile', range: 3,
+        execute(caster, tile, sctx) {
+          if (!tile || tile.terrain === 'pillar' || sctx.getUnitAt(tile.q, tile.r)) return false;
+          caster.q = tile.q; caster.r = tile.r;
+          sctx.floatText(tile.q, tile.r, '도약!', '#c084fc');
+          return true;
+        }
+      },
+      healing_light: {
+        id: 'healing_light', name: '치유의 빛', mpCost: 5, cooldown: 2, targetType: 'ally', range: 2,
+        execute(caster, tile, sctx) {
+          const t = tile && sctx.getUnitAt(tile.q, tile.r);
+          if (!t || t.team !== caster.team) return false;
+          t.hp = Math.min(t.maxHp, t.hp + 7);
+          sctx.floatText(t.q, t.r, '+7', '#4ade80');
+          return true;
+        }
+      },
+      arcane_nova: {
+        id: 'arcane_nova', name: '아케인 노바', mpCost: 7, cooldown: 3, targetType: 'tile', range: 3,
+        execute(caster, tile, sctx) {
+          if (!tile) return false;
+          sctx.getUnitsInRange(tile, 1, 'enemy', caster.team).forEach(e => {
+            sctx.hurt(e, 5);
+            e.hitFlash = 1.0;
+            sctx.floatText(e.q, e.r, '-5', '#f472b6');
+            if (e.hp <= 0) sctx.floatText(e.q, e.r, 'KO!', '#fde047', 16);
+          });
+          sctx.shake(10);
+          return true;
+        }
+      },
+      piercing_arrow: {
+        id: 'piercing_arrow', name: '관통 화살', mpCost: 4, cooldown: 2, targetType: 'enemy', range: 3,
+        execute(caster, tile, sctx) {
+          const target = tile && sctx.getUnitAt(tile.q, tile.r);
+          if (!target || target.team === caster.team) return false;
+          sctx.attack(caster, target, { ignoreCounter: true, defIgnore: 0.5 });
+          return true;
+        }
+      },
+      backstab_ambush: {
+        id: 'backstab_ambush', name: '배후 강습', mpCost: 5, cooldown: 2, targetType: 'enemy', range: 2,
+        execute(caster, tile, sctx) {
+          const target = tile && sctx.getUnitAt(tile.q, tile.r);
+          if (!target || target.team === caster.team) return false;
+          const backDir = (target.facing + 3) % 6;
+          const bt = sctx.map.get(hexKey(target.q + HEX_DIRS[backDir].q, target.r + HEX_DIRS[backDir].r));
+          if (!bt || bt.terrain === 'pillar' || sctx.getUnitAt(bt.q, bt.r)) return false;
+          caster.q = bt.q; caster.r = bt.r;
+          caster.facing = (backDir + 3) % 6;
+          sctx.attack(caster, target, { forceBackstab: true });
+          return true;
+        }
+      },
+      eclipse_shift: {
+        id: 'eclipse_shift', name: '일식/월식', mpCost: 6, cooldown: 4, targetType: 'self', range: 0,
+        execute(caster, _tile, sctx) {
+          sctx.toggleTime();
+          sctx.gainMp(caster.team, 3);
+          sctx.floatText(caster.q, caster.r, '일식/월식!', '#fbbf24');
+          sctx.shake(7);
+          return true;
+        }
+      }
+    };
+
+    // ============================================================
+    // 4. 게임 상태 & 메타 저장
+    // ============================================================
+    const META_DEFAULT = {
+      version: 1,
+      shards: 0,
+      cleared: [],
+      master: { hp: 0, mp: 0, spd: 0 },
+      elements: { earth: 0, water: 0, fire: 0, air: 0 },
+      relics: [],
+      equippedRelic: null
+    };
+
+    function loadMeta() {
+      try {
+        const raw = localStorage.getItem('hexa_aether_meta_v3');
+        if (!raw) return structuredClone(META_DEFAULT);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(META_DEFAULT),
+          ...parsed,
+          master: { ...META_DEFAULT.master, ...(parsed.master || {}) },
+          elements: { ...META_DEFAULT.elements, ...(parsed.elements || {}) }
+        };
+      } catch {
+        return structuredClone(META_DEFAULT);
+      }
+    }
+    let meta = loadMeta();
+    function saveMeta() { try { localStorage.setItem('hexa_aether_meta_v3', JSON.stringify(meta)); } catch {} }
+
+    const state = {
+      radius: 6, mapId: 'plains', mode: 'free', stageId: null,
+      playerMasterId: 'summoner', aiMasterId: 'warlord',
+      map: new Map(), tiles: [], units: [],
+      turn: 1, timeOfDay: 'day', timeCounter: 3, timeCycle: 3,
+      currentTeam: 'player', playerMp: 10, aiMp: 10,
+      selectedId: null, reachable: new Map(), attackable: new Set(),
+      hoverTile: null, hoverPath: [],
+      summonDefId: null, skillTargeting: null, facingUnitId: null,
+      isBusy: false, gameOver: false, nextUid: 1, battleId: 0,
+      activeId: null, roundTimer: 0,
+      floatingTexts: [], animTime: 0, tutStep: 0,
+      dlgQueue: [], dlgAfter: null, summonOpen: true
+    };
+
+    const camera = { x: 0, y: 0, targetX: 0, targetY: 0, zoom: 1, shake: 0 };
+    let viewW = 800, viewH = 600, hexSize = 30;
+    const ELEV_STEP = 10;
+    const ISO_Y = 0.5; // 세로 압축 비율(타일 아트의 시점). 1이면 위에서 내려다본 평면
+
+    // DOM 참조
+    const canvas = document.getElementById('hexCanvas');
+    const ctx = canvas.getContext('2d');
+    const miniCanvas = document.getElementById('minimapCanvas');
+    const mctx = miniCanvas.getContext('2d');
+    const turnText = document.getElementById('turnText');
+    const timeBadge = document.getElementById('timeBadge');
+    const phaseBadge = document.getElementById('phaseBadge');
+    const desktopPlayerStat = document.getElementById('desktopPlayerStat');
+    const desktopAiStat = document.getElementById('desktopAiStat');
+    const mobilePlayerStat = document.getElementById('mobilePlayerStat');
+    const mobileShardStat = document.getElementById('mobileShardStat');
+    const oaTimeline = document.getElementById('oaTimeline');
+    const mapTraitBadge = document.getElementById('mapTraitBadge');
+    const previewBadge = document.getElementById('previewBadge');
+    const tutorialCard = document.getElementById('tutorialCard');
+    const facingBar = document.getElementById('facingBar');
+    const selectedInfo = document.getElementById('selectedInfo');
+    const skillBtn = document.getElementById('skillBtn');
+    const cancelModeBtn = document.getElementById('cancelModeBtn');
+    const toggleSummonBtn = document.getElementById('toggleSummonBtn');
+    const summonDrawer = document.getElementById('summonDrawer');
+    const hubModal = document.getElementById('hubModal');
+    const closeHubBtn = document.getElementById('closeHubBtn');
+    const dialogueOverlay = document.getElementById('dialogueOverlay');
+    const resultModal = document.getElementById('resultModal');
+
+    // ============================================================
+    // 5. 수학 & 핵심 헬퍼 함수
+    // ============================================================
+    const hexKey = (q, r) => `${q},${r}`;
+    const sleep = ms => new Promise(res => setTimeout(res, ms));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const shake = amt => { camera.shake = Math.max(camera.shake, amt); };
+
+    function lerpColor(c1, c2, t) {
+      return `rgb(${Math.round(lerp(c1[0], c2[0], t))},${Math.round(lerp(c1[1], c2[1], t))},${Math.round(lerp(c1[2], c2[2], t))})`;
+    }
+    function seededRand(seed) {
+      const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+      return x - Math.floor(x);
+    }
+    function hexDist(a, b) {
+      const dq = a.q - b.q, dr = a.r - b.r;
+      return (Math.abs(dq) + Math.abs(dq + dr) + Math.abs(dr)) / 2;
+    }
+    function getDirIndex(from, to) {
+      const dq = to.q - from.q, dr = to.r - from.r;
+      const px = Math.sqrt(3) * dq + (Math.sqrt(3) / 2) * dr;
+      const py = 1.5 * dr;
+      const ang = Math.atan2(py, px);
+      let best = 0, min = Infinity;
+      for (let i = 0; i < 6; i++) {
+        let d = Math.abs(ang - DIR_ANGLES[i]);
+        if (d > Math.PI) d = 2 * Math.PI - d;
+        if (d < min) { min = d; best = i; }
+      }
+      return best;
+    }
+    function getEffectiveStat(u, stat) {
+      let v = u[stat] || 0;
+      for (const e of (u.effects || [])) if (e.stat === stat) v += e.value;
+      return Math.max(0, v);
+    }
+    function getNeighbors(q, r) {
+      const out = [];
+      for (const d of HEX_DIRS) {
+        const t = state.map.get(hexKey(q + d.q, r + d.r));
+        if (t) out.push(t);
+      }
+      return out;
+    }
+    function getUnitAt(q, r) {
+      return state.units.find(u => u.hp > 0 && u.q === q && u.r === r) || null;
+    }
+    function getUnitById(id) {
+      return state.units.find(u => u.hp > 0 && u.id === id) || null;
+    }
+    function countCrystals(team) {
+      return state.tiles.filter(t => t.isCrystal && t.owner === team).length;
+    }
+    function hexToPixel(q, r, height = 0) {
+      return {
+        x: hexSize * (Math.sqrt(3) * q + (Math.sqrt(3) / 2) * r),
+        y: hexSize * 1.5 * r * ISO_Y - height * ELEV_STEP
+      };
+    }
+    function screenToWorld(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (clientX - rect.left - rect.width / 2 - camera.x) / camera.zoom,
+        y: (clientY - rect.top - rect.height / 2 - camera.y) / camera.zoom
+      };
+    }
+    function focusOnTile(q, r) {
+      const t = state.map.get(hexKey(q, r));
+      const p = hexToPixel(q, r, t ? t.height : 0);
+      camera.targetX = -p.x * camera.zoom;
+      camera.targetY = -p.y * camera.zoom;
+    }
+    function pointInPoly(px, py, pts) {
+      let inside = false;
+      for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+        const xi = pts[i].x, yi = pts[i].y, xj = pts[j].x, yj = pts[j].y;
+        const inter = ((yi > py) !== (yj > py)) && (px < ((xj - xi) * (py - yi)) / (yj - yi) + xi);
+        if (inter) inside = !inside;
+      }
+      return inside;
+    }
+    function pickTile(clientX, clientY) {
+      const w = screenToWorld(clientX, clientY);
+      for (let i = state.tiles.length - 1; i >= 0; i--) {
+        const t = state.tiles[i];
+        const p = hexToPixel(t.q, t.r, t.height);
+        const pts = [];
+        for (let k = 0; k < 6; k++) {
+          const a = (Math.PI / 180) * (60 * k - 30);
+          pts.push({ x: p.x + hexSize * Math.cos(a), y: p.y + hexSize * Math.sin(a) * ISO_Y });
+        }
+        if (pointInPoly(w.x, w.y, pts)) return t;
+      }
+      return null;
+    }
+    function addFloat(q, r, text, color = '#fff', offsetY = 0) {
+      const t = state.map.get(hexKey(q, r));
+      if (!t) return;
+      const p = hexToPixel(q, r, t.height);
+      state.floatingTexts.push({ x: p.x, y: p.y - hexSize * 0.7 - offsetY, text, color, life: 1.0 });
+    }
+    function resizeCanvas() {
+      const parent = canvas.parentElement;
+      if (!parent) return;
+      const rect = parent.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      viewW = Math.max(320, rect.width);
+      viewH = Math.max(240, rect.height);
+      canvas.width = Math.round(viewW * dpr);
+      canvas.height = Math.round(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      hexSize = Math.max(28, Math.min(36, Math.min(viewW, viewH) / (state.radius * 2.15 + 4)));
+    }
+
+    // ============================================================
+    // 6. 이동 / A* 길찾기 / 전투 / 넉백 / AI
+    // ============================================================
+    function moveCost(from, to, unit) {
+      if (to.terrain === 'pillar') return Infinity;
+      if (unit.isFlying) return 1;
+      const diff = to.height - from.height;
+      if (Math.abs(diff) >= 2) return Infinity;
+      let cost = to.terrain === 'water' ? 2 : 1;
+      if (state.mapId === 'plains' && to.terrain === 'road') cost = Math.max(0.5, cost - 0.5);
+      if (diff === 1) cost += 1;
+      return cost;
+    }
+    function getReachable(unit) {
+      const start = state.map.get(hexKey(unit.q, unit.r));
+      const costSoFar = new Map();
+      if (!start) return costSoFar;
+      const frontier = [{ tile: start, cost: 0 }];
+      costSoFar.set(hexKey(start.q, start.r), 0);
+      while (frontier.length > 0) {
+        frontier.sort((a, b) => a.cost - b.cost);
+        const { tile: cur, cost } = frontier.shift();
+        for (const next of getNeighbors(cur.q, cur.r)) {
+          const occ = getUnitAt(next.q, next.r);
+          if (occ && occ.team !== unit.team) continue;
+          const mc = moveCost(cur, next, unit);
+          if (mc === Infinity) continue;
+          const nc = cost + mc;
+          const nk = hexKey(next.q, next.r);
+          if (nc <= unit.move && (!costSoFar.has(nk) || nc < costSoFar.get(nk))) {
+            costSoFar.set(nk, nc);
+            frontier.push({ tile: next, cost: nc });
+          }
+        }
+      }
+      costSoFar.delete(hexKey(unit.q, unit.r)); // 제자리는 이동으로 치지 않음
+      for (const u of state.units) {
+        if (u.hp > 0 && u.id !== unit.id) costSoFar.delete(hexKey(u.q, u.r));
+      }
+      return costSoFar;
+    }
+    function findPath(startTile, goalTile, unit) {
+      if (!startTile || !goalTile) return [];
+      const sk = hexKey(startTile.q, startTile.r);
+      const gk = hexKey(goalTile.q, goalTile.r);
+      const open = [{ tile: startTile, pr: 0 }];
+      const came = new Map();
+      const cost = new Map([[sk, 0]]);
+      while (open.length > 0) {
+        open.sort((a, b) => a.pr - b.pr);
+        const cur = open.shift().tile;
+        const ck = hexKey(cur.q, cur.r);
+        if (ck === gk) break;
+        for (const next of getNeighbors(cur.q, cur.r)) {
+          const occ = getUnitAt(next.q, next.r);
+          if (occ && occ.team !== unit.team) continue;
+          const mc = moveCost(cur, next, unit);
+          if (mc === Infinity) continue;
+          const nc = cost.get(ck) + mc;
+          const nk = hexKey(next.q, next.r);
+          if (!cost.has(nk) || nc < cost.get(nk)) {
+            cost.set(nk, nc);
+            open.push({ tile: next, pr: nc + hexDist(next, goalTile) });
+            came.set(nk, cur);
+          }
+        }
+      }
+      if (!came.has(gk)) return [];
+      const path = [];
+      let c = goalTile;
+      while (c && hexKey(c.q, c.r) !== sk) { path.push(c); c = came.get(hexKey(c.q, c.r)); }
+      path.push(startTile);
+      return path.reverse();
+    }
+    function getAttackRange(u) {
+      let r = u.range || 1;
+      const t = state.map.get(hexKey(u.q, u.r));
+      if (t) {
+        if (u.classId === 'ranger' && t.height >= 2) r += 1;
+        if (state.mapId === 'canyon' && t.height === 0 && !u.isFlying && r > 1) r -= 1;
+      }
+      return Math.max(1, r);
+    }
+    function updateAttackables(u) {
+      state.attackable.clear();
+      if (!u || u.hasActed) return;
+      const range = getAttackRange(u);
+      for (const e of state.units) {
+        if (e.hp > 0 && e.team !== u.team && hexDist(u, e) <= range) state.attackable.add(e.id);
+      }
+    }
+    function getSummonableTiles(team) {
+      const m = state.units.find(u => u.hp > 0 && u.team === team && u.isMaster);
+      if (!m) return [];
+      return getNeighbors(m.q, m.r).filter(t => t.terrain !== 'pillar' && !getUnitAt(t.q, t.r));
+    }
+
+    function calcDamage(atk, def, opts = {}) {
+      const atkEl = atk.element || 'none';
+      const defEl = def.element || 'none';
+      let elemMult = 1, elemLabel = '';
+      if (atkEl !== 'none' && defEl !== 'none') {
+        if (ELEMENTS[atkEl].beats === defEl) {
+          elemMult = masterAlive(atk.team, 'mage') ? 1.4 : 1.3; // 메이지 패시브: 아군 소환수 상성 +0.1
+          elemLabel = '상성!';
+        } else if (ELEMENTS[defEl].beats === atkEl) {
+          elemMult = 0.8;
+          elemLabel = '불리';
+        }
+      }
+      const at = state.map.get(hexKey(atk.q, atk.r));
+      const dt = state.map.get(hexKey(def.q, def.r));
+      let hMult = 1;
+      if (at && dt) {
+        const diff = at.height - dt.height;
+        const step = state.mapId === 'sky_spire' ? 0.15 : 0.1;
+        if (diff > 0) hMult = 1 + diff * step;
+        else if (diff < 0) hMult = Math.max(0.75, 1 + diff * 0.08);
+      }
+      let angLabel = '정면', angMult = 1;
+      if (opts.forceBackstab) {
+        angLabel = '후면!';
+        angMult = atk.classId === 'assassin' ? 1.55 : 1.3;
+      } else {
+        const dFromDef = getDirIndex(def, atk);
+        let diff = Math.abs(dFromDef - def.facing);
+        if (diff > 3) diff = 6 - diff;
+        if (diff === 2) { angLabel = '측면'; angMult = 1.15; }
+        else if (diff === 3) { angLabel = '후면!'; angMult = atk.classId === 'assassin' ? 1.55 : 1.3; }
+      }
+
+      let defVal = getEffectiveStat(def, 'def');
+      if (dt) {
+        if (state.mapId === 'twin_bridges') {
+          if (dt.terrain === 'water') defVal *= 0.9;
+          if (dt.isBridge) defVal *= 1.15;
+        }
+        if (state.mapId === 'canyon' && getNeighbors(dt.q, dt.r).some(n => n.terrain === 'pillar')) {
+          defVal *= 1.2;
+        }
+        if (state.mapId === 'eclipse_ruins' && getNeighbors(dt.q, dt.r).some(n => n.terrain === 'pillar')) {
+          defVal += 1;
+        }
+      }
+      defVal *= (1 - (opts.defIgnore || 0));
+
+      let dmg = Math.max(1, Math.round((getEffectiveStat(atk, 'atk') - defVal * 0.45) * elemMult * hMult * angMult));
+      const dnBonus = state.mapId === 'eclipse_ruins' ? 1.15 : 1.1;
+      if (state.timeOfDay === 'day' && (atkEl === 'fire' || atkEl === 'air')) dmg = Math.round(dmg * dnBonus);
+      if (state.timeOfDay === 'night' && (atkEl === 'water' || atkEl === 'earth')) dmg = Math.round(dmg * dnBonus);
+      const wl = masterAlive(def.team, 'warlord'); // 워로드 패시브: 인접 아군 받는 피해 -1
+      if (wl && wl !== def && hexDist(wl, def) === 1) dmg = Math.max(1, dmg - 1);
+      return { dmg, elemLabel, angLabel };
+    }
+
+    // 모든 피해는 여기로: 수호자의 방패(1회 생존)를 반격·충돌·추락에도 적용
+    function hurt(u, amt) {
+      u.hp = Math.max(0, u.hp - amt);
+      if (u.hp <= 0 && u.isMaster && u.team === 'player' && meta.equippedRelic === 'shield' && !u.relicUsed) {
+        u.relicUsed = true; u.hp = 1;
+        addFloat(u.q, u.r, '방패 생존!', '#38bdf8', 18);
+      }
+    }
+    function captureCrystal(u) {
+      const t = state.map.get(hexKey(u.q, u.r));
+      if (!t || !t.isCrystal || t.owner === u.team || u.hp <= 0) return;
+      t.owner = u.team;
+      addFloat(t.q, t.r, '점령!', u.team === 'player' ? '#38bdf8' : '#f87171');
+      if (u.classId === 'thief') { u.hp = Math.min(u.maxHp, u.hp + 3); skillCtx.gainMp(u.team, 2); }
+      if (u.team === 'player') advanceTut(2);
+    }
+    function masterAlive(team, classId) {
+      return state.units.find(u => u.hp > 0 && u.isMaster && u.team === team && u.classId === classId) || null;
+    }
+
+    function applyKnockback(atk, def) {
+      const dirIdx = getDirIndex(atk, def);
+      const d = HEX_DIRS[dirIdx];
+      const nq = def.q + d.q, nr = def.r + d.r;
+      const next = state.map.get(hexKey(nq, nr));
+      if (!next || next.terrain === 'pillar') {
+        hurt(def, 2);
+        addFloat(def.q, def.r, '충돌 -2', '#fb923c', 16);
+        shake(6);
+        return;
+      }
+      const blk = getUnitAt(nq, nr);
+      if (blk) {
+        hurt(def, 2);
+        hurt(blk, 2);
+        addFloat(def.q, def.r, '충돌 -2', '#fb923c', 16);
+        addFloat(blk.q, blk.r, '충돌 -2', '#fb923c', 16);
+        shake(7);
+        return;
+      }
+      const cur = state.map.get(hexKey(def.q, def.r));
+      const drop = (cur ? cur.height : 0) - next.height;
+      def.q = nq; def.r = nr;
+      if (drop >= 2 && !def.isFlying) {
+        const fallDmg = state.mapId === 'sky_spire' ? 3 : 2;
+        hurt(def, fallDmg);
+        addFloat(def.q, def.r, `추락 -${fallDmg}`, '#f43f5e', 16);
+        shake(8);
+      }
+    }
+
+    async function animateUnitAlongPath(u, path) {
+      if (!path || path.length < 2) return;
+      u.animActive = true;
+      for (let i = 0; i < path.length - 1; i++) {
+        const a = hexToPixel(path[i].q, path[i].r, path[i].height);
+        const b = hexToPixel(path[i + 1].q, path[i + 1].r, path[i + 1].height);
+        u.facing = getDirIndex(path[i], path[i + 1]);
+        for (let s = 1; s <= 7; s++) {
+          const p = s / 7;
+          u.animX = lerp(a.x, b.x, p);
+          u.animY = lerp(a.y, b.y, p);
+          u.hopZ = Math.sin(p * Math.PI) * 14;
+          await sleep(16);
+        }
+      }
+      u.hopZ = 0; u.animActive = false;
+    }
+
+    async function animateLunge(atk, def) {
+      const at = state.map.get(hexKey(atk.q, atk.r));
+      const dt = state.map.get(hexKey(def.q, def.r));
+      const ap = hexToPixel(atk.q, atk.r, at ? at.height : 0);
+      const dp = hexToPixel(def.q, def.r, dt ? dt.height : 0);
+      const dx = (dp.x - ap.x) * 0.42, dy = (dp.y - ap.y) * 0.42;
+      for (let i = 1; i <= 4; i++) { atk.lx = dx * (i / 4); atk.ly = dy * (i / 4); await sleep(16); }
+      for (let i = 3; i >= 0; i--) { atk.lx = dx * (i / 4); atk.ly = dy * (i / 4); await sleep(16); }
+      atk.lx = 0; atk.ly = 0;
+    }
+
+    async function performMove(u, targetTile) {
+      const bid = state.battleId;
+      state.isBusy = true;
+      const startTile = state.map.get(hexKey(u.q, u.r));
+      const path = findPath(startTile, targetTile, u);
+      if (path.length >= 2) await animateUnitAlongPath(u, path);
+      else if (startTile) u.facing = getDirIndex(startTile, targetTile);
+      if (bid !== state.battleId) return;
+      u.q = targetTile.q; u.r = targetTile.r; u.hasMoved = true;
+      state.isBusy = false;
+      if (u.team === 'player') {
+        state.reachable.clear(); state.hoverPath = [];
+        updateAttackables(u);
+        advanceTut(1);
+      }
+      captureCrystal(u);
+      updateHUD();
+    }
+
+    async function performAttack(atk, def, opts = {}) {
+      if (!atk || !def || atk.hp <= 0 || def.hp <= 0) return;
+      const bid = state.battleId;
+      state.isBusy = true;
+      previewBadge.classList.add('hidden');
+      atk.facing = getDirIndex(atk, def);
+      await animateLunge(atk, def);
+      if (bid !== state.battleId) return;
+
+      const res = calcDamage(atk, def, opts);
+      hurt(def, res.dmg);
+      def.hitFlash = 1.0;
+      shake(res.angLabel === '후면!' || res.elemLabel === '상성!' ? 7 : 4);
+      addFloat(def.q, def.r, `-${res.dmg}`, '#f87171');
+      if (res.elemLabel) addFloat(def.q, def.r, res.elemLabel, '#fde047', 14);
+      if (res.angLabel === '후면!') addFloat(def.q, def.r, '후면!', '#fb923c', 28);
+      if (atk.knockback && def.hp > 0) applyKnockback(atk, def);
+      if (def.hp <= 0) addFloat(def.q, def.r, 'KO!', '#fef08a', 20);
+
+      // 반격
+      if (!opts.ignoreCounter && def.hp > 0 && hexDist(atk, def) <= getAttackRange(def)) {
+        await sleep(110);
+        await animateLunge(def, atk);
+        if (bid !== state.battleId) return;
+        const cres = calcDamage(def, atk);
+        const cdmg = Math.max(1, Math.round(cres.dmg * 0.7));
+        hurt(atk, cdmg);
+        atk.hitFlash = 1.0;
+        addFloat(atk.q, atk.r, `-${cdmg}`, '#fca5a5');
+        if (atk.hp <= 0) addFloat(atk.q, atk.r, 'KO!', '#fef08a', 20);
+      }
+
+      atk.hasActed = true;
+      state.isBusy = false;
+      state.attackable.clear();
+      if (!getUnitById(state.selectedId)) { state.selectedId = null; state.reachable.clear(); }
+      if (atk.team === 'player') advanceTut(4);
+      checkVictory();
+      updateHUD();
+      // 반격으로 쓰러지면 차례를 자동으로 넘김
+      if (!state.gameOver && atk.hp <= 0 && atk.team === 'player' && atk.id === state.activeId) finishTurn();
+    }
+
+    const skillCtx = {
+      map: state.map,
+      getUnitAt,
+      getUnitsInRange(center, range, relation, refTeam = center.team) {
+        return state.units.filter(u => u.hp > 0 && hexDist(center, u) <= range && (relation === 'ally' ? u.team === refTeam : u.team !== refTeam));
+      },
+      applyEffect(u, eff) {
+        const ex = (u.effects || []).find(e => e.id === eff.id);
+        if (ex) { ex.turns = eff.turns; ex.value = eff.value; } else u.effects.push({ ...eff });
+      },
+      gainMp(team, amt) { if (team === 'player') state.playerMp += amt; else state.aiMp += amt; },
+      floatText: addFloat, shake, hurt, attack: performAttack,
+      toggleTime() { state.timeOfDay = state.timeOfDay === 'day' ? 'night' : 'day'; state.timeCounter = state.timeCycle; }
+    };
+
+    function spawnMaster(classId, team, q, r, facing) {
+      const cls = MASTER_CLASSES.find(c => c.id === classId) || MASTER_CLASSES[0];
+      const hpBonus = team === 'player' ? (meta.master.hp || 0) * 2 : 0;
+      const spdBonus = team === 'player' ? (meta.master.spd || 0) : 0;
+      const u = {
+        id: state.nextUid++, isMaster: true, classId: cls.id, name: `${cls.charName} (${cls.name})`,
+        emoji: cls.emoji, team, element: 'none', q, r, facing,
+        hp: cls.hp + hpBonus, maxHp: cls.hp + hpBonus,
+        atk: cls.atk, def: cls.def, range: cls.range, move: cls.move, spd: cls.spd + spdBonus,
+        isFlying: false, knockback: cls.id === 'warlord', skillId: cls.skillId,
+        cooldowns: {}, effects: [], hasMoved: false, hasActed: false,
+        oaTimer: 500 / (10 + cls.spd + spdBonus),
+        hitFlash: 0, lx: 0, ly: 0, hopZ: 0, animActive: false, animX: 0, animY: 0, relicUsed: false
+      };
+      state.units.push(u);
+      return u;
+    }
+
+    function spawnSummon(def, team, q, r, facing) {
+      const elLv = team === 'player' ? (meta.elements[def.element] || 0) : 0;
+      const u = {
+        id: state.nextUid++, isMaster: false, defId: def.id, name: def.name,
+        emoji: def.emoji, team, element: def.element, q, r, facing,
+        hp: def.hp + elLv, maxHp: def.hp + elLv,
+        atk: def.atk + (elLv >= 2 ? 1 : 0), def: def.def + (elLv >= 3 ? 1 : 0),
+        range: def.range, move: def.move, spd: def.spd || 6,
+        isFlying: !!def.isFlying, knockback: !!def.knockback,
+        cooldowns: {}, effects: [], hasMoved: false, hasActed: false,
+        oaTimer: 500 / (10 + (def.spd || 6)),
+        hitFlash: 0, lx: 0, ly: 0, hopZ: 0, animActive: false, animX: 0, animY: 0
+      };
+      state.units.push(u);
+      return u;
+    }
+
+    function advanceTut(stepCompleted) {
+      if (state.tutStep === stepCompleted) {
+        state.tutStep += 1;
+        if (state.tutStep > 5) {
+          state.tutStep = 0;
+          meta.shards += 10; saveMeta();
+          addFloat(0, 0, '튜토리얼 완료 +10✨', '#fde047');
+        }
+        updateHUD();
+      }
+    }
+
+    function processCrystalsAndUpkeep(team) {
+      const pal = masterAlive(team, 'paladin'); // 팔라딘 패시브: 턴 시작 인접 아군 치유
+      if (pal) for (const u of state.units) {
+        if (u.hp > 0 && u.team === team && u.hp < u.maxHp && hexDist(pal, u) === 1) {
+          u.hp = Math.min(u.maxHp, u.hp + 2);
+          addFloat(u.q, u.r, '+2', '#4ade80');
+        }
+      }
+      for (const u of state.units) {
+        if (u.hp <= 0 || u.team !== team) continue;
+        const t = state.map.get(hexKey(u.q, u.r));
+        if (t && t.isCrystal) {
+          captureCrystal(u);
+          if (state.mapId === 'crystal_altar' && u.hp < u.maxHp) {
+            u.hp = Math.min(u.maxHp, u.hp + 2);
+            addFloat(u.q, u.r, '+2 HP', '#4ade80');
+          }
+        }
+      }
+      const crystals = countCrystals(team);
+      const upkeepDiscount = state.mapId === 'crystal_altar' ? 1 : 0;
+      const upkeep = state.units
+        .filter(u => u.hp > 0 && u.team === team && !u.isMaster)
+        .reduce((s, u) => {
+          const d = SUMMON_DEFS.find(x => x.id === u.defId);
+          return s + Math.max(0, (d ? d.upkeep : 1) - upkeepDiscount);
+        }, 0);
+      const net = Math.max(0, 3 + crystals * 2 - upkeep);
+      if (team === 'player') state.playerMp += net; else state.aiMp += net;
+    }
+
+    function checkVictory() {
+      if (state.gameOver) return true;
+      const pm = state.units.find(u => u.hp > 0 && u.team === 'player' && u.isMaster);
+      const am = state.units.find(u => u.hp > 0 && u.team === 'ai' && u.isMaster);
+      if (pm && am) return false;
+      state.gameOver = true;
+      const win = !!pm && !am;
+      let reward = win ? 15 : 5;
+      if (win && state.mode === 'campaign' && state.stageId) {
+        const st = CAMPAIGN_STAGES.find(s => s.id === state.stageId);
+        if (st && !meta.cleared.includes(st.id)) {
+          meta.cleared.push(st.id);
+          reward = st.reward;
+        }
+      }
+      meta.shards += reward; saveMeta();
+      document.getElementById('resIcon').textContent = win ? '🏆' : '💔';
+      document.getElementById('resTitle').textContent = win ? '승리!' : '패배…';
+      document.getElementById('resDesc').textContent = win ? `전투에서 승리했습니다! (+${reward} 마정석 조각)` : `마스터가 쓰러졌습니다. 위로 보상 +${reward} 마정석 조각`;
+      const showRes = () => resultModal.classList.remove('hidden');
+      if (win && state.mode === 'campaign' && state.stageId) {
+        const st = CAMPAIGN_STAGES.find(s => s.id === state.stageId);
+        if (st && st.clear) return showDialogue(st.clear, showRes);
+      }
+      showRes();
+      return true;
+    }
+
+    function finishSkill(u, sk) {
+      state.playerMp -= sk.mpCost; u.cooldowns[sk.id] = sk.cooldown; u.hasActed = true;
+      state.skillTargeting = null; state.attackable.clear();
+      captureCrystal(u); // 그림자 도약으로 마정석에 착지한 경우
+      state.reachable = u.hasMoved ? new Map() : getReachable(u);
+      advanceTut(5); checkVictory(); updateHUD();
+    }
+
+    // ---- 속도(SPD) 기반 턴 큐 ----
+    // 각 유닛의 oaTimer가 가장 먼저 0이 되는 순서로 행동. 속도가 높을수록 대기 시간이 짧아 더 자주 행동함.
+    // 라운드(ROUND_TICKS마다)에는 양 팀 MP 수급·유지비, 낮/밤, 쿨다운, 버프가 함께 진행됨.
+    const ROUND_TICKS = 60;
+    function turnDelay(u, factor = 1) { return (1000 / (10 + Math.max(1, u.spd || 6))) * factor; }
+    function byTurnOrder(a, b) { return a.oaTimer - b.oaTimer || b.spd - a.spd || a.id - b.id; }
+
+    // 앞으로의 행동 순서 예측(상단 타임라인용)
+    function previewTurnOrder(count) {
+      const q = state.units.filter(u => u.hp > 0).map(u => ({ id: u.id, spd: u.spd, oaTimer: u.id === state.activeId ? -1 : u.oaTimer, u }));
+      const out = [];
+      let round = state.roundTimer;
+      while (q.length && out.length < count) {
+        q.sort(byTurnOrder);
+        const n = q[0];
+        if (round <= n.oaTimer) { out.push(null); round += ROUND_TICKS; continue; }
+        out.push(n.u);
+        n.oaTimer = Math.max(0, n.oaTimer) + turnDelay(n.u);
+      }
+      return out;
+    }
+
+    function startRound() {
+      state.turn += 1;
+      state.timeCounter -= 1;
+      if (state.timeCounter <= 0) {
+        state.timeOfDay = state.timeOfDay === 'day' ? 'night' : 'day';
+        state.timeCounter = state.timeCycle;
+        if (meta.equippedRelic === 'hourglass') state.playerMp += 2;
+        ['player', 'ai'].forEach(tm => { if (masterAlive(tm, 'eclipse')) skillCtx.gainMp(tm, 3); }); // 이클립스 패시브
+      }
+      processCrystalsAndUpkeep('player');
+      processCrystalsAndUpkeep('ai');
+      for (const u of state.units) {
+        if (u.hp <= 0) continue;
+        for (const k of Object.keys(u.cooldowns || {})) if (u.cooldowns[k] > 0) u.cooldowns[k]--;
+        u.effects = (u.effects || []).map(e => ({ ...e, turns: e.turns - 1 })).filter(e => e.turns > 0);
+      }
+    }
+
+    function nextTurn() {
+      if (state.gameOver) return;
+      for (;;) {
+        const alive = state.units.filter(u => u.hp > 0).sort(byTurnOrder);
+        if (!alive.length) return;
+        const u = alive[0];
+        const step = Math.min(u.oaTimer, state.roundTimer);
+        alive.forEach(x => { x.oaTimer -= step; });
+        state.roundTimer -= step;
+        if (state.roundTimer <= 0) { state.roundTimer = ROUND_TICKS; startRound(); continue; }
+        state.activeId = u.id;
+        state.currentTeam = u.team;
+        u.hasMoved = false; u.hasActed = false;
+        focusOnTile(u.q, u.r);
+        if (u.team === 'player') selectActive();
+        else { updateHUD(); runAiUnit(u); }
+        return;
+      }
+    }
+
+    // 현재 행동 유닛을 선택하고 이동/공격 범위를 표시
+    function selectActive() {
+      const u = getUnitById(state.activeId);
+      state.hoverPath = [];
+      if (u && u.team === 'player') {
+        state.selectedId = u.id;
+        state.reachable = u.hasMoved ? new Map() : getReachable(u);
+        updateAttackables(u);
+      } else { state.selectedId = null; state.reachable.clear(); state.attackable.clear(); }
+      updateHUD();
+    }
+
+    function finishTurn() {
+      const u = getUnitById(state.activeId);
+      // 공격/스킬 100%, 이동만 80%, 대기 60%: 덜 움직이면 다음 차례가 빨리 옴
+      if (u) u.oaTimer = turnDelay(u, u.hasActed ? 1 : (u.hasMoved ? 0.8 : 0.6));
+      state.activeId = null;
+      state.selectedId = null; state.reachable.clear(); state.attackable.clear(); state.hoverPath = [];
+      state.summonDefId = null; state.skillTargeting = null; state.facingUnitId = null;
+      previewBadge.classList.add('hidden');
+      facingBar.classList.add('hidden');
+      nextTurn();
+    }
+
+    async function runAiUnit(u) {
+      if (state.gameOver) return;
+      const bid = state.battleId, stale = () => bid !== state.battleId;
+      state.isBusy = true;
+      await sleep(260);
+      if (stale()) return;
+
+      // 간단한 AI 소환
+      const slots = u.isMaster ? getSummonableTiles('ai') : []; // 소환은 마스터 차례에만
+      const aiCost = d => Math.max(1, d.cost - (state.aiMasterId === 'summoner' ? 1 : 0));
+      if (slots.length > 0 && state.aiMp >= 5) {
+        const affordable = SUMMON_DEFS.filter(d => aiCost(d) <= state.aiMp);
+        if (affordable.length > 0) {
+          const pick = affordable[Math.floor(Math.random() * affordable.length)];
+          const slot = slots[0];
+          state.aiMp -= aiCost(pick);
+          spawnSummon(pick, 'ai', slot.q, slot.r, 3);
+          updateHUD();
+          addFloat(slot.q, slot.r, '소환!', '#f87171');
+          await sleep(240);
+          if (stale()) return;
+        }
+      }
+
+      const enemies = state.units.filter(e => e.hp > 0 && e.team === 'player');
+      if (enemies.length > 0) {
+        enemies.sort((a, b) => hexDist(u, a) - hexDist(u, b));
+        const nearest = enemies[0];
+
+        if (!u.hasMoved) {
+          const reach = getReachable(u);
+          let bestTile = null, bestDist = hexDist(u, nearest);
+          for (const k of reach.keys()) {
+            const [q, r] = k.split(',').map(Number);
+            const t = state.map.get(k);
+            const d = hexDist({ q, r }, nearest);
+            if (d < bestDist || (t && t.isCrystal && t.owner !== 'ai' && d <= bestDist + 1)) {
+              bestDist = d; bestTile = t;
+            }
+          }
+          if (bestTile) await performMove(u, bestTile);
+          if (stale()) return;
+        }
+        enemies.sort((a, b) => hexDist(u, a) - hexDist(u, b)); // 이동 후 가장 가까운 적으로 다시 선택
+        if (!u.hasActed && hexDist(u, enemies[0]) <= getAttackRange(u)) {
+          await performAttack(u, enemies[0]);
+          if (stale()) return;
+        }
+        await sleep(160);
+        if (stale()) return;
+      }
+
+      state.isBusy = false;
+      if (!state.gameOver) finishTurn();
+    }
+
+    function endTurn() {
+      if (state.currentTeam !== 'player' || !state.activeId || state.isBusy || state.gameOver || !dialogueOverlay.classList.contains('hidden')) return;
+      finishTurn();
+    }
+
+    function startBattle({ mode, stageId = null, mapId = 'plains', radius = 6, playerMasterId = 'summoner', aiMasterId = 'warlord', tutorial = false }) {
+      state.battleId += 1; state.hoverPath = []; state.dlgQueue = []; state.dlgAfter = null;
+      state.mode = mode; state.stageId = stageId; state.mapId = mapId; state.radius = radius;
+      state.playerMasterId = playerMasterId; state.aiMasterId = aiMasterId;
+      state.map.clear(); state.tiles = []; state.units = []; state.floatingTexts = [];
+      state.turn = 1; state.timeOfDay = 'day'; state.timeCycle = MAP_PRESETS[mapId].cycle; state.timeCounter = state.timeCycle;
+      state.currentTeam = 'player'; state.activeId = null; state.roundTimer = ROUND_TICKS; state.gameOver = false; state.isBusy = false;
+      state.playerMp = 10 + (meta.master.mp || 0) * 2;
+      state.aiMp = 10;
+      state.selectedId = null; state.reachable.clear(); state.attackable.clear();
+      state.summonDefId = null; state.skillTargeting = null; state.facingUnitId = null;
+      state.tutStep = tutorial ? 1 : 0;
+
+      const preset = MAP_PRESETS[mapId];
+      for (let q = -radius; q <= radius; q++) {
+        const r1 = Math.max(-radius, -q - radius);
+        const r2 = Math.min(radius, -q + radius);
+        for (let r = r1; r <= r2; r++) {
+          const tile = { ...preset.build(q, r, radius), owner: null };
+          state.map.set(hexKey(q, r), tile);
+          state.tiles.push(tile);
+        }
+      }
+      state.tiles.sort((a, b) => a.r - b.r || a.q - b.q);
+
+      const pq = -Math.max(2, radius - 2), pr = Math.max(1, radius - 3);
+      const aq = Math.max(2, radius - 2), ar = -Math.max(1, radius - 3);
+      const pm = spawnMaster(playerMasterId, 'player', pq, pr, 0);
+      const am = spawnMaster(aiMasterId, 'ai', aq, ar, 3);
+      spawnSummon(SUMMON_DEFS[0], 'player', pq + 1, pr, 0);
+      spawnSummon(SUMMON_DEFS[2], 'ai', aq - 1, ar, 3);
+
+      if (meta.equippedRelic === 'charm') {
+        const nearC = state.tiles.filter(t => t.isCrystal).sort((a, b) => hexDist(a, pm) - hexDist(b, pm))[0];
+        if (nearC) nearC.owner = 'player';
+      }
+
+      hubModal.classList.add('hidden');
+      closeHubBtn.classList.remove('hidden');
+      resultModal.classList.add('hidden');
+      facingBar.classList.add('hidden');
+      resizeCanvas();
+      focusOnTile(pm.q, pm.r);
+      updateHUD();
+
+      if (mode === 'campaign' && stageId) {
+        const st = CAMPAIGN_STAGES.find(s => s.id === stageId);
+        if (st && st.opening) { showDialogue(st.opening, nextTurn); return; }
+      }
+      nextTurn();
+    }
+
+    // ============================================================
+    // 7. 렌더링 (HD-2D 배경 · 6종 테마 타일 · Stage 3 도트 스프라이트)
+    // ============================================================
+    let skyBlend = 0;
+    const bgClouds = Array.from({ length: 6 }, (_, i) => ({ x: i * 0.19, y: 0.08 + (i % 3) * 0.16, w: 0.15, h: 0.05, speed: 0.008 }));
+    const bgStars = Array.from({ length: 56 }, (_, i) => ({ x: ((i * 73) % 100) / 100, y: ((i * 41) % 80) / 100, phase: i * 1.1 }));
+
+    function drawSkyBackground(ts) {
+      const targetBlend = state.timeOfDay === 'night' ? 1 : 0;
+      skyBlend += (targetBlend - skyBlend) * 0.04;
+
+      const bgImg = SpriteManager.get('backgrounds', state.mapId);
+      if (bgImg) {
+        const imgAspect = bgImg.width / Math.max(1, bgImg.height);
+        const viewAspect = viewW / Math.max(1, viewH);
+        let dw = viewW * 1.12, dh = viewH * 1.12;
+        if (viewAspect > imgAspect) dh = dw / imgAspect;
+        else dw = dh * imgAspect;
+        const px = Math.max(-dw * 0.06, Math.min(dw * 0.06, camera.x * 0.08));
+        const py = Math.max(-dh * 0.06, Math.min(dh * 0.06, camera.y * 0.05));
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(bgImg, (viewW - dw) / 2 + px, (viewH - dh) / 2 + py, dw, dh);
+        if (skyBlend > 0.02) {
+          ctx.fillStyle = `rgba(12, 16, 40, ${(skyBlend * 0.45).toFixed(3)})`;
+          ctx.fillRect(0, 0, viewW, viewH);
+        }
+        ctx.restore();
+        return;
+      }
+
+      const preset = MAP_PRESETS[state.mapId] || MAP_PRESETS.plains;
+      const ds = preset.palette.daySky, ns = preset.palette.nightSky;
+
+      const grad = ctx.createLinearGradient(0, 0, 0, viewH);
+      grad.addColorStop(0, lerpColor(ds[0], ns[0], skyBlend));
+      grad.addColorStop(0.38, lerpColor(ds[1], ns[1], skyBlend));
+      grad.addColorStop(0.68, lerpColor(ds[2], ns[2], skyBlend));
+      grad.addColorStop(1, lerpColor(ds[3], ns[3], skyBlend));
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, viewW, viewH);
+
+      if (skyBlend < 0.96) {
+        ctx.save();
+        ctx.globalAlpha = (1 - skyBlend) * 0.45;
+        for (const c of bgClouds) {
+          const cx = Math.floor((((c.x + ts * c.speed) % 1.3) - 0.15) * viewW);
+          const cy = Math.floor(c.y * viewH);
+          const cw = Math.floor(c.w * viewW), ch = Math.floor(c.h * viewH);
+          ctx.fillStyle = 'rgba(255,244,226,0.55)';
+          ctx.fillRect(cx - cw / 2, cy, cw, ch);
+        }
+        ctx.restore();
+      }
+      if (skyBlend > 0.04) {
+        ctx.save();
+        for (const s of bgStars) {
+          ctx.globalAlpha = skyBlend * (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(ts * 2.2 + s.phase)));
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(Math.floor(s.x * viewW), Math.floor(s.y * viewH * 0.72), 2, 2);
+        }
+        ctx.restore();
+      }
+
+      // 원경 산맥 & 고성 실루엣
+      const hY = Math.floor(viewH * 0.7);
+      ctx.fillStyle = lerpColor([68, 42, 52], [16, 16, 32], skyBlend);
+      ctx.globalAlpha = 0.42;
+      ctx.beginPath();
+      ctx.moveTo(0, viewH);
+      [0, 0.12, 0.25, 0.4, 0.55, 0.72, 0.86, 1].forEach((px, i) => {
+        ctx.lineTo(px * viewW, hY - (i % 2 === 0 ? 52 : 24));
+      });
+      ctx.lineTo(viewW, viewH);
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    function drawHex(t, summonKeys, skillKeys) {
+      const preset = MAP_PRESETS[state.mapId] || MAP_PRESETS.plains;
+      const pal = preset.palette;
+      const p = hexToPixel(t.q, t.r, t.height);
+      const pts = [];
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI / 180) * (60 * i - 30);
+        pts.push({ x: p.x + hexSize * Math.cos(a), y: p.y + hexSize * Math.sin(a) * ISO_Y });
+      }
+      const pair = t.terrain === 'water' ? pal.water : (t.terrain === 'road' || t.isBridge ? pal.road : (t.terrain === 'stone' || t.terrain === 'pillar' ? pal.stone : pal.grass));
+      const tileSheet = SpriteManager.get('tileSheets', state.mapId);
+      const wall = Math.max(8, t.height * ELEV_STEP + 7);
+
+      if (!tileSheet) for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[i + 1].x, pts[i + 1].y);
+        ctx.lineTo(pts[i + 1].x, pts[i + 1].y + wall); ctx.lineTo(pts[i].x, pts[i].y + wall);
+        ctx.closePath();
+        ctx.fillStyle = pair[1];
+        ctx.fill();
+        if (i === 2) { ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fill(); }
+      }
+
+      ctx.beginPath();
+      pts.forEach((pt, i) => i ? ctx.lineTo(pt.x, pt.y) : ctx.moveTo(pt.x, pt.y));
+      ctx.closePath();
+      if (!tileSheet) { ctx.fillStyle = pair[0]; ctx.fill(); }
+
+      // 외부 타일 시트(3x2) 적용 (없으면 절차적 도트 텍스처로 폴백)
+      if (tileSheet) {
+        let col = 0, row = 0;
+        if (t.isBridge)        { col = 0; row = 1; }
+        else if (t.isCrystal)  { col = 2; row = 1; }
+        else if (t.terrain === 'pillar') { col = 1; row = 1; }
+        else if (t.terrain === 'water')  { col = 2; row = 0; }
+        else if (t.terrain === 'stone')  { col = 1; row = 0; }
+        else                   { col = 0; row = 0; }
+        const cw = tileSheet.width / 3, ch = tileSheet.height / 2;
+        // 블록 그림 전체를 자르지 않고 그림. 칸(224×189) 안에서 블록 폭은 약 170, 윗면 중심은 (112, 82)
+        const k = (hexSize * Math.sqrt(3)) / 170 * (224 / cw);
+        const dx = p.x - (cw / 2) * k, dy = p.y - ch * (82 / 189) * k, dw = cw * k, dh = ch * k;
+        ctx.save();
+        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+        // 높은 칸은 아래에 돌 블록을 쌓아 절벽을 채움
+        for (let off = t.height * ELEV_STEP; off > 0; off -= ELEV_STEP) ctx.drawImage(tileSheet, cw, 0, cw, ch, dx, dy + off, dw, dh);
+        ctx.drawImage(tileSheet, col * cw, row * ch, cw, ch, dx, dy, dw, dh);
+        ctx.restore();
+      } else {
+        // 도트 텍스처
+        ctx.save();
+        ctx.clip();
+        const seed = t.q * 31 + t.r * 97;
+        if (t.terrain === 'water') {
+          const w = Math.sin(state.animTime * 2.3 + t.q + t.r);
+          ctx.fillStyle = 'rgba(255,255,255,0.28)';
+          ctx.fillRect(Math.floor(p.x - hexSize * 0.25 + w * 2), Math.floor(p.y - 3), Math.floor(hexSize * 0.5), 2);
+          ctx.fillRect(Math.floor(p.x - hexSize * 0.15 - w * 2), Math.floor(p.y + 4), Math.floor(hexSize * 0.35), 2);
+        } else {
+          ctx.fillStyle = 'rgba(255,255,255,0.12)';
+          for (let i = 0; i < 3; i++) {
+            ctx.fillRect(Math.floor(p.x + (seededRand(seed + i * 7) - 0.5) * hexSize), Math.floor(p.y + (seededRand(seed + i * 11) - 0.5) * hexSize * 0.8), 3, 2);
+          }
+        }
+        ctx.restore();
+      }
+
+      ctx.strokeStyle = tileSheet ? 'rgba(18,12,18,0.22)' : 'rgba(18,12,18,0.52)'; ctx.lineWidth = 1; ctx.stroke();
+
+      const k = hexKey(t.q, t.r);
+      const foe = state.attackable.size ? getUnitAt(t.q, t.r) : null;
+      if (foe && state.attackable.has(foe.id)) { ctx.fillStyle = 'rgba(248,113,113,0.42)'; ctx.fill(); ctx.strokeStyle = '#f87171'; ctx.lineWidth = 2; ctx.stroke(); }
+      if (state.reachable.has(k)) { ctx.fillStyle = 'rgba(56,189,248,0.34)'; ctx.fill(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.stroke(); }
+      if (summonKeys.has(k)) { ctx.fillStyle = 'rgba(52,211,153,0.32)'; ctx.fill(); ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2; ctx.stroke(); }
+      if (skillKeys.has(k)) { ctx.fillStyle = 'rgba(192,132,252,0.32)'; ctx.fill(); ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2; ctx.stroke(); }
+
+      if (t.terrain === 'pillar' && !tileSheet) {
+        const pw = Math.floor(hexSize * 0.42), ph = Math.floor(hexSize * 0.68);
+        ctx.fillStyle = '#382e32'; ctx.fillRect(Math.floor(p.x - pw / 2), Math.floor(p.y - ph), pw, ph);
+        ctx.fillStyle = '#cbd5e1'; ctx.fillRect(Math.floor(p.x - pw / 2 - 2), Math.floor(p.y - ph - 3), pw + 4, 4);
+      }
+
+      if (t.isCrystal) {
+        const col = t.owner === 'player' ? '#38bdf8' : (t.owner === 'ai' ? '#f87171' : '#2dd4bf');
+        const bob = Math.round(Math.sin(state.animTime * 3.1 + t.q + t.r) * 3);
+        ctx.save();
+        ctx.translate(p.x, p.y + 1); ctx.scale(1, ISO_Y); ctx.rotate(state.animTime * 0.8);
+        ctx.strokeStyle = col; ctx.lineWidth = t.owner ? 4 : 2; ctx.setLineDash(t.owner ? [] : [4, 4]);
+        ctx.beginPath(); ctx.arc(0, 0, hexSize * 0.52, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+        // 타일 그림에 이미 수정이 있으면 도트 수정은 생략(다리 위 마정석만 표시)
+        if (!tileSheet || t.isBridge) {
+          ctx.fillStyle = col;
+          ctx.fillRect(Math.floor(p.x - 4), Math.floor(p.y - 16 + bob), 8, 15);
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(Math.floor(p.x - 2), Math.floor(p.y - 14 + bob), 3, 5);
+        }
+      }
+    }
+
+    function drawPixelSprite(spriteKey, px, py, scale, flipX, hitFlash, isFlying, wingFlap) {
+      const grid = PIXEL_SPRITES[spriteKey] || PIXEL_SPRITES.warlord;
+      const rows = grid.length, cols = grid[0].length;
+      const w = cols * scale, h = rows * scale;
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.translate(Math.round(px), Math.round(py));
+      if (flipX) ctx.scale(-1, 1);
+      for (let r = 0; r < rows; r++) {
+        const shiftY = (isFlying && (r === 2 || r === 3)) ? Math.round(wingFlap * scale * 0.65) : 0;
+        const rowStr = grid[r];
+        for (let c = 0; c < cols; c++) {
+          const ch = rowStr[c];
+          if (ch === '.' || !SPRITE_PAL[ch]) continue;
+          ctx.fillStyle = hitFlash > 0.25 ? '#ffffff' : SPRITE_PAL[ch];
+          ctx.fillRect(Math.round(c * scale - w / 2), Math.round(r * scale - h + shiftY), Math.ceil(scale), Math.ceil(scale));
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawUnit(u) {
+      const t = state.map.get(hexKey(u.q, u.r));
+      const base = u.animActive ? { x: u.animX, y: u.animY } : hexToPixel(u.q, u.r, t ? t.height : 0);
+      const isSelected = state.selectedId === u.id;
+      const isAlly = u.team === 'player';
+      const aura = AURA_COLORS[u.element || 'none'] || AURA_COLORS.none;
+      const phase = u.id * 1.37;
+      const bob = u.isFlying ? Math.sin(state.animTime * 4.2 + phase) * 3.5 + 5 : Math.sin(state.animTime * 2.8 + phase) * 1.3;
+      const wingFlap = u.isFlying ? Math.sin(state.animTime * 11 + phase) : 0;
+      const drawX = base.x + (u.lx || 0);
+      const drawY = base.y + (u.ly || 0) - (u.hopZ || 0) - bob;
+
+      // 그림자
+      ctx.save();
+      ctx.fillStyle = 'rgba(10,6,14,0.48)';
+      ctx.beginPath();
+      ctx.ellipse(base.x + (u.lx || 0), base.y + 3, hexSize * 0.42, hexSize * 0.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 속성 오라 & 진영 링
+      ctx.translate(base.x + (u.lx || 0), base.y + 2);
+      ctx.scale(1, ISO_Y);
+      ctx.fillStyle = aura.glow;
+      ctx.beginPath(); ctx.arc(0, 0, hexSize * 0.58, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = isSelected ? '#fef08a' : (isAlly ? '#38bdf8' : '#f87171');
+      ctx.lineWidth = isSelected ? 3 : 2;
+      ctx.stroke();
+      // 바라보는 방향 표시(측면/후면 판정용)
+      ctx.rotate(DIR_ANGLES[u.facing] || 0);
+      ctx.fillStyle = ctx.strokeStyle;
+      ctx.beginPath(); ctx.moveTo(hexSize * 0.86, 0); ctx.lineTo(hexSize * 0.6, -hexSize * 0.2); ctx.lineTo(hexSize * 0.6, hexSize * 0.2); ctx.closePath(); ctx.fill();
+      ctx.restore();
+
+      // 픽셀 스프라이트 (외부 PNG 우선 -> 내장 픽셀아트 폴백)
+      const spriteKey = u.isMaster ? (u.classId || 'warlord') : (u.defId || 'goblin');
+      const flipX = u.facing === 2 || u.facing === 3 || u.facing === 4;
+      const pxScale = Math.max(2.4, Math.min(4.0, hexSize * 0.11));
+      const extSprite = SpriteManager.get('sprites', spriteKey);
+      const extSize = Math.max(46, hexSize * 1.95);
+      if (extSprite) {
+        const size = extSize;
+        const flip = LEFT_FACING.has(CLASS_TO_SPRITE_KEY[spriteKey] || spriteKey) ? !flipX : flipX;
+        const breatheY = u.isFlying ? 1 : (1 + Math.sin(state.animTime * 3.0 + phase) * 0.025);
+        ctx.save();
+        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+        ctx.translate(drawX, drawY + 4);
+        ctx.scale(flip ? -1 : 1, breatheY);
+        ctx.drawImage(extSprite, -size / 2, -size * 0.92, size, size);
+        if ((u.hitFlash || 0) > 0.25) { // ctx.filter는 구형 Safari 미지원 → 밝게 겹쳐 그리기
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.drawImage(extSprite, -size / 2, -size * 0.92, size, size);
+          ctx.drawImage(extSprite, -size / 2, -size * 0.92, size, size);
+        }
+        ctx.restore();
+      } else {
+        drawPixelSprite(spriteKey, drawX, drawY + 2, pxScale, flipX, u.hitFlash || 0, !!u.isFlying, wingFlap);
+      }
+
+      // HP 바 & 왕관
+      const barW = Math.max(24, hexSize * 0.9), barH = 4;
+      const barX = drawX - barW / 2, barY = extSprite ? drawY - extSize * 0.9 : drawY - 34 * (pxScale / 3.2);
+      const r = Math.max(0, Math.min(1, u.hp / u.maxHp));
+      ctx.fillStyle = 'rgba(15,23,42,0.9)'; ctx.fillRect(barX - 1, barY - 1, barW + 2, barH + 2);
+      ctx.fillStyle = r > 0.5 ? (isAlly ? '#38bdf8' : '#f87171') : (r > 0.25 ? '#fbbf24' : '#ef4444');
+      ctx.fillRect(barX, barY, barW * r, barH);
+      if (u.id === state.activeId) {
+        const ay = barY - (u.isMaster ? 17 : 6) + Math.sin(state.animTime * 5) * 2;
+        ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#1c1206'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(drawX - 6, ay - 7); ctx.lineTo(drawX + 6, ay - 7); ctx.lineTo(drawX, ay); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      if (u.isMaster) { ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fde047'; ctx.fillText('👑', drawX, barY - 2); }
+    }
+
+    function drawMinimap() {
+      const mw = miniCanvas.width, mh = miniCanvas.height;
+      mctx.clearRect(0, 0, mw, mh);
+      mctx.fillStyle = 'rgba(10,15,28,0.85)';
+      mctx.fillRect(0, 0, mw, mh);
+      const scale = Math.min(mw, mh) / (state.radius * 2.5 * hexSize * Math.sqrt(3));
+      for (const t of state.tiles) {
+        const p = hexToPixel(t.q, t.r, 0);
+        const mx = mw / 2 + p.x * scale, my = mh / 2 + p.y / ISO_Y * scale;
+        mctx.fillStyle = t.isCrystal ? (t.owner === 'player' ? '#38bdf8' : (t.owner === 'ai' ? '#f87171' : '#2dd4bf')) : (t.terrain === 'water' ? '#1e40af' : '#475569');
+        mctx.fillRect(mx - 1.5, my - 1.5, 3, 3);
+      }
+      for (const u of state.units) {
+        if (u.hp <= 0) continue;
+        const p = hexToPixel(u.q, u.r, 0);
+        mctx.fillStyle = u.team === 'player' ? '#7dd3fc' : '#fca5a5';
+        mctx.beginPath(); mctx.arc(mw / 2 + p.x * scale, mh / 2 + p.y / ISO_Y * scale, u.isMaster ? 3 : 2, 0, Math.PI * 2); mctx.fill();
+      }
+    }
+
+    function render(ts) {
+      state.animTime = ts * 0.001;
+      camera.x += (camera.targetX - camera.x) * 0.16;
+      camera.y += (camera.targetY - camera.y) * 0.16;
+      let sx = 0, sy = 0;
+      if (camera.shake > 0.2) { sx = (Math.random() - 0.5) * 2 * camera.shake; sy = (Math.random() - 0.5) * 2 * camera.shake; camera.shake *= 0.82; } else camera.shake = 0;
+
+      drawSkyBackground(state.animTime);
+
+      ctx.save();
+      ctx.translate(viewW / 2 + camera.x + sx, viewH / 2 + camera.y + sy);
+      ctx.scale(camera.zoom, camera.zoom);
+
+      const summonKeys = new Set();
+      if (state.summonDefId) getSummonableTiles('player').forEach(t => summonKeys.add(hexKey(t.q, t.r)));
+      const skillKeys = new Set();
+      const sel = getUnitById(state.selectedId);
+      if (state.skillTargeting && sel) {
+        const sk = SKILL_REGISTRY[state.skillTargeting];
+        state.tiles.forEach(t => { if (hexDist(sel, t) <= sk.range) skillKeys.add(hexKey(t.q, t.r)); });
+      }
+      for (const t of state.tiles) drawHex(t, summonKeys, skillKeys);
+
+      if (state.hoverPath.length > 1) {
+        ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        state.hoverPath.forEach((t, i) => { const p = hexToPixel(t.q, t.r, t.height); if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+        ctx.stroke(); ctx.setLineDash([]);
+      }
+
+      for (const u of state.units.filter(x => x.hp > 0).sort((a, b) => a.r - b.r || a.q - b.q)) {
+        if (u.hitFlash > 0) u.hitFlash = Math.max(0, u.hitFlash - 0.08);
+        drawUnit(u);
+      }
+
+      for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+        const f = state.floatingTexts[i];
+        f.y -= 0.7; f.life -= 0.018;
+        if (f.life <= 0) { state.floatingTexts.splice(i, 1); continue; }
+        ctx.save(); ctx.globalAlpha = f.life; ctx.font = '900 14px sans-serif'; ctx.textAlign = 'center';
+        ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.strokeText(f.text, f.x, f.y);
+        ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y); ctx.restore();
+      }
+      ctx.restore();
+
+      drawMinimap();
+      requestAnimationFrame(render);
+    }
+
+    // ============================================================
+    // 8. UI 갱신 · 허브 · 컷신 · 상점
+    // ============================================================
+    function updateHUD() {
+      const pm = state.units.find(u => u.hp > 0 && u.team === 'player' && u.isMaster);
+      const pc = countCrystals('player'), ac = countCrystals('ai');
+      turnText.textContent = `R${state.turn}`;
+      timeBadge.textContent = state.timeOfDay === 'day' ? `☀️ 낮(${state.timeCounter})` : `🌙 밤(${state.timeCounter})`;
+      phaseBadge.textContent = state.currentTeam === 'player' ? '내 턴' : 'AI 턴';
+      phaseBadge.className = `text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${state.currentTeam === 'player' ? 'bg-sky-600 text-white' : 'bg-red-600 text-white'}`;
+      const pTxt = `🔵 HP ${pm ? pm.hp : 0} · MP ${state.playerMp} · 💎 ${pc}`;
+      desktopPlayerStat.textContent = pTxt;
+      desktopAiStat.textContent = `🔴 AI · 💎 ${ac}`;
+      mobilePlayerStat.textContent = pTxt;
+      mobileShardStat.textContent = `✨ ${meta.shards}`;
+      document.getElementById('hubShardCount').textContent = `✨ ${meta.shards}`;
+      const preset = MAP_PRESETS[state.mapId];
+      if (preset) mapTraitBadge.textContent = `🗺️ ${preset.traitTitle}: ${preset.traitDesc}`;
+
+      // OA 턴 큐 타임라인
+      oaTimeline.innerHTML = '';
+      previewTurnOrder(9).forEach((u, i) => {
+        const chip = document.createElement('span');
+        if (!u) {
+          chip.className = 'shrink-0 px-1 py-0.5 rounded text-[10px] font-bold text-amber-300';
+          chip.textContent = '⏳'; chip.title = '새 라운드: MP 수급';
+        } else {
+          const now = i === 0 && u.id === state.activeId;
+          chip.className = `shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold border ${u.team === 'player' ? 'bg-blue-950/90 text-blue-200' : 'bg-red-950/90 text-red-200'} ${now ? 'border-amber-300 ring-1 ring-amber-300' : (u.team === 'player' ? 'border-blue-400/50' : 'border-red-400/50')}`;
+          chip.textContent = `${u.emoji}${u.isMaster ? '★' : ''}`;
+          chip.title = `${u.name} · 속도 ${u.spd}`;
+          chip.onclick = () => focusOnTile(u.q, u.r);
+        }
+        oaTimeline.appendChild(chip);
+      });
+      oaTimeline.scrollLeft = 0;
+
+      const sel = getUnitById(state.selectedId);
+      if (sel) {
+        selectedInfo.textContent = `${sel.emoji} ${sel.name} (HP ${sel.hp}/${sel.maxHp} · 공${getEffectiveStat(sel, 'atk')} 방${getEffectiveStat(sel, 'def')} 사${getAttackRange(sel)} 속${sel.spd})`;
+        if (sel.team === 'player' && sel.isMaster && sel.skillId) {
+          const sk = SKILL_REGISTRY[sel.skillId];
+          const cd = sel.cooldowns[sk.id] || 0;
+          skillBtn.classList.remove('hidden');
+          skillBtn.textContent = cd > 0 ? `${sk.name} (${cd}턴)` : `${sk.name} (${sk.mpCost}MP)`;
+          skillBtn.disabled = sel.id !== state.activeId || cd > 0 || state.playerMp < sk.mpCost || sel.hasActed;
+        } else skillBtn.classList.add('hidden');
+      } else {
+        selectedInfo.textContent = '유닛을 탭해 능력치와 이동/공격 범위를 확인하세요.';
+        skillBtn.classList.add('hidden');
+      }
+      cancelModeBtn.classList.toggle('hidden', !state.summonDefId && !state.skillTargeting);
+
+      if (state.tutStep >= 1 && state.tutStep <= 5) {
+        tutorialCard.classList.remove('hidden');
+        const ts = TUT_STEPS[state.tutStep - 1];
+        document.getElementById('tutBadge').textContent = `${state.tutStep}/5`;
+        document.getElementById('tutTitle').textContent = ts.title;
+        document.getElementById('tutDesc').textContent = ts.desc;
+      } else tutorialCard.classList.add('hidden');
+
+      renderSummonDrawer();
+    }
+
+    function renderSummonDrawer() {
+      summonDrawer.classList.toggle('hidden', !state.summonOpen);
+      toggleSummonBtn.textContent = state.summonOpen ? '소환 ▼' : '소환 ▲';
+      summonDrawer.innerHTML = '';
+      SUMMON_DEFS.forEach(def => {
+        const discount = state.playerMasterId === 'summoner' ? 1 : 0;
+        const cost = Math.max(1, def.cost - discount);
+        const active = state.summonDefId === def.id;
+        const btn = document.createElement('button');
+        const act = getUnitById(state.activeId); // 소환은 내 마스터 차례에만
+        btn.disabled = !act || !act.isMaster || act.team !== 'player' || state.playerMp < cost;
+        btn.className = `game-btn shrink-0 px-2.5 py-1.5 rounded-xl border text-left text-[11px] flex items-center gap-1.5 ${active ? 'bg-emerald-600 border-emerald-300 text-white' : 'bg-slate-800/90 border-slate-600 text-slate-100'}`;
+        btn.innerHTML = `<span>${def.emoji}</span><div><div class="font-bold leading-none">${def.name}</div><div class="text-[10px] text-amber-300">${cost}MP · ${ELEMENTS[def.element].icon}</div></div>`;
+        btn.onclick = () => {
+          state.skillTargeting = null;
+          if (active) { state.summonDefId = null; selectActive(); return; }
+          state.summonDefId = def.id; state.selectedId = null;
+          state.reachable.clear(); state.attackable.clear();
+          updateHUD();
+        };
+        summonDrawer.appendChild(btn);
+      });
+    }
+
+    function showDialogue(lines, after = null) {
+      state.dlgQueue = [...lines]; state.dlgAfter = after;
+      dialogueOverlay.classList.remove('hidden');
+      renderDlgLine();
+    }
+    function renderDlgLine() {
+      const l = state.dlgQueue[0];
+      if (!l) { dialogueOverlay.classList.add('hidden'); if (state.dlgAfter) state.dlgAfter(); return; }
+      document.getElementById('dlgSpeaker').textContent = l.s;
+      document.getElementById('dlgText').textContent = l.t;
+      document.getElementById('dlgProgress').textContent = `남음 ${state.dlgQueue.length}`;
+    }
+
+    function renderHub() {
+      ['campaignMasterGrid', 'freeMasterGrid'].forEach(id => {
+        const grid = document.getElementById(id);
+        grid.innerHTML = '';
+        MASTER_CLASSES.forEach(m => {
+          const b = document.createElement('button');
+          const sel = state.playerMasterId === m.id;
+          b.className = `game-btn p-2 rounded-xl border text-left text-[11px] ${sel ? 'bg-amber-500/20 border-amber-400 text-amber-200' : 'bg-slate-800/80 border-slate-700 text-slate-200'}`;
+          b.innerHTML = `<div class="font-black">${m.emoji} ${m.charName} <span class="text-[10px] font-normal">(${m.name})</span></div><div class="text-[10px] text-slate-400 truncate">${m.skillName}</div>`;
+          b.onclick = () => { state.playerMasterId = m.id; renderHub(); };
+          grid.appendChild(b);
+        });
+      });
+
+      const sList = document.getElementById('stageList');
+      sList.innerHTML = '';
+      CAMPAIGN_STAGES.forEach(st => {
+        const done = meta.cleared.includes(st.id);
+        const div = document.createElement('div');
+        div.className = 'flex items-center justify-between gap-2 bg-slate-800/75 border border-slate-700 rounded-xl p-2.5';
+        const p = MAP_PRESETS[st.mapId];
+        div.innerHTML = `<div class="min-w-0"><div class="text-xs font-black text-amber-200">${done ? '✅ ' : ''}${st.title}</div><div class="text-[10px] text-slate-400">${p.name} (${p.traitTitle}) · 보상 ${st.reward}✨</div></div>`;
+        const play = document.createElement('button');
+        play.className = 'game-btn shrink-0 bg-amber-500 text-slate-950 text-xs font-black px-3 py-1.5 rounded-lg';
+        play.textContent = '도전';
+        play.onclick = () => startBattle({ mode: 'campaign', stageId: st.id, mapId: st.mapId, radius: 6, playerMasterId: state.playerMasterId, aiMasterId: st.bossId, tutorial: st.id === 'stage_1' && !done });
+        div.appendChild(play);
+        sList.appendChild(div);
+      });
+
+      const fm = document.getElementById('freeMapSelect');
+      const fa = document.getElementById('freeAiSelect');
+      if (!fm.options.length) {
+        Object.values(MAP_PRESETS).forEach(p => fm.add(new Option(`${p.name}`, p.id)));
+        MASTER_CLASSES.forEach(m => fa.add(new Option(`${m.emoji} ${m.charName} (${m.name})`, m.id)));
+        fm.onchange = () => {
+          const p = MAP_PRESETS[fm.value];
+          document.getElementById('freeMapTraitDesc').textContent = `🗺️ [${p.traitTitle}] ${p.traitDesc}`;
+        };
+      }
+      const curP = MAP_PRESETS[fm.value] || MAP_PRESETS.plains;
+      document.getElementById('freeMapTraitDesc').textContent = `🗺️ [${curP.traitTitle}] ${curP.traitDesc}`;
+
+      const sm = document.getElementById('shopMasterList');
+      sm.innerHTML = '';
+      [['hp', '최대 HP +2'], ['mp', '시작 MP +2'], ['spd', '속도(SPD) +1']].forEach(([k, label]) => {
+        const lv = meta.master[k] || 0, cost = (lv + 1) * 20;
+        const card = document.createElement('div');
+        card.className = 'flex items-center justify-between bg-slate-800/80 border border-slate-700 p-2.5 rounded-xl';
+        card.innerHTML = `<div><div class="text-xs font-bold text-slate-100">${label}</div><div class="text-[10px] text-amber-300">Lv.${lv}/3</div></div>`;
+        const buy = document.createElement('button');
+        buy.disabled = lv >= 3 || meta.shards < cost;
+        buy.className = 'game-btn bg-amber-500 text-slate-950 text-xs font-black px-2.5 py-1 rounded-lg';
+        buy.textContent = lv >= 3 ? 'MAX' : `${cost}✨`;
+        buy.onclick = () => { meta.shards -= cost; meta.master[k]++; saveMeta(); renderHub(); updateHUD(); };
+        card.appendChild(buy); sm.appendChild(card);
+      });
+
+      const se = document.getElementById('shopElementList');
+      se.innerHTML = '';
+      ['earth', 'water', 'fire', 'air'].forEach(el => {
+        const lv = meta.elements[el] || 0, cost = (lv + 1) * 25;
+        const card = document.createElement('div');
+        card.className = 'bg-slate-800/80 border border-slate-700 p-2 rounded-xl text-center';
+        card.innerHTML = `<div class="text-sm">${ELEMENTS[el].icon}</div><div class="text-[11px] font-bold">${ELEMENTS[el].name} 제단 Lv.${lv}/3</div>`;
+        const buy = document.createElement('button');
+        buy.disabled = lv >= 3 || meta.shards < cost;
+        buy.className = 'mt-1 w-full game-btn bg-sky-600 text-white text-[10px] font-bold py-1 rounded-lg';
+        buy.textContent = lv >= 3 ? 'MAX' : `강화 (${cost}✨)`;
+        buy.onclick = () => { meta.shards -= cost; meta.elements[el]++; saveMeta(); renderHub(); updateHUD(); };
+        card.appendChild(buy); se.appendChild(card);
+      });
+
+      const sr = document.getElementById('shopRelicList');
+      sr.innerHTML = '';
+      RELICS.forEach(rel => {
+        const owned = meta.relics.includes(rel.id);
+        const eq = meta.equippedRelic === rel.id;
+        const card = document.createElement('div');
+        card.className = `bg-slate-800/80 border p-2.5 rounded-xl flex flex-col justify-between gap-2 ${eq ? 'border-amber-400' : 'border-slate-700'}`;
+        card.innerHTML = `<div><div class="text-xs font-bold text-amber-200">${rel.name}</div><div class="text-[10px] text-slate-400">${rel.desc}</div></div>`;
+        const btn = document.createElement('button');
+        btn.className = `game-btn text-[10px] font-black py-1 rounded-lg ${eq ? 'bg-emerald-600 text-white' : (owned ? 'bg-slate-600 text-white' : 'bg-amber-500 text-slate-950')}`;
+        btn.disabled = !owned && meta.shards < rel.cost;
+        btn.textContent = eq ? '장착 중' : (owned ? '장착하기' : `구매 (${rel.cost}✨)`);
+        btn.onclick = () => {
+          if (!owned) { meta.shards -= rel.cost; meta.relics.push(rel.id); }
+          meta.equippedRelic = rel.id;
+          saveMeta(); renderHub(); updateHUD();
+        };
+        card.appendChild(btn); sr.appendChild(card);
+      });
+      document.getElementById('hubShardCount').textContent = `✨ ${meta.shards}`;
+    }
+
+    function renderAssetModal() {
+      const body = document.getElementById('assetModalBody');
+      if (!body) return;
+      const sp = SpriteManager.getGroupStats('sprites');
+      const bg = SpriteManager.getGroupStats('backgrounds');
+      const ts = SpriteManager.getGroupStats('tileSheets');
+      body.innerHTML = `
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-slate-900/80 border border-slate-700 rounded-xl p-2">
+            <div class="text-[10px] text-slate-400">캐릭터 스프라이트</div>
+            <div class="text-sm font-black ${sp.loaded ? 'text-emerald-300' : 'text-amber-300'}">${sp.loaded} / ${sp.total}</div>
+          </div>
+          <div class="bg-slate-900/80 border border-slate-700 rounded-xl p-2">
+            <div class="text-[10px] text-slate-400">맵 배경 이미지</div>
+            <div class="text-sm font-black ${bg.loaded ? 'text-emerald-300' : 'text-amber-300'}">${bg.loaded} / ${bg.total}</div>
+          </div>
+          <div class="bg-slate-900/80 border border-slate-700 rounded-xl p-2">
+            <div class="text-[10px] text-slate-400">타일 시트 (3×2)</div>
+            <div class="text-sm font-black ${ts.loaded ? 'text-emerald-300' : 'text-amber-300'}">${ts.loaded} / ${ts.total}</div>
+          </div>
+        </div>
+        <div class="bg-slate-900/85 border border-slate-700 rounded-xl p-3 font-mono text-[10px] leading-relaxed text-slate-200 whitespace-pre overflow-x-auto">assets/
+├─ sprites/ (16종 투명 WebP)
+│  ├─ ella.webp, garen.webp, seraphina.webp, balthazar.webp
+│  ├─ linea.webp, nox.webp, kai.webp, solaris.webp
+│  └─ goblin.webp, golem.webp, nyx.webp, undine.webp,
+│     imp.webp, ifrit.webp, harpy.webp, griffin.webp
+├─ maps/ (6종 배경 WebP)
+│  └─ {plains|twin_bridges|sky_spire|canyon|
+│      crystal_altar|eclipse_ruins}_bg.webp
+└─ tiles/ (6종 3×2 타일 시트 WebP)
+   └─ {mapId}_tiles.webp
+      [1행] 평지/바닥 | 돌/절벽 | 물
+      [2행] 다리      | 기둥    | 마정석</div>
+        <div class="text-[11px] text-slate-300">
+          외부 파일이 없거나 아직 준비 중이어도 모든 캐릭터·배경·타일이 <span class="text-amber-300 font-bold">내장 도트/절차적 그래픽으로 자동 폴백</span>되어 끊김 없이 플레이됩니다.
+        </div>
+      `;
+    }
+
+    // ============================================================
+    // 9. 입력 이벤트 (탭 / 드래그 / 핀치 줌 / 휠 줌 / 미니맵)
+    // ============================================================
+    let dragging = false, dragMoved = false, lastX = 0, lastY = 0, startX = 0, startY = 0, pinchDist = 0;
+
+    // 화면 중앙을 기준으로 확대/축소
+    function setZoom(z) {
+      const nz = Math.max(0.5, Math.min(1.9, z)), k = nz / camera.zoom;
+      camera.x *= k; camera.y *= k; camera.targetX *= k; camera.targetY *= k; camera.zoom = nz;
+    }
+
+    function handleTap(clientX, clientY) {
+      if (state.currentTeam !== 'player' || state.isBusy || state.gameOver || !hubModal.classList.contains('hidden')) return;
+      const tile = pickTile(clientX, clientY);
+      if (!tile) { if (!state.summonDefId && !state.skillTargeting) selectActive(); return; }
+
+      if (state.summonDefId) {
+        const def = SUMMON_DEFS.find(d => d.id === state.summonDefId);
+        const cost = Math.max(1, def.cost - (state.playerMasterId === 'summoner' ? 1 : 0));
+        if (def && getSummonableTiles('player').some(t => t.q === tile.q && t.r === tile.r) && state.playerMp >= cost) {
+          state.playerMp -= cost;
+          spawnSummon(def, 'player', tile.q, tile.r, 1);
+          addFloat(tile.q, tile.r, '소환!', '#34d399');
+          advanceTut(3);
+          state.summonDefId = null; selectActive();
+        }
+        return;
+      }
+
+      const sel = getUnitById(state.selectedId);
+      if (state.skillTargeting && sel) {
+        const sk = SKILL_REGISTRY[state.skillTargeting];
+        if (hexDist(sel, tile) <= sk.range && state.playerMp >= sk.mpCost) {
+          if (sk.execute(sel, tile, skillCtx)) finishSkill(sel, sk);
+        }
+        return;
+      }
+
+      const clicked = getUnitAt(tile.q, tile.r);
+      if (sel && clicked && state.attackable.has(clicked.id)) {
+        performAttack(sel, clicked).then(() => {
+          if (sel.hp > 0 && !state.gameOver && sel.id === state.activeId) { state.facingUnitId = sel.id; facingBar.classList.remove('hidden'); }
+        });
+        return;
+      }
+      if (sel && sel.id === state.activeId && !sel.hasMoved && state.reachable.has(hexKey(tile.q, tile.r))) {
+        performMove(sel, tile);
+        return;
+      }
+      if (clicked && clicked.id !== state.activeId) { // 다른 유닛은 정보만 표시
+        state.selectedId = clicked.id;
+        state.reachable.clear(); state.attackable.clear(); state.hoverPath = [];
+      } else { selectActive(); return; }
+      updateHUD();
+    }
+
+    canvas.addEventListener('pointerdown', e => { dragging = true; dragMoved = false; lastX = startX = e.clientX; lastY = startY = e.clientY; });
+    window.addEventListener('pointercancel', () => { dragging = false; });
+    window.addEventListener('pointermove', e => {
+      if (dragging) {
+        const dx = e.clientX - lastX, dy = e.clientY - lastY;
+        if (Math.hypot(e.clientX - startX, e.clientY - startY) > 8) dragMoved = true;
+        if (!dragMoved) return;
+        camera.x += dx; camera.y += dy; camera.targetX = camera.x; camera.targetY = camera.y;
+        lastX = e.clientX; lastY = e.clientY;
+      } else if (state.selectedId) {
+        const t = pickTile(e.clientX, e.clientY);
+        const u = getUnitById(state.selectedId);
+        state.hoverTile = t;
+        state.hoverPath = (t && u && state.reachable.has(hexKey(t.q, t.r))) ? findPath(state.map.get(hexKey(u.q, u.r)), t, u) : [];
+        const target = t && getUnitAt(t.q, t.r);
+        if (u && target && state.attackable.has(target.id)) {
+          const r = calcDamage(u, target);
+          const ko = target.hp - r.dmg <= 0 ? ' · KO!' : '';
+          previewBadge.textContent = `예상 ${r.dmg} 피해 · ${r.angLabel} ${r.elemLabel}${ko}`.trim();
+          previewBadge.classList.remove('hidden');
+        } else previewBadge.classList.add('hidden');
+      }
+    });
+    window.addEventListener('pointerup', e => { if (dragging && !dragMoved && e.target === canvas) handleTap(e.clientX, e.clientY); dragging = false; });
+
+    canvas.addEventListener('touchstart', e => {
+      if (e.touches.length === 2) { dragging = false; pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }
+    }, { passive: true });
+    canvas.addEventListener('touchmove', e => {
+      if (e.touches.length === 2) {
+        e.preventDefault();
+        const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        if (pinchDist > 0) setZoom(camera.zoom * (d / pinchDist));
+        pinchDist = d;
+      }
+    }, { passive: false });
+    canvas.addEventListener('wheel', e => {
+      e.preventDefault();
+      setZoom(camera.zoom * (e.deltaY < 0 ? 1.1 : 0.9));
+    }, { passive: false });
+
+    miniCanvas.addEventListener('click', e => {
+      const rect = miniCanvas.getBoundingClientRect();
+      const scale = Math.min(miniCanvas.width, miniCanvas.height) / (state.radius * 2.5 * hexSize * Math.sqrt(3));
+      const wx = ((e.clientX - rect.left) * (miniCanvas.width / rect.width) - miniCanvas.width / 2) / scale;
+      const wy = ((e.clientY - rect.top) * (miniCanvas.height / rect.height) - miniCanvas.height / 2) / scale;
+      camera.targetX = -wx * camera.zoom; camera.targetY = -wy * ISO_Y * camera.zoom;
+    });
+
+    // 버튼 바인딩
+    document.getElementById('openAssetsBtn').onclick = () => { renderAssetModal(); document.getElementById('assetModal').classList.remove('hidden'); };
+    document.getElementById('closeAssetBtn').onclick = () => document.getElementById('assetModal').classList.add('hidden');
+    document.getElementById('endTurnBtn').onclick = endTurn;
+    document.getElementById('resetCamBtn').onclick = () => {
+      const pm = state.units.find(u => u.hp > 0 && u.team === 'player' && u.isMaster);
+      camera.zoom = 1;
+      if (pm) focusOnTile(pm.q, pm.r);
+    };
+    document.getElementById('openHubBtn').onclick = () => { renderHub(); hubModal.classList.remove('hidden'); };
+    closeHubBtn.onclick = () => hubModal.classList.add('hidden');
+    document.getElementById('resHubBtn').onclick = () => { resultModal.classList.add('hidden'); renderHub(); hubModal.classList.remove('hidden'); };
+    toggleSummonBtn.onclick = () => { state.summonOpen = !state.summonOpen; renderSummonDrawer(); };
+    cancelModeBtn.onclick = () => { state.summonDefId = null; state.skillTargeting = null; selectActive(); };
+    skillBtn.onclick = () => {
+      const sel = getUnitById(state.selectedId);
+      if (!sel || !sel.skillId || sel.id !== state.activeId || state.currentTeam !== 'player' || state.isBusy || state.gameOver) return;
+      const sk = SKILL_REGISTRY[sel.skillId];
+      if (sk.targetType === 'self') {
+        if (sk.execute(sel, null, skillCtx)) finishSkill(sel, sk);
+      } else { state.skillTargeting = sk.id; state.summonDefId = null; updateHUD(); }
+    };
+    document.querySelectorAll('.facing-btn').forEach(btn => {
+      btn.onclick = () => {
+        const u = getUnitById(state.facingUnitId);
+        if (u) u.facing = Number(btn.dataset.dir);
+        state.facingUnitId = null; facingBar.classList.add('hidden');
+        // 이동과 행동을 모두 마쳤고 더 소환할 것도 없으면 자동으로 차례 종료
+        const minCost = 4 - (state.playerMasterId === 'summoner' ? 1 : 0);
+        const canSummon = u && u.isMaster && state.playerMp >= minCost && getSummonableTiles('player').length > 0;
+        if (u && u.id === state.activeId && u.hasMoved && u.hasActed && !canSummon) endTurn();
+      };
+    });
+    document.getElementById('tutSkipBtn').onclick = () => { state.tutStep = 0; updateHUD(); };
+    document.getElementById('dlgNextBtn').onclick = () => { state.dlgQueue.shift(); renderDlgLine(); };
+    document.getElementById('dlgSkipBtn').onclick = () => { state.dlgQueue = []; renderDlgLine(); };
+    document.getElementById('startFreeBtn').onclick = () => {
+      startBattle({
+        mode: 'free',
+        mapId: document.getElementById('freeMapSelect').value,
+        radius: Number(document.getElementById('freeSizeSelect').value),
+        playerMasterId: state.playerMasterId,
+        aiMasterId: document.getElementById('freeAiSelect').value,
+        tutorial: false
+      });
+    };
+    document.getElementById('startTutBtn').onclick = () => {
+      startBattle({ mode: 'free', mapId: 'plains', radius: 6, playerMasterId: state.playerMasterId, aiMasterId: 'warlord', tutorial: true });
+    };
+    document.getElementById('resetMetaBtn').onclick = () => {
+      const refunded =
+        ((meta.master.hp * (meta.master.hp + 1)) / 2) * 20 +
+        ((meta.master.mp * (meta.master.mp + 1)) / 2) * 20 +
+        ((meta.master.spd * (meta.master.spd + 1)) / 2) * 20 +
+        Object.values(meta.elements).reduce((s, lv) => s + ((lv * (lv + 1)) / 2) * 25, 0) +
+        meta.relics.reduce((s, id) => { const r = RELICS.find(x => x.id === id); return s + (r ? r.cost : 0); }, 0);
+      meta.shards += refunded;
+      meta.master = { hp: 0, mp: 0, spd: 0 };
+      meta.elements = { earth: 0, water: 0, fire: 0, air: 0 };
+      meta.relics = []; meta.equippedRelic = null;
+      saveMeta(); renderHub(); updateHUD();
+    };
+    document.querySelectorAll('.hub-tab').forEach(btn => {
+      btn.onclick = () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.hub-tab').forEach(b => {
+          const active = b.dataset.tab === target;
+          b.className = `hub-tab flex-1 py-2.5 text-xs sm:text-sm font-black border-b-2 ${active ? 'border-amber-400 text-amber-300 bg-slate-900/50' : 'border-transparent text-slate-400'}`;
+        });
+        ['campaign', 'free', 'shop'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== target));
+      };
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+
+    // 안전한 초기화
+    function init() {
+      try {
+        SpriteManager.preloadAll();
+        resizeCanvas();
+        renderHub();
+        updateHUD();
+        requestAnimationFrame(render);
+      } catch (err) {
+        showError(err);
+      }
+    }
+    if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', init);
+    else init();
+  })();
+  </script>
+</body>
+</html>
