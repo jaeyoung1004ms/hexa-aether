@@ -165,6 +165,13 @@
         </div>
       </div>
 
+      <!-- 캐릭터 옆 행동 메뉴 (위치는 render에서 유닛을 따라감) -->
+      <div id="commandMenu" class="hidden absolute top-0 left-0 z-20 w-[132px] flex flex-col gap-1.5">
+        <button id="summonBtn" class="game-btn h-10 px-3 rounded-xl bg-emerald-700 border border-emerald-300/70 text-white text-[13px] font-black text-left shadow-xl">✨ 소환</button>
+        <button id="skillBtn" class="game-btn min-h-[40px] px-3 py-1 rounded-xl bg-violet-700 border border-violet-300/70 text-white text-[13px] font-black text-left leading-tight shadow-xl"></button>
+        <button id="unitInfoBtn" class="game-btn h-10 px-3 rounded-xl bg-slate-800 border border-slate-400/70 text-slate-100 text-[13px] font-black text-left shadow-xl">🔍 정보</button>
+      </div>
+
       <!-- 타일/유닛 정보 카드 -->
       <div id="infoCard" class="hidden absolute bottom-2 left-2 z-20 w-[262px] max-w-[calc(100%-126px)] sm:max-w-none sm:w-[300px] panel-glass border border-amber-400/50 rounded-xl p-2.5 text-[11px] leading-snug shadow-2xl"></div>
 
@@ -182,13 +189,10 @@
           유닛을 탭해 능력치와 이동/공격 범위를 확인하세요.
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="skillBtn" class="hidden game-btn bg-violet-600 hover:bg-violet-500 text-white text-[11px] font-black px-2.5 py-1 rounded-lg border border-violet-300/50 whitespace-nowrap"></button>
           <button id="undoBtn" class="hidden game-btn bg-amber-600 text-white text-[11px] font-black px-2.5 py-1 rounded-lg border border-amber-300/60 whitespace-nowrap">↩ 취소</button>
           <button id="cancelModeBtn" class="hidden game-btn bg-slate-600 text-white text-[11px] font-bold px-2 py-1 rounded-lg whitespace-nowrap">취소</button>
-          <button id="toggleSummonBtn" class="game-btn bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg border border-emerald-400/40 whitespace-nowrap">소환 ▼</button>
         </div>
       </div>
-      <div id="summonDrawer" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
       </div>
       <button id="endTurnBtn" class="game-btn shrink-0 w-[68px] sm:w-24 min-h-[56px] rounded-xl bg-amber-500 text-slate-950 text-sm font-black leading-tight border border-amber-200/70 shadow-lg">턴<br>종료</button>
     </footer>
@@ -299,6 +303,22 @@
   </div>
 
   <!-- 6. 승리/패배 모달 -->
+  <!-- 소환 메뉴 -->
+  <div id="summonMenu" class="hidden fixed inset-0 z-40 bg-slate-950/90 backdrop-blur-sm flex items-end sm:items-center justify-center" style="padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)">
+    <div class="w-full max-w-lg h-full sm:h-auto sm:max-h-[92vh] flex flex-col panel-glass sm:border border-amber-400/50 sm:rounded-2xl overflow-hidden">
+      <div class="flex items-center justify-between pl-3.5 pr-1.5 py-1.5 border-b border-slate-700 shrink-0">
+        <div class="font-black text-amber-200 text-base">정령 소환</div>
+        <div class="flex items-center gap-1"><span id="summonMp" class="text-[13px] font-black text-sky-200"></span>
+          <button id="summonClose" aria-label="닫기" class="game-btn w-11 h-11 text-slate-200 text-lg font-black">✕</button></div>
+      </div>
+      <div id="summonGrid" class="grid grid-cols-4 gap-1.5 p-2 shrink-0"></div>
+      <div id="summonDetail" class="flex-1 min-h-0 overflow-y-auto px-2 pb-2"></div>
+      <div class="p-2.5 border-t border-slate-700 shrink-0">
+        <button id="summonGo" class="game-btn w-full min-h-[48px] rounded-xl bg-emerald-600 border border-emerald-300/70 text-white text-[15px] font-black"></button>
+      </div>
+    </div>
+  </div>
+
   <div id="resultModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="panel-glass border-2 border-amber-400/70 rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl fade-up">
       <div id="resIcon" class="text-5xl mb-2">🏆</div>
@@ -386,6 +406,18 @@
       { id: 'griffin', name: '그리핀',   element: 'air',   cost: 11, upkeep: 2, hp: 15, atk: 10, def: 6,  range: 1, move: 4, spd: 8, isFlying: true,  knockback: false, emoji: '🪽' }
     ];
 
+    // 소환 메뉴 소개
+    const SUMMON_INFO = {
+      goblin:  { role: '값싼 전위', epithet: '흙냄새 나는 싸움꾼', desc: '가장 적은 MP로 부르는 땅의 정령. 값에 비해 방어가 단단해 앞줄을 세우기 좋습니다.', tip: '초반에 마정석을 점령하거나, 마스터 앞을 막아 적의 접근을 늦추세요.' },
+      golem:   { role: '중장 방패', epithet: '걷는 성벽', desc: '정령 중 체력과 방어가 가장 높은 바위 거인. 느리지만 한 번 자리를 잡으면 밀어내기 어렵습니다.', tip: '좁은 길목에 세워 길을 막고, 적을 절벽이나 기둥 쪽으로 밀어내세요.' },
+      nix:     { role: '저가 원거리', epithet: '물가의 장난꾼', desc: '두 칸 밖에서 물방울을 쏘는 작은 정령. 근접 적에게 반격을 받지 않고 때릴 수 있습니다.', tip: '몸이 약하니 고블린이나 골렘 뒤에 두고 쏘세요.' },
+      undine:  { role: '주력 원거리', epithet: '깊은 강의 노래', desc: '사거리 2와 넉넉한 체력을 함께 갖춘 물의 정령. 오래 살아남으며 꾸준히 피해를 줍니다.', tip: '불 속성인 임프와 이프리트를 상대로 특히 강합니다. 밤에 더 아프게 때립니다.' },
+      imp:     { role: '저가 공격수', epithet: '성질 급한 불씨', desc: '적은 MP로 높은 공격력을 내는 작은 악마. 빠르지만 맞으면 금방 쓰러집니다.', tip: '적의 등 뒤로 돌아가 후면 공격을 노리고, 정면 싸움은 피하세요.' },
+      ifrit:   { role: '최강 화력', epithet: '타오르는 재앙', desc: '정령 중 공격력이 가장 높은 불의 거인. 적을 때리며 뒤로 밀어냅니다.', tip: '유지비가 가장 비쌉니다. 마정석을 확보한 뒤 불러 마무리에 쓰세요.' },
+      harpy:   { role: '정찰 · 점령', epithet: '바람을 가르는 깃', desc: '정령 중 가장 빠른 새. 높이와 물, 적의 길막기를 모두 무시하고 날아다닙니다.', tip: '멀리 있는 마정석을 먼저 차지하거나 뒤쪽의 약한 적을 노리세요.' },
+      griffin: { role: '비행 돌격', epithet: '하늘의 기사', desc: '비행과 강한 공격력을 겸비한 고급 정령. 방어선을 넘어 적 마스터를 바로 압박합니다.', tip: '골렘과 고블린 같은 땅 속성에 강합니다. 낮에 돌격하면 더 강해집니다.' }
+    };
+
     // 적 강함: lv=똑똑하게 행동할 확률(스킬·마스터 보호·최적 공격), hp=마스터 체력 가감, mp=시작 MP 가감, units=추가 소환수
     const FOE_LEVELS = {
       easy:   { name: '쉬움',   lv: 0.15, hp: 0, mp: 0,  units: 0 },
@@ -402,9 +434,9 @@
     const TUT_STEPS = [
       { title: '이동하기', desc: '노란 화살표가 뜬 유닛 차례입니다. 파란색 타일을 탭해 이동하고 [턴 종료]를 누르세요. 주황색 타일은 적 바로 옆이라 들어서면 멈춥니다.' },
       { title: '마정석 점령', desc: '속도가 빠른 유닛부터 차례가 옵니다(상단 순서 참고). 마정석 위로 이동해 점령하세요.' },
-      { title: '정령 소환', desc: '마스터 차례에 하단 [소환] 바에서 정령을 고르고 초록색 타일에 소환하세요. 소환수는 라운드마다 유지비를 쓰니 MP 옆 괄호의 증감을 살피세요.' },
+      { title: '정령 소환', desc: '마스터 옆의 [소환]을 눌러 정령을 고르고 초록색 타일에 소환하세요. 소환수는 라운드마다 유지비를 쓰니 MP 옆 괄호의 증감을 살피세요.' },
       { title: '전투와 시선', desc: '적을 공격하면 측면/후면 보너스를 얻습니다. 행동 후 시선을 지정해 보세요.' },
-      { title: '고유 스킬', desc: '마스터 차례에 보라색 [스킬] 버튼을 써 보세요!' }
+      { title: '고유 스킬', desc: '마스터를 탭하면 옆에 메뉴가 나옵니다. 보라색 스킬을 써 보세요!' }
     ];
 
     // 6종 HD-2D 테마 & 고유 맵 기믹
@@ -1129,7 +1161,7 @@
       activeId: null, roundTimer: 0,
       starved: { player: false, ai: false }, fx: [], freezeUntil: 0, freezeId: null,
       floatingTexts: [], animTime: 0, tutStep: 0,
-      dlgQueue: [], dlgAfter: null, summonOpen: true
+      dlgQueue: [], dlgAfter: null, menuId: null, summonView: null
     };
 
     const camera = { x: 0, y: 0, targetX: 0, targetY: 0, zoom: 1, shake: 0 };
@@ -1159,8 +1191,8 @@
     const cancelModeBtn = document.getElementById('cancelModeBtn');
     const undoBtn = document.getElementById('undoBtn');
     const infoCard = document.getElementById('infoCard');
-    const toggleSummonBtn = document.getElementById('toggleSummonBtn');
-    const summonDrawer = document.getElementById('summonDrawer');
+    const commandMenu = document.getElementById('commandMenu');
+    const summonMenu = document.getElementById('summonMenu');
     const hubModal = document.getElementById('hubModal');
     const closeHubBtn = document.getElementById('closeHubBtn');
     const dialogueOverlay = document.getElementById('dialogueOverlay');
@@ -1904,6 +1936,7 @@
         state.roundTimer -= step;
         if (state.roundTimer <= 0) { state.roundTimer = ROUND_TICKS; startRound(); continue; }
         state.activeId = u.id; autoEnd.heldFor = null; stopAutoEnd();
+        state.menuId = u.team === 'player' && u.isMaster ? u.id : null; // 마스터 차례에는 행동 메뉴를 바로 표시
         state.currentTeam = u.team;
         u.hasMoved = false; u.hasActed = false;
         focusOnTile(u.q, u.r);
@@ -2117,7 +2150,7 @@
     function armAutoEnd() {
       const u = getUnitById(state.activeId);
       const ok = u && autoEnd.heldFor !== u.id && !state.isBusy && !state.gameOver && !state.tutStep
-        && !state.summonDefId && !state.skillTargeting && hubModal.classList.contains('hidden')
+        && !state.summonDefId && !state.skillTargeting && hubModal.classList.contains('hidden') && summonMenu.classList.contains('hidden')
         && dialogueOverlay.classList.contains('hidden') && isTurnSpent(u);
       if (!ok) { stopAutoEnd(); return; }
       if (autoEnd.timer) return;
@@ -2169,6 +2202,7 @@
       hubModal.classList.add('hidden');
       closeHubBtn.classList.remove('hidden');
       resultModal.classList.add('hidden');
+      summonMenu.classList.add('hidden'); state.menuId = null; state.summonView = null;
       facingBar.classList.add('hidden');
       resizeCanvas();
       focusOnTile(pm.q, pm.r);
@@ -2530,6 +2564,7 @@
       }
       ctx.restore();
 
+      placeCommandMenu();
       drawMinimap();
       requestAnimationFrame(render);
     }
@@ -2576,17 +2611,11 @@
       const sel = getUnitById(state.selectedId);
       if (sel) {
         selectedInfo.textContent = `${sel.emoji} ${sel.name} (HP ${sel.hp}/${sel.maxHp} · 공${getEffectiveStat(sel, 'atk')} 방${getEffectiveStat(sel, 'def')} 사${getAttackRange(sel)} 속${sel.spd})`;
-        if (sel.team === 'player' && sel.isMaster && sel.skillId) {
-          const sk = SKILL_REGISTRY[sel.skillId];
-          const cd = sel.cooldowns[sk.id] || 0;
-          skillBtn.classList.remove('hidden');
-          skillBtn.textContent = cd > 0 ? `${sk.name} (${cd}턴)` : `${sk.name} (${sk.mpCost}MP)`;
-          skillBtn.disabled = sel.id !== state.activeId || cd > 0 || state.playerMp < sk.mpCost || sel.hasActed;
-        } else skillBtn.classList.add('hidden');
-      } else {
-        selectedInfo.textContent = '유닛을 탭해 능력치와 이동/공격 범위를 확인하세요.';
-        skillBtn.classList.add('hidden');
-      }
+      } else if (state.summonDefId) {
+        selectedInfo.textContent = `초록색 타일을 탭하면 ${SUMMON_DEFS.find(d => d.id === state.summonDefId).name} 소환`;
+      } else selectedInfo.textContent = '유닛을 탭해 능력치와 이동/공격 범위를 확인하세요.';
+      if (state.skillTargeting) selectedInfo.textContent = `보라색 범위에서 ${SKILL_REGISTRY[state.skillTargeting].name} 대상을 탭하세요.`;
+      updateCommandMenu();
       undoBtn.classList.toggle('hidden', !state.undo || state.isBusy || state.undo.id !== state.activeId);
       cancelModeBtn.classList.toggle('hidden', !state.summonDefId && !state.skillTargeting);
 
@@ -2598,33 +2627,104 @@
         document.getElementById('tutDesc').textContent = ts.desc;
       } else tutorialCard.classList.add('hidden');
 
-      renderSummonDrawer();
       armAutoEnd();
     }
 
-    function renderSummonDrawer() {
-      summonDrawer.classList.toggle('hidden', !state.summonOpen);
-      toggleSummonBtn.textContent = state.summonOpen ? '소환 ▼' : '소환 ▲';
-      summonDrawer.innerHTML = '';
-      SUMMON_DEFS.forEach(def => {
-        const discount = state.playerMasterId === 'summoner' ? 1 : 0;
-        const cost = Math.max(1, def.cost - discount);
-        const active = state.summonDefId === def.id;
-        const btn = document.createElement('button');
-        const act = getUnitById(state.activeId); // 소환은 내 마스터 차례에만
-        btn.disabled = !act || !act.isMaster || act.team !== 'player' || state.playerMp < cost;
-        btn.className = `game-btn shrink-0 px-2 py-1 rounded-xl border text-left text-[11px] flex items-center gap-1.5 ${active ? 'bg-emerald-600 border-emerald-300 text-white' : 'bg-slate-800/90 border-slate-600 text-slate-100'}`;
-        btn.innerHTML = `${unitIcon(def.id, def.emoji, 34)}<div><div class="font-bold leading-none">${def.name}</div><div class="text-[10px] text-amber-300">${cost}MP · ${ELEMENTS[def.element].icon} <span class="text-slate-400">유지 ${upkeepOf(def)}</span></div><div class="text-[9px] text-slate-400">공${def.atk} 방${def.def} 속${def.spd}</div></div>`;
-        btn.onclick = () => {
-          state.skillTargeting = null;
-          if (active) { state.summonDefId = null; hideInfo(); selectActive(); return; }
-          state.summonDefId = def.id; state.selectedId = null; showSummonInfo(def);
-          state.reachable.clear(); state.attackable.clear();
-          updateHUD();
-        };
-        summonDrawer.appendChild(btn);
-      });
+    // ---- 캐릭터 옆 행동 메뉴 ----
+    function updateCommandMenu() {
+      const u = getUnitById(state.activeId);
+      const show = u && u.team === 'player' && state.menuId === u.id && state.selectedId === u.id && !state.isBusy && !state.gameOver
+        && !state.summonDefId && !state.skillTargeting && facingBar.classList.contains('hidden');
+      commandMenu.classList.toggle('hidden', !show);
+      if (!show) return;
+      document.getElementById('summonBtn').classList.toggle('hidden', !u.isMaster);
+      skillBtn.classList.toggle('hidden', !u.skillId);
+      if (u.skillId) {
+        const sk = SKILL_REGISTRY[u.skillId], cd = u.cooldowns[sk.id] || 0;
+        skillBtn.innerHTML = `💫 ${sk.name}<div class="text-[10px] font-bold text-violet-200">${u.hasActed ? '이번 차례 행동 완료' : cd > 0 ? `${cd}라운드 후 사용` : `스킬 · ${sk.mpCost}MP`}</div>`;
+        skillBtn.disabled = cd > 0 || state.playerMp < sk.mpCost || u.hasActed;
+      }
+      placeCommandMenu();
     }
+    // 유닛 오른쪽에 붙이고, 자리가 없으면 왼쪽에
+    function placeCommandMenu() {
+      if (commandMenu.classList.contains('hidden')) return;
+      const u = getUnitById(state.activeId);
+      if (!u) return;
+      const c = unitCenter(u), z = camera.zoom, x = viewW / 2 + camera.x + c.x * z, y = viewH / 2 + camera.y + c.y * z;
+      const w = 132, h = commandMenu.offsetHeight, gap = hexSize * 0.75 * z + 8;
+      const left = x + gap + w + 6 <= viewW ? x + gap : x - gap - w;
+      const off = x < -20 || x > viewW + 20 || y < -20 || y > viewH + 40; // 유닛이 화면 밖이면 숨김
+      commandMenu.style.visibility = off ? 'hidden' : '';
+      commandMenu.style.transform = `translate(${Math.round(Math.max(6, Math.min(viewW - w - 6, left)))}px, ${Math.round(Math.max(46, Math.min(viewH - h - 6, y - h * 0.62)))}px)`;
+    }
+
+    // ---- 소환 메뉴 ----
+    function summonBlock(d) { // 지금 소환할 수 없는 이유 (없으면 '')
+      const a = getUnitById(state.activeId), lack = summonCost('player', d) - state.playerMp;
+      if (!a || !a.isMaster || a.team !== 'player' || state.isBusy) return '내 마스터 차례에 소환할 수 있어요';
+      if (lack > 0) return `MP가 ${lack} 부족해요`;
+      return getSummonableTiles('player').length ? '' : '마스터 옆에 빈칸이 없어요';
+    }
+    function openSummonMenu(id) {
+      state.summonView = id || state.summonView || (SUMMON_DEFS.find(d => !summonBlock(d)) || SUMMON_DEFS[0]).id;
+      hideInfo(); renderSummonMenu();
+      summonMenu.classList.remove('hidden');
+      document.getElementById('summonDetail').scrollTop = 0;
+    }
+    function renderSummonMenu() {
+      const inc = mpIncome('player'), sign = v => (v < 0 ? v : '+' + v);
+      document.getElementById('summonMp').textContent = `MP ${state.playerMp} (라운드 ${sign(inc)})`;
+      const grid = document.getElementById('summonGrid');
+      grid.innerHTML = '';
+      SUMMON_DEFS.forEach(d => {
+        const on = d.id === state.summonView, cost = summonCost('player', d), poor = state.playerMp < cost, b = document.createElement('button');
+        b.className = 'game-btn rounded-xl border-2 pt-1 pb-1.5 flex flex-col items-center bg-slate-900';
+        b.style.borderColor = on ? '#fde047' : ELEMENTS[d.element].color + '55';
+        if (on) b.style.background = ELEMENTS[d.element].color + '44';
+        b.innerHTML = `<div style="${poor ? 'opacity:.45' : ''}">${unitIcon(d.id, d.emoji, 52)}</div><div class="text-[12px] font-black text-white leading-tight">${d.name}</div><div class="text-[11px] font-bold ${poor ? 'text-rose-300' : 'text-amber-300'}">${ELEMENTS[d.element].icon} ${cost}MP</div>`;
+        b.onclick = () => { state.summonView = d.id; renderSummonMenu(); document.getElementById('summonDetail').scrollTop = 0; };
+        grid.appendChild(b);
+      });
+
+      const d = SUMMON_DEFS.find(x => x.id === state.summonView), info = SUMMON_INFO[d.id], E = ELEMENTS[d.element], cost = summonCost('player', d);
+      const lv = meta.elements[d.element] || 0, hp = d.hp + lv, atk = d.atk + (lv >= 2 ? 1 : 0), df = d.def + (lv >= 3 ? 1 : 0);
+      const bar = (label, v, max) => `<div class="flex items-center gap-2"><span class="w-9 text-[12px] text-slate-300">${label}</span><div class="flex-1 h-2 rounded-full bg-slate-950/70 overflow-hidden"><div class="h-full rounded-full" style="width:${Math.round(v / max * 100)}%;background:${E.color}"></div></div><span class="w-5 text-right text-[13px] font-black text-white">${v}</span></div>`;
+      const box = (title, body, cls = '') => `<div class="rounded-xl bg-slate-900/90 border border-slate-700 px-3 py-2.5 ${cls}"><div class="text-[12px] font-black text-amber-200 mb-1">${title}</div>${body}</div>`;
+      const weak = Object.values(ELEMENTS).find(x => x.beats === d.element), day = d.element === 'fire' || d.element === 'air';
+      const traits = [];
+      if (d.isFlying) traits.push('🪽 <b>비행</b>: 높이, 지형, 적의 길막기를 무시하고 이동');
+      if (d.knockback) traits.push('💥 <b>넉백</b>: 때린 적을 한 칸 밀어냄. 벽이나 유닛에 부딪히면 추가 피해');
+      if (d.range > 1) traits.push(`🏹 <b>원거리</b>: ${d.range}칸 밖까지 공격. 사거리 1인 적에게 반격받지 않음`);
+      if (!traits.length) traits.push('특별한 능력은 없지만 적은 MP로 부를 수 있습니다');
+      const foes = rivals('player').map(e => {
+        const good = E.beats === e.element, bad = ELEMENTS[e.element].beats === d.element;
+        return `<div class="flex flex-col items-center w-[64px] shrink-0">${unitIcon(e.isMaster ? e.classId : e.defId, e.emoji, 40)}<div class="text-[10px] text-slate-300 truncate max-w-full">${e.name.split(' ')[0]}</div><div class="text-[11px] font-black ${good ? 'text-emerald-300' : bad ? 'text-rose-300' : 'text-slate-400'}">${good ? '유리' : bad ? '불리' : '보통'}</div></div>`;
+      }).join('');
+      const left = state.playerMp - cost, next = inc - upkeepOf(d);
+      document.getElementById('summonDetail').innerHTML = `
+        <div class="relative overflow-hidden rounded-2xl border mb-2" style="border-color:${E.color}88;background:radial-gradient(circle at 76% 50%, ${E.color}66 0%, ${E.color}1f 42%, #0b1120 78%)">
+          <div class="absolute right-0 top-1/2 -translate-y-1/2" style="filter:drop-shadow(0 10px 12px rgba(0,0,0,.6))">${unitIcon(d.id, d.emoji, 184)}</div>
+          <div class="relative p-3.5 w-[56%]">
+            <div class="text-[11px] font-bold" style="color:${E.color}">${info.epithet}</div>
+            <div class="text-[26px] font-black text-white leading-tight">${d.name}</div>
+            <div class="text-[12px] font-bold text-slate-200 mb-2">${E.icon} ${E.name} 속성 · ${info.role}</div>
+            <div class="space-y-1.5">${bar('체력', hp, 20)}${bar('공격', atk, 13)}${bar('방어', df, 11)}${bar('속도', d.spd, 10)}${bar('이동', d.move, 5)}${bar('사거리', d.range, 3)}</div>
+          </div>
+        </div>
+        <div class="space-y-2 text-[13px] leading-relaxed text-slate-100">
+          <p class="px-1">${info.desc}</p>
+          ${box('특성', traits.map(x => `<div>${x}</div>`).join(''))}
+          ${box('속성 상성', `<div>강함: ${ELEMENTS[E.beats].icon} ${ELEMENTS[E.beats].name} <b class="text-emerald-300">피해 +30%</b></div><div>약함: ${weak.icon} ${weak.name} <b class="text-rose-300">피해 -20%</b></div><div>${day ? '☀️ 낮' : '🌙 밤'}에 피해가 늘어남 <span class="text-slate-400">(지금은 ${state.timeOfDay === 'day' ? '낮' : '밤'})</span></div>`)}
+          ${foes ? box('지금 전장의 적과 상성', `<div class="flex gap-1 overflow-x-auto no-scrollbar">${foes}</div>`) : ''}
+          ${box('MP', `<div>소환 비용 <b>${cost}</b> · 유지비 라운드마다 <b>${upkeepOf(d)}</b></div>${left >= 0 ? `<div>소환 후 MP <b>${left}</b>, 라운드마다 <b class="${next < 0 ? 'text-rose-300' : 'text-emerald-300'}">${sign(next)}</b></div>${left + next < 0 ? '<div class="text-rose-300">⚠️ 다음 라운드에 마나 고갈: 모든 소환수의 공격이 25% 줄어요</div>' : ''}` : ''}`)}
+          ${box('활용법', `<div>${info.tip}</div>`)}
+        </div>`;
+      const go = document.getElementById('summonGo'), why = summonBlock(d);
+      go.disabled = !!why;
+      go.textContent = why || `${d.name} 소환하기 (${cost}MP)`;
+    }
+    const closeSummonMenu = () => { summonMenu.classList.add('hidden'); updateHUD(); };
 
     const TERRAIN_INFO = {
       grass:  { name: '풀밭',   col: 0, row: 0, move: '1', desc: '특별한 효과가 없는 평범한 땅' },
@@ -2671,15 +2771,8 @@
           <div class="font-black text-white text-[13px] leading-tight">${u.name} <span class="text-[10px] ${mine ? 'text-sky-300' : 'text-rose-300'}">${mine ? '아군' : '적군'}</span></div>
           <div class="h-2 mt-1 rounded-full bg-slate-950/80 overflow-hidden"><div class="h-full ${mine ? 'bg-sky-400' : 'bg-rose-400'}" style="width:${hp}%"></div></div><div class="text-[10px] text-slate-300">HP ${u.hp} / ${u.maxHp}</div></div></div>
         <div class="grid grid-cols-5 gap-1 mb-1.5">${statCell('공격', getEffectiveStat(u, 'atk'), u.atk)}${statCell('방어', getEffectiveStat(u, 'def'), u.def)}${statCell('사거리', getAttackRange(u), u.range)}${statCell('이동', u.move)}${statCell('속도', u.spd)}</div>
-        <div class="space-y-1">${elementLine(u.element)}${traitLine(u)}${eff}${extra}${fight}</div>`, { unit: u.id });
-    }
-
-    const incomeLine = (inc, mp) => `<div class="${mp + inc < 0 ? 'text-rose-300' : 'text-slate-200'}">소환 후 MP ${mp} · 라운드마다 ${inc < 0 ? inc : '+' + inc}${mp + inc < 0 ? '<br>⚠️ 다음 라운드에 마나 고갈: 소환수 공격 -25%' : ''}</div>`;
-
-    function showSummonInfo(d) {
-      openInfo(`<div class="flex items-center gap-2 pr-7 mb-1.5">${unitIcon(d.id, d.emoji, 46)}<div><div class="font-black text-white text-[13px]">${d.name}</div><div class="text-amber-300">${summonCost('player', d)}MP · 유지비 ${upkeepOf(d)}MP/라운드</div></div></div>
-        <div class="grid grid-cols-6 gap-1 mb-1.5">${statCell('HP', d.hp + (meta.elements[d.element] || 0))}${statCell('공격', d.atk)}${statCell('방어', d.def)}${statCell('사거리', d.range)}${statCell('이동', d.move)}${statCell('속도', d.spd)}</div>
-        <div class="space-y-1">${elementLine(d.element)}${traitLine(d)}${incomeLine(mpIncome('player') - upkeepOf(d), state.playerMp - summonCost('player', d))}<div class="text-emerald-300">초록색 타일을 탭하면 소환합니다.</div></div>`, { summon: d.id });
+        <div class="space-y-1">${elementLine(u.element)}${traitLine(u)}${eff}${extra}${fight}</div>${d ? '<button id="infoMore" class="game-btn mt-2 w-full h-9 rounded-lg bg-slate-700 border border-slate-500 text-white text-[12px] font-bold">정령 상세 보기</button>' : ''}`, { unit: u.id });
+      if (d) document.getElementById('infoMore').onclick = () => openSummonMenu(d.id);
     }
 
     function showTileInfo(t) {
@@ -2933,7 +3026,7 @@
       const clicked = getUnitAt(tile.q, tile.r);
       if (sel && clicked && state.attackable.has(clicked.id)) {
         performAttack(sel, clicked).then(() => {
-          if (sel.hp > 0 && !state.gameOver && sel.id === state.activeId) { hideInfo(); state.facingUnitId = sel.id; facingBar.classList.remove('hidden'); stopAutoEnd(); armAutoEnd(); }
+          if (sel.hp > 0 && !state.gameOver && sel.id === state.activeId) { hideInfo(); state.facingUnitId = sel.id; facingBar.classList.remove('hidden'); updateCommandMenu(); stopAutoEnd(); armAutoEnd(); }
         });
         return;
       }
@@ -2945,6 +3038,9 @@
         state.selectedId = clicked.id;
         state.reachable.clear(); state.attackable.clear(); state.hoverPath = [];
         showUnitInfo(clicked);
+      } else if (clicked) { // 지금 차례인 내 캐릭터: 행동 메뉴 열고 닫기
+        const open = state.menuId === clicked.id && !commandMenu.classList.contains('hidden');
+        state.menuId = open ? null : clicked.id; hideInfo(); selectActive(); return;
       } else { selectActive(); inspectAt(tile); return; }
       updateHUD();
     }
@@ -3036,7 +3132,18 @@
     document.getElementById('openHubBtn').onclick = () => { renderHub(); hubModal.classList.remove('hidden'); };
     closeHubBtn.onclick = () => hubModal.classList.add('hidden');
     document.getElementById('resHubBtn').onclick = () => { resultModal.classList.add('hidden'); renderHub(); hubModal.classList.remove('hidden'); };
-    toggleSummonBtn.onclick = () => { state.summonOpen = !state.summonOpen; renderSummonDrawer(); };
+    document.getElementById('summonBtn').onclick = () => openSummonMenu();
+    document.getElementById('unitInfoBtn').onclick = () => { const u = getUnitById(state.activeId); if (u) { state.menuId = null; updateHUD(); showUnitInfo(u); } };
+    document.getElementById('summonClose').onclick = closeSummonMenu;
+    document.getElementById('summonGo').onclick = () => {
+      const d = SUMMON_DEFS.find(x => x.id === state.summonView);
+      if (!d || summonBlock(d)) return;
+      summonMenu.classList.add('hidden');
+      const m = getUnitById(state.activeId); focusOnTile(m.q, m.r);
+      state.skillTargeting = null; state.summonDefId = d.id; state.selectedId = null;
+      state.reachable.clear(); state.attackable.clear();
+      updateHUD();
+    };
     undoBtn.onclick = undoMove;
     cancelModeBtn.onclick = () => { state.summonDefId = null; state.skillTargeting = null; selectActive(); };
     skillBtn.onclick = () => {
@@ -3051,7 +3158,7 @@
       btn.onclick = () => {
         const u = getUnitById(state.facingUnitId);
         if (u) u.facing = Number(btn.dataset.dir);
-        state.facingUnitId = null; facingBar.classList.add('hidden');
+        state.facingUnitId = null; facingBar.classList.add('hidden'); updateCommandMenu();
         // 방향까지 골랐고 더 할 것이 없으면 바로 차례 종료
         if (isTurnSpent(u)) endTurn();
       };
