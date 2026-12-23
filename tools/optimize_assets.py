@@ -12,10 +12,12 @@ import argparse
 import sys
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageFilter
 
 # 드라이브 파일명 -> 게임 매니페스트 파일명 (glacial_cave 는 그대로 보관)
 RENAME = {"twin_bridge_": "twin_bridges_", "crystal_cave_": "crystal_altar_"}
+
+MASTERS = ["ella", "garen", "seraphina", "balthazar", "linea", "nox", "kai", "solaris"]
 
 
 def target_name(stem):
@@ -38,7 +40,7 @@ def convert(kind, im, sprite_px):
     if kind == "tiles":  # 3x2 격자가 정수로 나뉘도록 칸 단위로 축소
         cell_w, cell_h = round(im.width / 6), round(im.height / 4)
         return clean_alpha(im).resize((cell_w * 3, cell_h * 2), Image.LANCZOS)
-    return im.convert("RGB")  # maps: 해상도 유지
+    return im.convert("RGB").filter(ImageFilter.GaussianBlur(1.6))  # maps: 전장이 도드라지게 살짝 흐림
 
 
 def save(im, path, fmt, kind):
@@ -72,6 +74,15 @@ def main():
             after += dst.stat().st_size
             count += 1
             print(f"{kind}/{f.name} -> {dst.name}  {out.width}x{out.height}  {dst.stat().st_size // 1024}KB")
+    # 캐릭터 선택창용 큰 그림(마스터 8종, 512px)
+    for name in MASTERS:
+        f = a.src / "sprites" / f"{name}.png"
+        if f.exists():
+            dst = a.out / "portraits" / f"{name}.webp"
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            with Image.open(f) as im:
+                clean_alpha(im).resize((512, 512), Image.LANCZOS).save(dst, quality=88, method=6)
+            after += dst.stat().st_size
     if not count:
         sys.exit(f"PNG를 찾지 못했습니다: {a.src}/sprites, maps, tiles")
     print(f"\n{count}장: {before / 1e6:.1f}MB -> {after / 1e6:.2f}MB")
