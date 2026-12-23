@@ -109,7 +109,7 @@
       <!-- 상단 배너 & 실시간 전투 미리보기 배지 -->
       <div class="pointer-events-none absolute top-2 left-2 right-2 flex flex-wrap items-center justify-between gap-1.5 z-10">
         <div id="modeBanner" class="bg-slate-950/80 text-amber-200 text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full border border-amber-400/30 backdrop-blur-sm">
-          탭: 선택/이동/공격 · 드래그: 이동 · 핀치/휠: 줌
+          탭: 이동/공격 · 길게 누르기: 정보 · 핀치: 줌
         </div>
         <div id="previewBadge" class="hidden bg-slate-950/95 text-slate-100 text-[10px] sm:text-xs font-bold px-2.5 py-1 rounded-xl border border-amber-400/70 shadow-lg"></div>
       </div>
@@ -153,6 +153,9 @@
         </div>
       </div>
 
+      <!-- 타일/유닛 정보 카드 -->
+      <div id="infoCard" class="hidden absolute bottom-2 left-2 z-20 w-[262px] max-w-[calc(100%-126px)] sm:max-w-none sm:w-[300px] panel-glass border border-amber-400/50 rounded-xl p-2.5 text-[11px] leading-snug shadow-2xl"></div>
+
       <!-- 우측 하단 인터랙티브 미니맵 -->
       <div id="minimapWrap" class="absolute bottom-2 right-2 z-10 rounded-xl border border-amber-400/40 bg-slate-950/85 p-1 shadow-xl">
         <canvas id="minimapCanvas" width="96" height="86" class="block rounded-lg sm:w-[120px] sm:h-[106px] cursor-pointer"></canvas>
@@ -162,11 +165,12 @@
     <!-- 3. 하단 액션 바 -->
     <footer class="panel-glass border-t px-2.5 py-2 shrink-0 z-20 flex flex-col gap-1.5">
       <div class="flex items-center justify-between gap-2 min-w-0">
-        <div id="selectedInfo" class="text-[11px] sm:text-xs text-slate-200 leading-tight flex-1 min-w-0 font-medium">
+        <div id="selectedInfo" class="text-[11px] sm:text-xs text-slate-200 leading-tight flex-1 min-w-0 font-medium h-[28px] sm:h-auto line-clamp-2">
           유닛을 탭해 능력치와 이동/공격 범위를 확인하세요.
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <button id="skillBtn" class="hidden game-btn bg-violet-600 hover:bg-violet-500 text-white text-[11px] font-black px-2.5 py-1 rounded-lg border border-violet-300/50 whitespace-nowrap"></button>
+          <button id="undoBtn" class="hidden game-btn bg-amber-600 text-white text-[11px] font-black px-2.5 py-1 rounded-lg border border-amber-300/60 whitespace-nowrap">↩ 이동 취소</button>
           <button id="cancelModeBtn" class="hidden game-btn bg-slate-600 text-white text-[11px] font-bold px-2 py-1 rounded-lg whitespace-nowrap">취소</button>
           <button id="toggleSummonBtn" class="game-btn bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg border border-emerald-400/40 whitespace-nowrap">소환 ▼</button>
         </div>
@@ -907,7 +911,7 @@
       selectedId: null, reachable: new Map(), attackable: new Set(),
       hoverTile: null, hoverPath: [],
       summonDefId: null, skillTargeting: null, facingUnitId: null,
-      isBusy: false, gameOver: false, nextUid: 1, battleId: 0,
+      isBusy: false, gameOver: false, nextUid: 1, battleId: 0, undo: null, inspect: null,
       activeId: null, roundTimer: 0,
       floatingTexts: [], animTime: 0, tutStep: 0,
       dlgQueue: [], dlgAfter: null, summonOpen: true
@@ -938,6 +942,8 @@
     const selectedInfo = document.getElementById('selectedInfo');
     const skillBtn = document.getElementById('skillBtn');
     const cancelModeBtn = document.getElementById('cancelModeBtn');
+    const undoBtn = document.getElementById('undoBtn');
+    const infoCard = document.getElementById('infoCard');
     const toggleSummonBtn = document.getElementById('toggleSummonBtn');
     const summonDrawer = document.getElementById('summonDrawer');
     const hubModal = document.getElementById('hubModal');
@@ -1040,6 +1046,15 @@
         if (pointInPoly(w.x, w.y, pts)) return t;
       }
       return null;
+    }
+    // 앞에 서 있는 캐릭터의 몸통을 먼저 판정하고, 없으면 타일
+    function pickTarget(clientX, clientY) {
+      const w = screenToWorld(clientX, clientY);
+      const hit = state.units.filter(u => u.hp > 0).sort((a, b) => b.r - a.r).find(u => {
+        const t = state.map.get(hexKey(u.q, u.r)), p = hexToPixel(u.q, u.r, t ? t.height : 0);
+        return Math.abs(w.x - p.x) < hexSize * 0.42 && w.y < p.y + hexSize * 0.3 && w.y > p.y - hexSize * 1.3;
+      });
+      return hit ? state.map.get(hexKey(hit.q, hit.r)) : pickTile(clientX, clientY);
     }
     function addFloat(q, r, text, color = '#fff', offsetY = 0) {
       const t = state.map.get(hexKey(q, r));
@@ -1300,6 +1315,9 @@
 
     async function performMove(u, targetTile) {
       const bid = state.battleId;
+      // 플레이어 이동은 공격·스킬·소환·턴 종료 전까지 취소 가능
+      state.undo = u.team === 'player' ? { id: u.id, q: u.q, r: u.r, facing: u.facing, hp: u.hp, mp: state.playerMp, tile: targetTile, owner: targetTile.owner, tut: state.tutStep } : null;
+      hideInfo();
       state.isBusy = true;
       const startTile = state.map.get(hexKey(u.q, u.r));
       const path = findPath(startTile, targetTile, u);
@@ -1317,7 +1335,19 @@
       updateHUD();
     }
 
+    function undoMove() {
+      const b = state.undo, u = b && getUnitById(b.id);
+      if (!u || u.id !== state.activeId || state.isBusy || state.gameOver) return;
+      u.q = b.q; u.r = b.r; u.facing = b.facing; u.hp = b.hp; u.hasMoved = false;
+      state.playerMp = b.mp; b.tile.owner = b.owner; state.tutStep = b.tut; // 점령 보상도 함께 되돌림
+      state.undo = null; state.facingUnitId = null; facingBar.classList.add('hidden');
+      state.summonDefId = null; state.skillTargeting = null;
+      focusOnTile(u.q, u.r);
+      hideInfo(); selectActive();
+    }
+
     async function performAttack(atk, def, opts = {}) {
+      state.undo = null; hideInfo();
       if (!atk || !def || atk.hp <= 0 || def.hp <= 0) return;
       const bid = state.battleId;
       state.isBusy = true;
@@ -1483,6 +1513,7 @@
     }
 
     function finishSkill(u, sk) {
+      state.undo = null;
       skillCtx.gainMp(u.team, -sk.mpCost); u.cooldowns[sk.id] = sk.cooldown; u.hasActed = true;
       state.skillTargeting = null; state.attackable.clear();
       captureCrystal(u); // 그림자 도약으로 마정석에 착지한 경우
@@ -1568,6 +1599,7 @@
     }
 
     function finishTurn() {
+      state.undo = null; if (state.currentTeam === 'player') hideInfo();
       const u = getUnitById(state.activeId);
       // 공격/스킬 100%, 이동만 80%, 대기 60%: 덜 움직이면 다음 차례가 빨리 옴
       if (u) u.oaTimer = turnDelay(u, u.hasActed ? 1 : (u.hasMoved ? 0.8 : 0.6));
@@ -1719,7 +1751,7 @@
     }
 
     function startBattle({ mode, stageId = null, mapId = 'plains', size = 'M', shapeId = 'random', seed = Math.floor(Math.random() * 1e9), foe = FOE_LEVELS.normal, playerMasterId = 'summoner', aiMasterId = 'warlord', tutorial = false }) {
-      state.battleId += 1; state.hoverPath = []; state.dlgQueue = []; state.dlgAfter = null;
+      state.battleId += 1; state.undo = null; hideInfo(); state.hoverPath = []; state.dlgQueue = []; state.dlgAfter = null;
       state.mode = mode; state.stageId = stageId; state.mapId = mapId; state.size = size; state.foe = foe;
       state.playerMasterId = playerMasterId; state.aiMasterId = aiMasterId;
       state.map.clear(); state.tiles = []; state.units = []; state.floatingTexts = [];
@@ -1916,6 +1948,7 @@
       if (summonKeys.has(k)) { ctx.fillStyle = 'rgba(52,211,153,0.32)'; ctx.fill(); ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2; ctx.stroke(); }
       if (skillKeys.has(k)) { ctx.fillStyle = 'rgba(192,132,252,0.32)'; ctx.fill(); ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2; ctx.stroke(); }
 
+      if (state.inspect && state.inspect.tile === k) { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.stroke(); }
       if (t.terrain === 'pillar' && !tileSheet) {
         const pw = Math.floor(hexSize * 0.42), ph = Math.floor(hexSize * 0.68);
         ctx.fillStyle = '#382e32'; ctx.fillRect(Math.floor(p.x - pw / 2), Math.floor(p.y - ph), pw, ph);
@@ -2155,6 +2188,7 @@
         selectedInfo.textContent = '유닛을 탭해 능력치와 이동/공격 범위를 확인하세요.';
         skillBtn.classList.add('hidden');
       }
+      undoBtn.classList.toggle('hidden', !state.undo || state.isBusy || state.undo.id !== state.activeId);
       cancelModeBtn.classList.toggle('hidden', !state.summonDefId && !state.skillTargeting);
 
       if (state.tutStep >= 1 && state.tutStep <= 5) {
@@ -2183,13 +2217,97 @@
         btn.innerHTML = `${unitIcon(def.id, def.emoji, 34)}<div><div class="font-bold leading-none">${def.name}</div><div class="text-[10px] text-amber-300">${cost}MP · ${ELEMENTS[def.element].icon}</div><div class="text-[9px] text-slate-400">공${def.atk} 방${def.def} 속${def.spd}</div></div>`;
         btn.onclick = () => {
           state.skillTargeting = null;
-          if (active) { state.summonDefId = null; selectActive(); return; }
-          state.summonDefId = def.id; state.selectedId = null;
+          if (active) { state.summonDefId = null; hideInfo(); selectActive(); return; }
+          state.summonDefId = def.id; state.selectedId = null; showSummonInfo(def);
           state.reachable.clear(); state.attackable.clear();
           updateHUD();
         };
         summonDrawer.appendChild(btn);
       });
+    }
+
+    const TERRAIN_INFO = {
+      grass:  { name: '풀밭',   col: 0, row: 0, move: '1', desc: '특별한 효과가 없는 평범한 땅' },
+      road:   { name: '흙길',   col: 1, row: 0, move: '0.5', desc: '빠르게 지나갈 수 있는 길' },
+      stone:  { name: '바위',   col: 1, row: 0, move: '1', desc: '단단한 땅. 주로 높은 곳에 있음' },
+      water:  { name: '물',     col: 2, row: 0, move: '2', desc: '걸어서 지나면 이동력을 2배로 씀' },
+      bridge: { name: '다리',   col: 0, row: 1, move: '1', desc: '강을 건너는 길목' },
+      pillar: { name: '기둥',   col: 1, row: 1, move: '이동 불가', desc: '지나갈 수 없음. 밀려서 부딪히면 충돌 피해' }
+    };
+    const TERRAIN_NAMES = { canyon: { grass: '모래땅', stone: '붉은 바위', water: '진흙' }, glacial_cave: { grass: '눈밭', stone: '얼음 바위', water: '얇은 얼음', pillar: '얼음 기둥' }, crystal_altar: { grass: '동굴 바닥', water: '에테르 샘' } };
+
+    function hideInfo() { state.inspect = null; infoCard.classList.add('hidden'); }
+    function openInfo(html, inspect) {
+      state.inspect = inspect;
+      infoCard.innerHTML = `<button id="infoClose" aria-label="닫기" class="absolute top-0 right-0 w-9 h-9 text-slate-300 text-sm font-black">✕</button>${html}`;
+      infoCard.classList.remove('hidden');
+      document.getElementById('infoClose').onclick = hideInfo;
+    }
+    const statCell = (label, v, base) => `<div class="rounded-md bg-slate-950/70 py-0.5 text-center"><div class="text-[9px] text-slate-400">${label}</div><div class="font-black ${base !== undefined && v > base ? 'text-emerald-300' : 'text-slate-100'}">${v}</div></div>`;
+    function elementLine(el) {
+      if (el === 'none') return '<div class="text-slate-300">⚔️ 무속성 · 상성의 영향을 받지 않음</div>';
+      const e = ELEMENTS[el], weak = Object.values(ELEMENTS).find(x => x.beats === el), time = el === 'fire' || el === 'air' ? '☀️ 낮' : '🌙 밤';
+      return `<div style="color:${e.color}" class="font-black">${e.icon} ${e.name} 속성 <span class="font-medium text-slate-300">· ${time}에 피해 증가</span></div>
+        <div class="text-slate-200">강함 ${ELEMENTS[e.beats].icon}${ELEMENTS[e.beats].name} <span class="text-emerald-300">+30%</span> · 약함 ${weak.icon}${weak.name} <span class="text-rose-300">-20%</span></div>`;
+    }
+    const traitLine = d => [d.isFlying ? '🪽 비행: 높이와 지형을 무시하고 이동' : '', d.knockback ? '💥 넉백: 공격한 적을 한 칸 밀어냄' : ''].filter(Boolean).map(x => `<div class="text-amber-200">${x}</div>`).join('');
+
+    function showUnitInfo(u) {
+      const mine = u.team === 'player', cls = u.isMaster && MASTER_CLASSES.find(c => c.id === u.classId), d = !u.isMaster && SUMMON_DEFS.find(x => x.id === u.defId);
+      const act = getUnitById(state.activeId);
+      let extra = '';
+      if (cls) {
+        const sk = SKILL_REGISTRY[u.skillId], cd = u.cooldowns[sk.id] || 0;
+        extra = `<div class="text-violet-200"><b>${sk.name}</b> ${cd ? `(${cd}라운드 후)` : `(${sk.mpCost}MP)`}: ${MASTER_INFO[cls.id].skill}</div><div class="text-emerald-200"><b>패시브</b>: ${MASTER_INFO[cls.id].passive}</div>`;
+      } else extra = `<div class="text-slate-400">유지비: 라운드마다 ${d.upkeep}MP</div>`;
+      const eff = (u.effects || []).map(e => `<div class="text-sky-300">✨ ${e.name}: 방어 +${e.value} (${e.turns}라운드)</div>`).join('');
+      let fight = '';
+      if (act && act.team === 'player' && !mine) {
+        const p = calcDamage(act, u), dist = hexDist(act, u);
+        fight = `<div class="rounded-md bg-rose-950/70 border border-rose-400/40 px-2 py-1 text-rose-100">지금 ${act.name.split(' ')[0]}(으)로 공격하면 <b>${p.dmg} 피해</b> · ${p.angLabel}${p.elemLabel ? ' · ' + p.elemLabel : ''}${p.dmg >= u.hp ? ' · <b>KO!</b>' : ''}${dist > getAttackRange(act) ? ' <span class="text-rose-300/80">(사거리 밖)</span>' : ''}</div>`;
+      }
+      const hp = Math.round(u.hp / u.maxHp * 100);
+      openInfo(`<div class="flex items-center gap-2 pr-7 mb-1.5">${unitIcon(u.isMaster ? u.classId : u.defId, u.emoji, 46)}<div class="min-w-0 flex-1">
+          <div class="font-black text-white text-[13px] leading-tight">${u.name} <span class="text-[10px] ${mine ? 'text-sky-300' : 'text-rose-300'}">${mine ? '아군' : '적군'}</span></div>
+          <div class="h-2 mt-1 rounded-full bg-slate-950/80 overflow-hidden"><div class="h-full ${mine ? 'bg-sky-400' : 'bg-rose-400'}" style="width:${hp}%"></div></div><div class="text-[10px] text-slate-300">HP ${u.hp} / ${u.maxHp}</div></div></div>
+        <div class="grid grid-cols-5 gap-1 mb-1.5">${statCell('공격', getEffectiveStat(u, 'atk'), u.atk)}${statCell('방어', getEffectiveStat(u, 'def'), u.def)}${statCell('사거리', getAttackRange(u), u.range)}${statCell('이동', u.move)}${statCell('속도', u.spd)}</div>
+        <div class="space-y-1">${elementLine(u.element)}${traitLine(u)}${eff}${extra}${fight}</div>`, { unit: u.id });
+    }
+
+    function showSummonInfo(d) {
+      openInfo(`<div class="flex items-center gap-2 pr-7 mb-1.5">${unitIcon(d.id, d.emoji, 46)}<div><div class="font-black text-white text-[13px]">${d.name}</div><div class="text-amber-300">${summonCost('player', d)}MP · 유지비 ${d.upkeep}MP/라운드</div></div></div>
+        <div class="grid grid-cols-6 gap-1 mb-1.5">${statCell('HP', d.hp + (meta.elements[d.element] || 0))}${statCell('공격', d.atk)}${statCell('방어', d.def)}${statCell('사거리', d.range)}${statCell('이동', d.move)}${statCell('속도', d.spd)}</div>
+        <div class="space-y-1">${elementLine(d.element)}${traitLine(d)}<div class="text-emerald-300">초록색 타일을 탭하면 소환합니다.</div></div>`, { summon: d.id });
+    }
+
+    function showTileInfo(t) {
+      const id = t.isBridge ? 'bridge' : t.terrain, T = TERRAIN_INFO[id], m = MAP_PRESETS[state.mapId];
+      const name = (TERRAIN_NAMES[state.mapId] || {})[id] || T.name, rows = [];
+      rows.push(`<div>👣 이동 비용 <b>${T.move}</b>${id === 'pillar' ? '' : ' <span class="text-slate-400">(한 칸 오를 때 +1, 비행은 항상 1)</span>'}</div>`);
+      const step = state.mapId === 'sky_spire' ? 15 : 10;
+      if (id !== 'pillar') rows.push(t.height > 0 ? `<div>⛰️ 높이 <b>${t.height}</b> <span class="text-slate-400">· 낮은 적 공격 시 한 단계당 피해 +${step}%</span></div>` : '<div>⛰️ 높이 <b>0</b> <span class="text-slate-400">· 높은 곳의 적에게 불리</span></div>');
+      const nearPillar = getNeighbors(t.q, t.r).some(n => n.terrain === 'pillar');
+      const sp = [];
+      if (id !== 'pillar') {
+        if (state.mapId === 'twin_bridges' && id === 'water') sp.push(['방어 -10%', 0]);
+        if (state.mapId === 'twin_bridges' && id === 'bridge') sp.push(['방어 +15%', 1]);
+        if (state.mapId === 'glacial_cave' && id === 'water') sp.push(['방어 -20%', 0]);
+        if (state.mapId === 'canyon' && nearPillar) sp.push(['기둥 옆: 방어 +20%', 1]);
+        if (state.mapId === 'eclipse_ruins' && nearPillar) sp.push(['기둥 옆: 방어 +1', 1]);
+        if (state.mapId === 'canyon' && t.height === 0) sp.push(['협곡 아래: 원거리 사거리 -1', 0]);
+        if (t.height >= 2) sp.push(['리네아: 사거리 +1', 1]);
+      }
+      sp.forEach(([x, good]) => rows.push(`<div class="${good ? 'text-emerald-300' : 'text-rose-300'}">${good ? '▲' : '▼'} ${x}</div>`));
+      if (t.isCrystal) rows.push(`<div class="text-cyan-300">💎 마정석 · ${t.owner === 'player' ? '아군 점령' : t.owner === 'ai' ? '적군 점령' : '주인 없음'}<br><span class="text-slate-300">점령하면 라운드마다 MP +2${state.mapId === 'crystal_altar' ? ', 위에 서 있으면 HP +2' : ''}</span></div>`);
+      const act = getUnitById(state.activeId);
+      if (act && act.team === 'player' && !act.hasMoved && state.reachable.has(hexKey(t.q, t.r))) rows.push(`<div class="text-sky-300">✅ ${act.name.split(' ')[0]} 이동 가능 (이동력 ${state.reachable.get(hexKey(t.q, t.r))} / ${act.move})</div>`);
+      openInfo(`<div class="pr-7 mb-1"><div class="font-black text-white text-[13px]">${t.isCrystal ? '마정석 ' : ''}${t.isCrystal && !t.isBridge ? '제단' : name}</div><div class="text-slate-300">${t.isCrystal && !t.isBridge ? '에테르가 솟는 전략 요충지' : T.desc}</div></div>
+        <div class="space-y-0.5 text-slate-100">${rows.join('')}</div><div class="mt-1 pt-1 border-t border-slate-700 text-[10px] text-amber-200">🗺️ ${m.traitTitle}: ${m.traitDesc}</div>`, { tile: hexKey(t.q, t.r) });
+    }
+
+    function inspectAt(tile) {
+      const u = getUnitAt(tile.q, tile.r);
+      if (u) showUnitInfo(u); else showTileInfo(tile);
     }
 
     function showDialogue(lines, after = null) {
@@ -2382,15 +2500,16 @@
     }
 
     function handleTap(clientX, clientY) {
-      if (state.currentTeam !== 'player' || state.isBusy || state.gameOver || !hubModal.classList.contains('hidden')) return;
-      const tile = pickTile(clientX, clientY);
-      if (!tile) { if (!state.summonDefId && !state.skillTargeting) selectActive(); return; }
+      if (state.gameOver || !hubModal.classList.contains('hidden')) return;
+      const tile = state.summonDefId ? pickTile(clientX, clientY) : pickTarget(clientX, clientY);
+      if (state.currentTeam !== 'player' || state.isBusy) { if (tile) inspectAt(tile); else hideInfo(); return; } // 적 차례에는 정보만
+      if (!tile) { hideInfo(); if (!state.summonDefId && !state.skillTargeting) selectActive(); return; }
 
       if (state.summonDefId) {
         const def = SUMMON_DEFS.find(d => d.id === state.summonDefId);
         const cost = Math.max(1, def.cost - (state.playerMasterId === 'summoner' ? 1 : 0));
         if (def && getSummonableTiles('player').some(t => t.q === tile.q && t.r === tile.r) && state.playerMp >= cost) {
-          state.playerMp -= cost;
+          state.playerMp -= cost; state.undo = null; hideInfo();
           spawnSummon(def, 'player', tile.q, tile.r, 1);
           addFloat(tile.q, tile.r, '소환!', '#34d399');
           advanceTut(3);
@@ -2411,7 +2530,7 @@
       const clicked = getUnitAt(tile.q, tile.r);
       if (sel && clicked && state.attackable.has(clicked.id)) {
         performAttack(sel, clicked).then(() => {
-          if (sel.hp > 0 && !state.gameOver && sel.id === state.activeId) { state.facingUnitId = sel.id; facingBar.classList.remove('hidden'); }
+          if (sel.hp > 0 && !state.gameOver && sel.id === state.activeId) { hideInfo(); state.facingUnitId = sel.id; facingBar.classList.remove('hidden'); }
         });
         return;
       }
@@ -2422,12 +2541,26 @@
       if (clicked && clicked.id !== state.activeId) { // 다른 유닛은 정보만 표시
         state.selectedId = clicked.id;
         state.reachable.clear(); state.attackable.clear(); state.hoverPath = [];
-      } else { selectActive(); return; }
+        showUnitInfo(clicked);
+      } else { selectActive(); inspectAt(tile); return; }
       updateHUD();
     }
 
+    // 길게 누르면 이동/공격 없이 정보만 표시
+    let pressTimer = 0, longPressed = false;
+    const cancelPress = () => clearTimeout(pressTimer);
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+    canvas.addEventListener('pointerdown', e => {
+      cancelPress(); longPressed = false;
+      const { clientX, clientY } = e;
+      pressTimer = setTimeout(() => {
+        if (!dragging || dragMoved || state.gameOver) return;
+        const t = pickTarget(clientX, clientY);
+        if (t) { longPressed = true; inspectAt(t); }
+      }, 380);
+    });
     canvas.addEventListener('pointerdown', e => { dragging = true; dragMoved = false; lastX = startX = e.clientX; lastY = startY = e.clientY; });
-    window.addEventListener('pointercancel', () => { dragging = false; });
+    window.addEventListener('pointercancel', () => { dragging = false; cancelPress(); });
     window.addEventListener('pointermove', e => {
       if (dragging) {
         const dx = e.clientX - lastX, dy = e.clientY - lastY;
@@ -2436,7 +2569,7 @@
         camera.x += dx; camera.y += dy; camera.targetX = camera.x; camera.targetY = camera.y;
         lastX = e.clientX; lastY = e.clientY;
       } else if (state.selectedId) {
-        const t = pickTile(e.clientX, e.clientY);
+        const t = pickTarget(e.clientX, e.clientY);
         const u = getUnitById(state.selectedId);
         state.hoverTile = t;
         state.hoverPath = (t && u && state.reachable.has(hexKey(t.q, t.r))) ? findPath(state.map.get(hexKey(u.q, u.r)), t, u) : [];
@@ -2449,10 +2582,10 @@
         } else previewBadge.classList.add('hidden');
       }
     });
-    window.addEventListener('pointerup', e => { if (dragging && !dragMoved && e.target === canvas) handleTap(e.clientX, e.clientY); dragging = false; });
+    window.addEventListener('pointerup', e => { cancelPress(); if (dragging && !dragMoved && !longPressed && e.target === canvas) handleTap(e.clientX, e.clientY); dragging = false; });
 
     canvas.addEventListener('touchstart', e => {
-      if (e.touches.length === 2) { dragging = false; pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }
+      if (e.touches.length === 2) { dragging = false; cancelPress(); pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }
     }, { passive: true });
     canvas.addEventListener('touchmove', e => {
       if (e.touches.length === 2) {
@@ -2488,6 +2621,7 @@
     closeHubBtn.onclick = () => hubModal.classList.add('hidden');
     document.getElementById('resHubBtn').onclick = () => { resultModal.classList.add('hidden'); renderHub(); hubModal.classList.remove('hidden'); };
     toggleSummonBtn.onclick = () => { state.summonOpen = !state.summonOpen; renderSummonDrawer(); };
+    undoBtn.onclick = undoMove;
     cancelModeBtn.onclick = () => { state.summonDefId = null; state.skillTargeting = null; selectActive(); };
     skillBtn.onclick = () => {
       const sel = getUnitById(state.selectedId);
@@ -2552,6 +2686,7 @@
     });
 
     window.addEventListener('resize', resizeCanvas);
+    if (window.ResizeObserver) new ResizeObserver(resizeCanvas).observe(canvas.parentElement);
 
     // 안전한 초기화
     function init() {
