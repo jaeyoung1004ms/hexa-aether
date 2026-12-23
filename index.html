@@ -101,8 +101,7 @@
       <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
         <button id="openAssetsBtn" class="game-btn bg-slate-800 text-emerald-300 text-[11px] font-bold px-2 py-1 rounded-lg border border-emerald-400/35 whitespace-nowrap" title="외부 에셋 현황">🖼️<span id="assetCountMini" class="hidden sm:inline ml-1">0/30</span></button>
         <button id="soundBtn" class="game-btn bg-slate-800 text-sky-200 text-[11px] font-bold px-2 py-1 rounded-lg border border-sky-400/30" title="소리 켜기/끄기">🔊</button>
-        <button id="resetCamBtn" class="game-btn bg-slate-800 text-amber-200 text-[11px] font-bold px-2 py-1 rounded-lg border border-amber-400/30" title="시점 초기화">🎯</button>
-        <button id="endTurnBtn" class="game-btn bg-amber-500 text-slate-950 text-[11px] sm:text-xs font-black px-2.5 sm:px-3 py-1 rounded-lg">턴 종료</button>
+        <button id="resetCamBtn" class="game-btn bg-slate-800 text-amber-200 text-[11px] font-bold px-2 py-1 rounded-lg border border-amber-400/30" title="내 마스터 보기 / 한 번 더: 맵 전체 보기">🎯</button>
         <button id="openHubBtn" class="game-btn bg-slate-700 text-slate-100 text-[11px] sm:text-xs font-bold px-2 py-1 rounded-lg border border-slate-500">허브</button>
       </div>
     </header>
@@ -176,19 +175,22 @@
     </main>
 
     <!-- 3. 하단 액션 바 -->
-    <footer class="panel-glass border-t px-2.5 py-2 shrink-0 z-20 flex flex-col gap-1.5">
+    <footer class="panel-glass border-t px-2.5 py-2 shrink-0 z-20 flex items-stretch gap-2">
+      <div class="flex-1 min-w-0 flex flex-col justify-center gap-1.5">
       <div class="flex items-center justify-between gap-2 min-w-0">
         <div id="selectedInfo" class="text-[11px] sm:text-xs text-slate-200 leading-tight flex-1 min-w-0 font-medium h-[28px] sm:h-auto line-clamp-2">
           유닛을 탭해 능력치와 이동/공격 범위를 확인하세요.
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <button id="skillBtn" class="hidden game-btn bg-violet-600 hover:bg-violet-500 text-white text-[11px] font-black px-2.5 py-1 rounded-lg border border-violet-300/50 whitespace-nowrap"></button>
-          <button id="undoBtn" class="hidden game-btn bg-amber-600 text-white text-[11px] font-black px-2.5 py-1 rounded-lg border border-amber-300/60 whitespace-nowrap">↩ 이동 취소</button>
+          <button id="undoBtn" class="hidden game-btn bg-amber-600 text-white text-[11px] font-black px-2.5 py-1 rounded-lg border border-amber-300/60 whitespace-nowrap">↩ 취소</button>
           <button id="cancelModeBtn" class="hidden game-btn bg-slate-600 text-white text-[11px] font-bold px-2 py-1 rounded-lg whitespace-nowrap">취소</button>
           <button id="toggleSummonBtn" class="game-btn bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg border border-emerald-400/40 whitespace-nowrap">소환 ▼</button>
         </div>
       </div>
       <div id="summonDrawer" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </div>
+      <button id="endTurnBtn" class="game-btn shrink-0 w-[68px] sm:w-24 min-h-[56px] rounded-xl bg-amber-500 text-slate-950 text-sm font-black leading-tight border border-amber-200/70 shadow-lg">턴<br>종료</button>
     </footer>
   </div>
 
@@ -232,9 +234,10 @@
             <div>
               <label class="block text-[11px] font-bold text-amber-300 mb-1">맵 크기</label>
               <select id="freeSizeSelect" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-100">
-                <option value="S">소형 (약 55칸)</option>
-                <option value="M" selected>중형 (약 90칸)</option>
-                <option value="L">대형 (약 135칸)</option>
+                <option value="S">소형 (약 100칸)</option>
+                <option value="M" selected>중형 (약 170칸)</option>
+                <option value="L">대형 (약 260칸)</option>
+                <option value="XL">초대형 (약 360칸)</option>
               </select>
             </div>
             <div>
@@ -474,7 +477,11 @@
     // ============================================================
     // 1-1. 맵 생성기: 모양(8종) × 테마(7종) × 난수. 양 진영이 공평하도록 대칭으로 생성
     // ============================================================
-    const MAP_SIZES = { S: { name: '소형', n: 56, dist: 8, crystals: 3 }, M: { name: '중형', n: 92, dist: 12, crystals: 5 }, L: { name: '대형', n: 136, dist: 15, crystals: 7 } };
+    // n: 칸 수, dist: 두 마스터 사이 거리, crystals: 마정석 수
+    const MAP_SIZES = {
+      S: { name: '소형', n: 100, dist: 10, crystals: 5 }, M: { name: '중형', n: 170, dist: 14, crystals: 7 },
+      L: { name: '대형', n: 260, dist: 17, crystals: 11 }, XL: { name: '초대형', n: 360, dist: 21, crystals: 15 }
+    };
     // pts: 뼈대 선(단위: 맵 한 변), sym: rot=180도 회전 대칭 / mir=좌우 대칭
     const MAP_SHAPES = {
       corridor:  { name: '긴 회랑',   sym: 'rot', pts: [[-0.9, 0], [0.9, 0]] },
@@ -527,7 +534,7 @@
       const nz = (q, r, f, o) => { const [sq, sr] = symOf(q, r); return (noise((q + r / 2) * f + o, r * f + o) + noise((sq + sr / 2) * f + o, sr * f + o)) / 2; };
 
       // 1) 모양: 뼈대에서 가까운 순으로 정해진 칸 수만큼 채택
-      const cand = [], RAD = 19;
+      const cand = [], RAD = 27;
       for (let q = -RAD; q <= RAD; q++) for (let r = Math.max(-RAD, -q - RAD); r <= Math.min(RAD, -q + RAD); r++) {
         const X = (q + r / 2) / L, Y = r * 0.866 / L * (rot ? 1 : flipY);
         const x = X * ca + Y * sa, y = -X * sa + Y * ca;
@@ -635,13 +642,13 @@
       { id: 'stage_1', title: '1장. 사라지는 고향 섬', mapId: 'plains', bossId: 'warlord', reward: 40, size: 'S', shapes: ['corridor', 'bend'], foe: { lv: 0, hp: -8, mp: -3, units: 0 },
         opening: [{ s: '내레이션', t: '부서진 에테르 코어. 남은 마정석의 빛마저 흐려지기 시작했다.' }, { s: '가렌 (워로드)', t: '거기 멈춰라! 이 섬의 마정석은 단 한 칸도 내어주지 않는다!' }],
         clear: [{ s: '가렌 (워로드)', t: '…젠장. 정말 이 세계를 다시 이을 수 있다면, 네 길을 지켜보지.' }] },
-      { id: 'stage_2', title: '2장. 은빛 강을 건너서', mapId: 'twin_bridges', bossId: 'paladin', reward: 60, size: 'M', shapes: ['hourglass', 'corridor', 'zigzag'], foe: { lv: 0.25, hp: -2, mp: 0, units: 0 },
+      { id: 'stage_2', title: '2장. 은빛 강을 건너서', mapId: 'twin_bridges', bossId: 'paladin', reward: 60, size: 'M', shapes: ['hourglass', 'corridor', 'zigzag'], foe: { lv: 0.2, hp: -5, mp: -2, units: 0 },
         opening: [{ s: '세라피나 (팔라딘)', t: '더 이상의 진출은 불허합니다. 빛이 닿는 한 물러서지 않겠습니다.' }],
         clear: [{ s: '세라피나 (팔라딘)', t: '당신의 정령들에게서 파괴가 아닌 공명의 기운이 느껴집니다.' }] },
       { id: 'stage_3', title: '3장. 바람골의 첨탑', mapId: 'sky_spire', bossId: 'ranger', reward: 80, size: 'M', shapes: ['ring', 'wild', 'horseshoe'], foe: { lv: 0.4, hp: -1, mp: 0, units: 0 },
         opening: [{ s: '리네아 (레인저)', t: '바람의 방향과 고저차… 그 모든 게 내 화살을 돕고 있어.' }],
         clear: [{ s: '리네아 (레인저)', t: '정상까지 오르다니 인정할게. 제단의 불꽃이 너를 기다릴 거야.' }] },
-      { id: 'stage_4', title: '4장. 금기된 제단의 불꽃', mapId: 'crystal_altar', bossId: 'mage', reward: 100, size: 'M', shapes: ['isles', 'bend', 'ring'], foe: { lv: 0.55, hp: -1, mp: 0, units: 0 },
+      { id: 'stage_4', title: '4장. 금기된 제단의 불꽃', mapId: 'crystal_altar', bossId: 'mage', reward: 100, size: 'L', shapes: ['isles', 'bend', 'ring'], foe: { lv: 0.55, hp: -1, mp: 0, units: 0 },
         opening: [{ s: '발타자르 (메이지)', t: '원소의 균형 따윈 파괴할 때 가장 아름다운 법이다!' }],
         clear: [{ s: '발타자르 (메이지)', t: '서둘러라… 솔라리스가 낮과 밤을 통째로 멈추려 하고 있다.' }] },
       { id: 'stage_5', title: '최종장. 멈춰버린 황혼', mapId: 'eclipse_ruins', bossId: 'eclipse', reward: 150, size: 'L', shapes: ['zigzag', 'horseshoe', 'hourglass', 'isles'], foe: { lv: 0.4, hp: -2, mp: -1, units: 0 },
@@ -2451,12 +2458,13 @@
       mctx.fillStyle = 'rgba(10,15,28,0.85)';
       mctx.fillRect(0, 0, mw, mh);
       const B = state.bounds, scale = Math.min(mw / B.w, mh / B.h) * 0.94 / hexSize;
+      const dot = Math.max(2, Math.min(5, hexSize * scale * 1.45));
       const ox = mw / 2 - B.cx * hexSize * scale, oy = mh / 2 - B.cy * hexSize * scale;
       for (const t of state.tiles) {
         const p = hexToPixel(t.q, t.r, 0);
         const mx = ox + p.x * scale, my = oy + p.y / ISO_Y * scale;
         mctx.fillStyle = t.isCrystal ? (t.owner === 'player' ? '#38bdf8' : (t.owner === 'ai' ? '#f87171' : '#2dd4bf')) : (t.terrain === 'water' ? '#1e40af' : '#475569');
-        mctx.fillRect(mx - 2, my - 2, 4, 4);
+        mctx.fillRect(mx - dot / 2, my - dot / 2, dot, dot);
       }
       for (const u of state.units) {
         if (u.hp <= 0) continue;
@@ -2491,7 +2499,11 @@
       }
       const mover = state.reachable.size ? getUnitById(state.activeId) : null;
       zocView = mover ? getZoc(mover) : new Set();
-      for (const t of state.tiles) drawHex(t, summonKeys, skillKeys);
+      const vx = viewW / 2 / camera.zoom + hexSize * 2, vy = viewH / 2 / camera.zoom + hexSize * 3, ox = camera.x / camera.zoom, oy = camera.y / camera.zoom;
+      for (const t of state.tiles) { // 화면 밖 타일은 생략
+        const p = hexToPixel(t.q, t.r, t.height);
+        if (Math.abs(p.x + ox) < vx && Math.abs(p.y + oy) < vy) drawHex(t, summonKeys, skillKeys);
+      }
 
       if (state.hoverPath.length > 1) {
         ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]);
@@ -2886,7 +2898,7 @@
 
     // 화면 중앙을 기준으로 확대/축소
     function setZoom(z) {
-      const nz = Math.max(0.5, Math.min(1.9, z)), k = nz / camera.zoom;
+      const nz = Math.max(0.22, Math.min(1.9, z)), k = nz / camera.zoom;
       camera.x *= k; camera.y *= k; camera.targetX *= k; camera.targetY *= k; camera.zoom = nz;
     }
 
@@ -3010,6 +3022,14 @@
     document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.game-btn, .hub-tab'); if (b && b !== soundBtn) Sfx.play('ui'); });
     document.getElementById('resetCamBtn').onclick = () => {
       const pm = state.units.find(u => u.hp > 0 && u.team === 'player' && u.isMaster);
+      // 한 번: 내 마스터로, 이미 마스터를 보고 있으면: 맵 전체 보기
+      const p = pm && hexToPixel(pm.q, pm.r, state.map.get(hexKey(pm.q, pm.r)).height);
+      if (p && Math.abs(camera.zoom - 1) < 0.01 && Math.hypot(camera.targetX + p.x, camera.targetY + p.y) < 4) {
+        const B = state.bounds;
+        camera.zoom = Math.max(0.22, Math.min(1, viewW * 0.94 / (B.w * hexSize), (viewH - 60) / (B.h * hexSize * ISO_Y + hexSize * 2)));
+        camera.targetX = -B.cx * hexSize * camera.zoom; camera.targetY = -B.cy * hexSize * ISO_Y * camera.zoom;
+        return;
+      }
       camera.zoom = 1;
       if (pm) focusOnTile(pm.q, pm.r);
     };
