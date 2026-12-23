@@ -4,7 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>헥사 에테르 (Hexa Aether)</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="헥사 에테르" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-180.png" />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
   <style>
     * {
@@ -67,6 +74,8 @@
     }
     .fade-up { animation: fadeUp 0.22s ease-out; }
   </style>
+  <!-- tools/build_css.sh로 생성 -->
+  <link rel="stylesheet" href="./tailwind.css" />
 </head>
 <body>
   <div id="appRoot">
@@ -2702,6 +2711,19 @@
     }
     if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', init);
     else init();
+
+    // 홈 화면 앱/오프라인 실행 지원
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', async () => {
+        try {
+          await navigator.serviceWorker.register('./sw.js');
+          const reg = await navigator.serviceWorker.ready;
+          const urls = Object.values(ASSET_MANIFEST).flatMap(g => Object.values(g))
+            .concat(Object.values(ASSET_MANIFEST.sprites).slice(0, 8).map(u => u.replace('/sprites/', '/portraits/')));
+          reg.active.postMessage({ type: 'cache-assets', urls: urls.map(u => new URL(u, location.href).href) });
+        } catch {}
+      });
+    }
   })();
   </script>
 </body>

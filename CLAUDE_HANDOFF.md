@@ -112,3 +112,13 @@ hexa-aether/
 1. `python3 tools/clean_marks.py <원본> <정리본>` — 오른쪽 아래 ✦ 표시 정리
 2. `python3 tools/make_variants.py <정리본>` — 맵 4종 임시 타일·배경 생성(새 그림이 있으면 덮어쓰지 않게 생략)
 3. `python3 tools/optimize_assets.py <정리본> assets` — 게임용 WebP 생성
+
+**홈 화면 앱(PWA)·오프라인**
+- `manifest.json`, `sw.js`, `icons/`(`python3 tools/make_icons.py`로 생성).
+- Tailwind는 CDN 대신 `tailwind.css`를 사용. **`index.html`에 Tailwind 클래스를 추가/변경하면 `sh tools/build_css.sh`를 꼭 다시 실행.**
+- 코드는 인터넷 우선이라 새 배포가 바로 보임. 이미지는 저장본 우선이라 같은 이름으로 교체하면 두 번째 실행부터 보임. 바로 바꾸려면 `sw.js`의 `CACHE` 번호를 올림.
+- 같은 `github.io` 주소의 다른 앱과 저장소를 공유하므로 캐시 이름은 `hexa-aether-`로 시작해야 함.
+
+**남은 일**
+1. 임시본 맵 4종(`plains`, `sky_spire`, `canyon`, `eclipse_ruins`)의 배경·타일 새 그림 교체 — 그림 필요
+2. (선택) `index.html`의 JS를 여러 파일로 분리 — 플레이에는 변화 없음
