@@ -108,5 +108,7 @@ hexa-aether/
 - 정보 카드: `showUnitInfo`, `showTileInfo`, `showSummonInfo`. 길게 누르기(0.38초)는 이동/공격 없이 정보만 표시.
 - 탭 판정: `pickTarget`이 캐릭터 몸통을 먼저 확인하고 없으면 타일.
 
-**할 일**
-- 캐릭터 그림 오른쪽 아래의 ✦ 표시 정리(재영 요청, 나중에). 원본 PNG와 `assets/sprites`, `assets/portraits` 대상.
+**원본 그림을 새로 받았을 때 처리 순서**
+1. `python3 tools/clean_marks.py <원본> <정리본>` — 오른쪽 아래 ✦ 표시 정리
+2. `python3 tools/make_variants.py <정리본>` — 맵 4종 임시 타일·배경 생성(새 그림이 있으면 덮어쓰지 않게 생략)
+3. `python3 tools/optimize_assets.py <정리본> assets` — 게임용 WebP 생성
