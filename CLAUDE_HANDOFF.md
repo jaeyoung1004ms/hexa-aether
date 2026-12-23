@@ -113,6 +113,8 @@ hexa-aether/
 2. `python3 tools/make_variants.py <정리본>` — 맵 4종 임시 타일·배경 생성(새 그림이 있으면 덮어쓰지 않게 생략)
 3. `python3 tools/optimize_assets.py <정리본> assets` — 게임용 WebP 생성
 
+**자동 턴 종료**: `isTurnSpent`(이동·공격·스킬·소환이 모두 불가능한지) → `armAutoEnd`가 `updateHUD`마다 확인. 여유 시간은 방향 선택 3초 / 이동 취소 가능 2초 / 그 외 1초. 화면을 만지면 그 차례는 멈추고 [턴 종료]로 직접 넘김. 튜토리얼 중에는 꺼짐.
+
 **홈 화면 앱(PWA)·오프라인**
 - `manifest.json`, `sw.js`, `icons/`(`python3 tools/make_icons.py`로 생성).
 - Tailwind는 CDN 대신 `tailwind.css`를 사용. **`index.html`에 Tailwind 클래스를 추가/변경하면 `sh tools/build_css.sh`를 꼭 다시 실행.**

@@ -49,6 +49,9 @@
       transition: transform 0.1s ease, filter 0.15s ease;
     }
     .game-btn:active:not(:disabled) { transform: scale(0.95); }
+    /* 자동 턴 종료까지 남은 시간을 버튼이 차오르는 것으로 표시 */
+    @keyframes autoEndFill { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+    .auto-end { background-image: linear-gradient(#fff7d6, #fff7d6); background-repeat: no-repeat; animation: autoEndFill linear both; }
     .game-btn:disabled { opacity: 0.42; cursor: not-allowed; }
     #hexCanvas {
       display: block;
@@ -1349,7 +1352,7 @@
       if (!u || u.id !== state.activeId || state.isBusy || state.gameOver) return;
       u.q = b.q; u.r = b.r; u.facing = b.facing; u.hp = b.hp; u.hasMoved = false;
       state.playerMp = b.mp; b.tile.owner = b.owner; state.tutStep = b.tut; // 점령 보상도 함께 되돌림
-      state.undo = null; state.facingUnitId = null; facingBar.classList.add('hidden');
+      state.undo = null; state.facingUnitId = null; facingBar.classList.add('hidden'); autoEnd.heldFor = null;
       state.summonDefId = null; state.skillTargeting = null;
       focusOnTile(u.q, u.r);
       hideInfo(); selectActive();
@@ -1585,7 +1588,7 @@
         alive.forEach(x => { x.oaTimer -= step; });
         state.roundTimer -= step;
         if (state.roundTimer <= 0) { state.roundTimer = ROUND_TICKS; startRound(); continue; }
-        state.activeId = u.id;
+        state.activeId = u.id; autoEnd.heldFor = null; stopAutoEnd();
         state.currentTeam = u.team;
         u.hasMoved = false; u.hasActed = false;
         focusOnTile(u.q, u.r);
@@ -1758,6 +1761,43 @@
       if (state.currentTeam !== 'player' || !state.activeId || state.isBusy || state.gameOver || !dialogueOverlay.classList.contains('hidden')) return;
       finishTurn();
     }
+
+    // ---- 자동 턴 종료 ----
+    // 이동·공격·스킬·소환 중 할 수 있는 것이 하나도 없으면 잠시 뒤 차례를 넘김.
+    function canUseSkill(u) {
+      const sk = u.skillId && SKILL_REGISTRY[u.skillId];
+      if (!sk || u.hasActed || (u.cooldowns[sk.id] || 0) > 0 || state.playerMp < sk.mpCost) return false;
+      if (sk.id === 'arcane_nova') return rivals(u.team).some(e => hexDist(u, e) <= sk.range + 1);
+      if (sk.targetType === 'enemy') return rivals(u.team).some(e => hexDist(u, e) <= sk.range);
+      if (sk.targetType === 'ally') return state.units.some(a => a.hp > 0 && a.team === u.team && a.hp < a.maxHp && hexDist(u, a) <= sk.range);
+      return true;
+    }
+    function isTurnSpent(u) {
+      if (!u || u.hp <= 0 || u.team !== 'player' || u.id !== state.activeId) return false;
+      if (!u.hasMoved && [...getReachable(u).keys()].some(k => k !== hexKey(u.q, u.r))) return false;
+      if (!u.hasActed && (canUseSkill(u) || rivals(u.team).some(e => hexDist(u, e) <= getAttackRange(u)))) return false;
+      return !(u.isMaster && SUMMON_DEFS.some(d => state.playerMp >= summonCost('player', d)) && getSummonableTiles('player').length > 0);
+    }
+    const autoEnd = { timer: 0, heldFor: null }; // heldFor: 화면을 만져 이번 차례의 자동 종료를 멈춘 유닛
+    function stopAutoEnd() {
+      clearTimeout(autoEnd.timer); autoEnd.timer = 0;
+      const b = document.getElementById('endTurnBtn');
+      b.classList.remove('auto-end'); b.style.animationDuration = '';
+    }
+    function armAutoEnd() {
+      const u = getUnitById(state.activeId);
+      const ok = u && autoEnd.heldFor !== u.id && !state.isBusy && !state.gameOver && !state.tutStep
+        && !state.summonDefId && !state.skillTargeting && hubModal.classList.contains('hidden')
+        && dialogueOverlay.classList.contains('hidden') && isTurnSpent(u);
+      if (!ok) { stopAutoEnd(); return; }
+      if (autoEnd.timer) return;
+      // 방향 선택 3초, 이동 취소 가능 2초, 그 외 1초
+      const ms = !facingBar.classList.contains('hidden') ? 3000 : (state.undo ? 2000 : 1000);
+      const b = document.getElementById('endTurnBtn');
+      b.style.animationDuration = `${ms}ms`; b.classList.add('auto-end');
+      autoEnd.timer = setTimeout(() => { stopAutoEnd(); if (u.id === state.activeId && isTurnSpent(u)) endTurn(); }, ms);
+    }
+    window.addEventListener('pointerdown', () => { if (autoEnd.timer) { autoEnd.heldFor = state.activeId; stopAutoEnd(); } }, true);
 
     function startBattle({ mode, stageId = null, mapId = 'plains', size = 'M', shapeId = 'random', seed = Math.floor(Math.random() * 1e9), foe = FOE_LEVELS.normal, playerMasterId = 'summoner', aiMasterId = 'warlord', tutorial = false }) {
       state.battleId += 1; state.undo = null; hideInfo(); state.hoverPath = []; state.dlgQueue = []; state.dlgAfter = null;
@@ -2209,6 +2249,7 @@
       } else tutorialCard.classList.add('hidden');
 
       renderSummonDrawer();
+      armAutoEnd();
     }
 
     function renderSummonDrawer() {
@@ -2539,7 +2580,7 @@
       const clicked = getUnitAt(tile.q, tile.r);
       if (sel && clicked && state.attackable.has(clicked.id)) {
         performAttack(sel, clicked).then(() => {
-          if (sel.hp > 0 && !state.gameOver && sel.id === state.activeId) { hideInfo(); state.facingUnitId = sel.id; facingBar.classList.remove('hidden'); }
+          if (sel.hp > 0 && !state.gameOver && sel.id === state.activeId) { hideInfo(); state.facingUnitId = sel.id; facingBar.classList.remove('hidden'); stopAutoEnd(); armAutoEnd(); }
         });
         return;
       }
@@ -2645,10 +2686,8 @@
         const u = getUnitById(state.facingUnitId);
         if (u) u.facing = Number(btn.dataset.dir);
         state.facingUnitId = null; facingBar.classList.add('hidden');
-        // 이동과 행동을 모두 마쳤고 더 소환할 것도 없으면 자동으로 차례 종료
-        const minCost = 4 - (state.playerMasterId === 'summoner' ? 1 : 0);
-        const canSummon = u && u.isMaster && state.playerMp >= minCost && getSummonableTiles('player').length > 0;
-        if (u && u.id === state.activeId && u.hasMoved && u.hasActed && !canSummon) endTurn();
+        // 방향까지 골랐고 더 할 것이 없으면 바로 차례 종료
+        if (isTurnSpent(u)) endTurn();
       };
     });
     document.getElementById('tutSkipBtn').onclick = () => { state.tutStep = 0; updateHUD(); };
