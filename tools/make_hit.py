@@ -11,16 +11,20 @@ import numpy as np
 from PIL import Image
 
 UP = 4
-CELLS = {"warlord": 228}  # 그림 가로의 칸 수(없으면 256)
+GROW = {}                 # 1번 프레임의 키를 기본 그림과 맞춘 뒤 더 키우거나 줄일 비율
 FLIP = {"warlord"}
 LIE = 7                   # 누운 몸은 발 위치보다 이만큼(칸) 앞쪽까지 내려옴
 
 src, out = Path(sys.argv[1]), Path(sys.argv[2])
 for f in sorted(src.glob("*.png")):
     im = np.array(Image.open(f).convert("RGBA"))
-    z = UP / (im.shape[1] / CELLS.get(f.stem, 256))
     n, lab, st, _ = cv2.connectedComponentsWithStats((im[..., 3] > 100).astype(np.uint8), connectivity=8)
     big = sorted(sorted(range(1, n), key=lambda i: -st[i, 4])[:3], key=lambda i: st[i, 0])
+    base = np.array(Image.open(out / f"{f.stem}.webp").convert("RGBA"))[..., 3] > 127
+    rows = np.where(base.any(1))[0]
+    cells = (rows[-1] - rows[0] + 1) / base.shape[0] * (64 if f.stem == "golem" else 80)  # 기본 그림의 키(칸)
+    z = UP * cells / st[big[0], 3] * GROW.get(f.stem, 1)
+    print(f.stem, "투명 %.0f%%" % (100 * (im[..., 3] == 0).mean()), "프레임 간격", [int(st[big[i + 1], 0] - st[big[i], 0] - st[big[i], 2]) for i in (0, 1)], end=" | ")
     cut = []
     for k, i in enumerate(big):
         x, y, w, h = st[i][:4]

@@ -1,0 +1,5 @@
+from playwright.sync_api import sync_playwright
+src=open('/home/claude/hexa-aether/index.html',encoding='utf-8').read().replace("    // 안전한 초기화","    window.__g={state,startBattle,collapse,COLLAPSE_AT};\n    // 안전한 초기화",1)
+with sync_playwright() as p:
+    b=p.chromium.launch();g=b.new_context(service_workers='block').new_page();E=[];g.on('pageerror',lambda e:E.append(str(e)));g.route('**/*',lambda r:r.fulfill(body=src,content_type='text/html; charset=utf-8') if r.request.url.endswith('/hx/') else r.abort());g.goto('http://localhost/hx/')
+    print(g.evaluate("""()=>{const g=__g,s=g.state,o=[];const go=(pc,ac,ph,ah,turn)=>{g.startBattle({mode:'free',mapId:'plains',size:'S'});s.battleId++;const C=s.tiles.filter(t=>t.isCrystal);C.forEach((t,i)=>t.owner=i<pc?'player':i<pc+ac?'ai':null);const P=s.units.find(u=>u.isMaster&&u.team==='player'),A=s.units.find(u=>u.isMaster&&u.team==='ai');P.hp=ph;A.hp=ah;s.turn=turn;g.collapse();return [P.hp,A.hp,s.gameOver]};return [go(1,2,9,9,29),go(1,2,9,9,30),go(2,1,9,9,31),go(1,1,9,9,31),go(1,1,2,1,31),go(1,2,1,9,31)]}"""),E);b.close()

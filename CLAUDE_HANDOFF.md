@@ -154,6 +154,15 @@ hexa-aether/
 - 공격 프레임은 항상 왼쪽을 보게 그림. 베기 궤적은 코드(`fx` 'arc')가 속성 색으로 그림.
 - 검수 기준: 투명 배경, 격자, 프레임 3개가 서로 떨어짐, 왼쪽을 봄, 머리 크기가 기본 그림과 같음, 효과 그림 없음.
 
+**작업 빠른 길 (2026-12-25, 새 대화는 여기부터)**
+1. 처음 한 번: `sh tools/test/setup.sh` (시험 도구를 /home/claude/t에 준비)
+2. 드라이브에서 새 그림을 받아 `<id>.png`로 한 폴더에 모음 → `python3 tools/intake.py hit|atk|fx <폴더>` → `/home/claude/t/intake.png` 한 장만 보고 판정
+3. `sh tools/ship.sh "메시지"` = 시험·커밋·배포·확인
+- 드라이브 폴더: 공격 `1dly6z_WfS16Hl2NkfGaE7KL7gBKUHGYo`, 피격 `1QFJqWW72fbteiDGZwzn03xcGDu2k2rhE`, 마법은 `도트 작업/마법 이펙트`. 제미나이가 내 드라이브 맨 바깥에 저장할 때도 있으니 createdTime으로 검색.
+- 피격 3번 프레임은 머리가 오른쪽이어야 함. 왼쪽이면 `make_hit.py`의 `FLIP`에 추가.
+- 마법: `CASTS`(누가 무엇을), `MAGIC_FX`(크기·속도), `assets/fx/*.webp`(5프레임: 비행 2 + 명중 3). 지금은 `make_fx.py`가 코드로 그린 임시본.
+- 쓰러짐: `drawFallen`. 마스터는 화면이 어두워지고 코어 결정이 떠오름(3초, `KO_WAIT` 뒤 결과 화면), 소환수는 속성 색 조각으로 흩어짐(1.9초). 피격 그림이 없으면 기본 그림을 눕혀 표현.
+
 **이후 계획**: 온라인 대전(방 코드 1:1)은 게임 본편을 다 만든 뒤에 진행하기로 함(재영 결정).
 
 **맵 회전**: `rotateView(±1)` 60도 단위(육각 타일 그림이 맞물리는 각도). 규칙은 원래 좌표, 그리기만 `rotAxial`로 돌린 좌표. 방향은 `viewDir`/`worldDir`로 변환.

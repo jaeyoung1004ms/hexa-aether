@@ -336,7 +336,7 @@
           <div class="set-row"><div><b>자동 턴 종료</b><small>할 수 있는 행동이 없으면 차례를 넘김</small></div><button id="autoEndBtn" class="game-btn w-16 h-10 rounded-lg border text-[13px] font-black"></button></div>
           <div class="set-row"><div><b>튜토리얼</b><small>기본 조작을 5단계로 배우기</small></div><button id="startTutBtn" class="game-btn w-16 h-10 rounded-lg bg-emerald-700 border border-emerald-400/60 text-white text-[13px] font-black">시작</button></div>
           <div class="set-row"><div><b>인트로</b><small>이야기 다시 보기</small></div><button id="introBtn" class="game-btn w-16 h-10 rounded-lg bg-slate-700 border border-slate-500 text-white text-[13px] font-black">보기</button></div>
-          <div class="set-row"><div><b>그림 파일 상태</b><small>불러온 이미지 <span id="assetCountMini">0/47</span></small></div><button id="openAssetsBtn" class="game-btn w-16 h-10 rounded-lg bg-slate-700 border border-slate-500 text-white text-[13px] font-black">확인</button></div>
+          <div class="set-row"><div><b>그림 파일 상태</b><small>불러온 이미지 <span id="assetCountMini">0/51</span></small></div><button id="openAssetsBtn" class="game-btn w-16 h-10 rounded-lg bg-slate-700 border border-slate-500 text-white text-[13px] font-black">확인</button></div>
         </div>
         <div id="masterPicker"></div>
       </div></div>
@@ -859,6 +859,7 @@
     // ============================================================
     const HIT_SHEETS = ['warlord']; // 피격 3프레임(움찔·넘어짐·쓰러짐)이 있는 캐릭터
     const HIT_POSE_MS = 420;
+    const FX_SHEETS = ['fire', 'moon', 'crystal', 'water']; // 마법 도트 5프레임(비행 2 + 명중 3)
     const ATTACK_SHEETS = ['warlord', 'gnome', 'golem', 'imp', 'ifrit', 'griffin', 'nix', 'harpy', 'undine', 'summoner', 'paladin', 'ranger', 'thief', 'mage', 'assassin', 'eclipse'];
     const ATTACK_SCALE = { gnome: 0.885, golem: 0.82, imp: 0.88, ifrit: 0.87, griffin: 0.9, nix: 0.83, harpy: 0.92, undine: 0.98, summoner: 0.98, paladin: 0.7, ranger: 0.599, thief: 0.98, mage: 0.84, assassin: 0.75, eclipse: 0.82 }; // 공격 그림의 머리가 기본 그림보다 크게 그려진 만큼 줄임(머리 폭 기준)
     const PUNCHERS = new Set(['golem', 'ifrit', 'summoner']); // 주먹이나 마법 공격이라 베기 궤적을 그리지 않음
@@ -885,6 +886,7 @@
       },
       // 공격 3프레임(준비·타격·마무리) 띠 그림. 목록에 없는 캐릭터는 기본 그림으로 움직임만 표현
       attacks: Object.fromEntries(ATTACK_SHEETS.map(k => [k, `./assets/sprites/${k}_atk.webp`])),
+      fx: Object.fromEntries(FX_SHEETS.map(k => [k, `./assets/fx/${k}.webp`])),
       hits: Object.fromEntries(HIT_SHEETS.map(k => [k, `./assets/sprites/${k}_hit.webp`])),
       backgrounds: {
         plains:        './assets/maps/plains_bg.webp',
@@ -925,12 +927,12 @@
     const LEFT_FACING = new Set(['ella', 'nox', 'kai', 'solaris', 'gnome', 'golem', 'nyx', 'undine', 'imp', 'ifrit', 'harpy']);
 
     const SpriteManager = {
-      images: { sprites: {}, attacks: {}, hits: {}, backgrounds: {}, tileSheets: {} },
-      status: { sprites: {}, attacks: {}, hits: {}, backgrounds: {}, tileSheets: {} },
+      images: { sprites: {}, attacks: {}, hits: {}, fx: {}, backgrounds: {}, tileSheets: {} },
+      status: { sprites: {}, attacks: {}, hits: {}, fx: {}, backgrounds: {}, tileSheets: {} },
       counts: { loaded: 0, fallback: 0, total: 0 },
 
       preloadAll() {
-        const groups = ['sprites', 'attacks', 'hits', 'backgrounds', 'tileSheets'];
+        const groups = ['sprites', 'attacks', 'hits', 'fx', 'backgrounds', 'tileSheets'];
         this.counts = { loaded: 0, fallback: 0, total: 0 };
         groups.forEach(group => {
           const dict = ASSET_MANIFEST[group];
@@ -1032,6 +1034,8 @@
         step(fly) { if (fly) this.noise('bandpass', 500, 900, 0.1, 0.12, 0, 1); else { this.tone('sine', 150, 80, 0.07, 0.25); this.noise('lowpass', 900, 300, 0.05, 0.1); } },
         swing() { this.noise('bandpass', 700, 2600, 0.12, 0.3, 0, 1.4, 0.03); },
         swingHeavy() { this.noise('bandpass', 260, 1300, 0.2, 0.55, 0, 1.2, 0.06); },
+        charge(el) { this.tone(el === 'fire' ? 'sawtooth' : 'sine', el === 'fire' ? 90 : 320, el === 'fire' ? 260 : 980, 0.4, el === 'fire' ? 0.1 : 0.16, 0, 0.2); this.noise('bandpass', 400, 2400, 0.4, 0.1, 0, 2, 0.25); },
+        thud(big) { this.tone('sine', big ? 120 : 150, 40, big ? 0.3 : 0.18, big ? 0.8 : 0.5); this.noise('lowpass', 900, 150, big ? 0.3 : 0.18, 0.5); }, // 땅에 쓰러짐
         draw() { this.noise('bandpass', 500, 1100, 0.2, 0.1, 0, 5, 0.08); },                                   // 활시위 당김
         arrow() { this.tone('triangle', 230, 110, 0.12, 0.35); this.noise('highpass', 5200, 1800, 0.18, 0.22); }, // 시위 튕김 + 바람 가르기
         shoot(el) {
@@ -1113,10 +1117,104 @@
       else if (name === 'eclipse') { fxRing(p.x, p.y, '#fbbf24', hexSize * 7, 0.9); fxBurst('nova', p.x, y, 20, 1); }
       Sfx.play(name === 'eclipse' ? 'mana' : name);
     }
+    // ---- 마법 도트 ----
+    const fxCell = () => Math.max(24, hexSize) * 0.0285;             // 캐릭터 도트와 같은 칸 크기
+    function drawFxFrame(kind, x, y, frame, rot = 0, scale = 1, alpha = 1, anchorY = 32) {
+      const img = SpriteManager.get('fx', kind), c = fxCell() * scale;
+      if (!img) { ctx.globalAlpha = alpha * 0.8; ctx.fillStyle = FX_COLORS[MAGIC_FX[kind].el][1]; ctx.beginPath(); ctx.arc(x, y - (anchorY - 32) * c, 11 * c, 0, Math.PI * 2); ctx.fill(); return; }
+      ctx.save();
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = alpha; ctx.imageSmoothingEnabled = false;
+      ctx.translate(x, y); if (rot) ctx.rotate(rot);
+      const w = img.naturalWidth / 5;
+      ctx.drawImage(img, w * frame, 0, w, img.naturalHeight, -32 * c, -anchorY * c, 64 * c, 64 * c);
+      ctx.restore();
+    }
+    const MAGIC_FX = {
+      fire:    { el: 'fire',  size: 1.15, spin: 0,  shots: 1, time: 0.34, arc: 0.12 },
+      moon:    { el: 'nova',  size: 1.1,  spin: 15, shots: 1, time: 0.40, arc: 0.22 },
+      crystal: { el: 'water', size: 0.8,  spin: 0,  shots: 5, time: 0.24, arc: 0.05 },
+      water:   { el: 'water', size: 0.95, spin: 0,  shots: 1, time: 0.34, arc: 0.16 }
+    };
+    // 캐릭터별 마법. c=모으는 자리(앞쪽+, 위), m=쏘는 자리. 단위는 타일 크기
+    const CASTS = {
+      mage:     { kind: 'fire',    c: [0.12, 1.35],  m: [1.04, 0.25] },
+      eclipse:  { kind: 'moon',    c: [-0.71, 1.0],  m: [1.14, 0.55] },
+      summoner: { kind: 'crystal', c: [-0.59, 0.5],  m: [1.1, 0.25] },
+      undine:   { kind: 'water',   c: [-0.36, 0.5],  m: [0.8, 0.35] },
+      nix:      { kind: 'water',   c: [-0.75, 0.7],  m: [1.3, 0.2] }
+    };
+    function drawCharge(f, p) { // 도트가 모여들며 커짐
+      const m = MAGIC_FX[f.kind], cols = FX_COLORS[m.el], z = Math.max(2, hexSize * 0.055);
+      ctx.globalCompositeOperation = 'source-over';
+      for (let i = 0; i < 12; i++) {
+        const q = (p * 1.6 + i / 12) % 1, a = i * 2.4 + p * 2, R = hexSize * 0.95 * (1 - q);
+        ctx.globalAlpha = q; ctx.fillStyle = cols[i % cols.length];
+        ctx.fillRect(Math.round((f.x + Math.cos(a) * R) / z) * z, Math.round((f.y + Math.sin(a) * R) / z) * z, z, z);
+      }
+      drawFxFrame(f.kind, f.x, f.y, Math.floor(f.t * 14) % 2, m.spin ? f.t * m.spin : (f.left ? 0 : Math.PI), m.size * Math.min(1, 0.25 + Math.floor(p * 6) / 6) * 0.8);
+    }
+    function drawMagic(f, p) {
+      const m = MAGIC_FX[f.kind], at = q => [lerp(f.x0, f.x1, q), lerp(f.y0, f.y1, q) - Math.sin(q * Math.PI) * f.arc];
+      const [x, y] = at(p), [bx, by] = at(p - 0.05), rot = m.spin ? f.t * m.spin : Math.atan2(y - by, x - bx) + Math.PI; // 그림은 왼쪽을 보고 있음
+      if (m.spin) for (const k of [0.2, 0.1]) if (p > k) { const [gx, gy] = at(p - k); drawFxFrame(f.kind, gx, gy, 0, (f.t - k * f.dur) * m.spin, m.size * 0.92, 0.3); }
+      if (Math.random() < 0.7) { const cols = FX_COLORS[m.el]; state.fx.push({ k: 'dot', shape: 'dot', x, y: y + (Math.random() - 0.5) * hexSize * 0.3, vx: (f.x0 - f.x1) * 0.25, vy: (Math.random() - 0.5) * 40, g: f.kind === 'fire' ? -120 : 60, size: hexSize * 0.045, color: cols[1 + Math.floor(Math.random() * 3)], glow: false, t: 0, dur: 0.35 }); }
+      drawFxFrame(f.kind, x, y, Math.floor(f.t * 16) % 2, rot, m.size);
+    }
+
+    // ---- 쓰러지는 연출 ----
+    const KO_TIME = { master: 3.0, summon: 1.9 };
+    const FALL = { hit: 0.16, land: 0.52, rest: 0.78 };             // 움찔 → 날아감 → 땅에 부딪힘 → 멈춤(초)
+    const dissolveNoise = Array.from({ length: 40 * 30 }, (_, i) => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); });
+    function drawFallen(f, p) {
+      const T = f.t, H = hexSize, away = f.away, left = away > 0, fall = SpriteManager.get('hits', f.key), img = SpriteManager.get('sprites', f.key);
+      let q = 0, z = 0, frame = 0, rot = 0;
+      if (T < FALL.hit) { q = 0.08 * (T / FALL.hit); rot = 0.14 * (T / FALL.hit); }
+      else if (T < FALL.land) { const k = (T - FALL.hit) / (FALL.land - FALL.hit); q = 0.08 + 0.72 * k; z = Math.sin(k * Math.PI) * 0.42; frame = 1; rot = fall ? 0.5 * k : 0.14 + 1.3 * k * k; }
+      else if (T < FALL.rest) { const k = (T - FALL.land) / (FALL.rest - FALL.land); q = 0.8 + 0.2 * (1 - (1 - k) * (1 - k)); z = Math.sin(k * Math.PI) * 0.1; frame = 2; rot = fall ? -0.16 * (1 - k) : 1.44 + 0.1 * k; }
+      else { q = 1; frame = 2; rot = fall ? 0 : 1.54; }
+      const x = f.x + away * H * (0.55 * q - (fall ? 0 : 0.85 * Math.sin(rot))), y = f.y - z * H - (fall ? 0 : frame === 2 ? H * 0.2 : 0);
+      if (!f.landed && T >= FALL.land) { // 땅에 부딪히는 순간
+        f.landed = true; Sfx.play('thud', f.master); shake(f.master ? 8 : 4);
+        fxRing(x, f.y, '#d6c7a1', H * 0.95, 0.35);
+        for (let i = 0; i < 12; i++) state.fx.push({ k: 'dot', shape: 'dot', x: x + (Math.random() - 0.5) * H, y: f.y, vx: (Math.random() - 0.5) * 150, vy: -20 - Math.random() * 45, g: 90, size: H * (0.04 + Math.random() * 0.05), color: ['#d6c7a1', '#a8946b', '#efe6cf'][i % 3], glow: false, t: 0, dur: 0.45 });
+      }
+      const start = f.master ? 1.75 : 0.95, gone = Math.max(0, Math.min(1, (T - start) / (f.dur - start - 0.15)));
+      const cols = f.master ? ['#fffbe0', '#fde68a', '#fbbf24', '#a5f3fc'] : (FX_COLORS[f.el] || FX_COLORS.spirit);
+      ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+      // 그림자
+      ctx.fillStyle = `rgba(10,6,14,${0.45 * (1 - gone)})`; ctx.beginPath(); ctx.ellipse(x, f.y + 3, H * (frame === 2 ? 0.85 : 0.5), H * 0.24, 0, 0, Math.PI * 2); ctx.fill();
+      if (gone > 0) { // 도트 조각으로 흩어져 위로 올라감
+        const cw = H * 0.075, x0 = x - cw * 20, y0 = f.y + H * 0.35 - cw * 30;
+        const was = f.gone || 0, limit = i => dissolveNoise[i] * 0.55 + (away > 0 ? (i % 40) / 40 : 1 - (i % 40) / 40) * 0.45; // 발끝부터
+        ctx.beginPath();
+        for (let i = 0; i < 1200; i++) {
+          const cx = x0 + (i % 40) * cw, cy = y0 + Math.floor(i / 40) * cw, v = limit(i);
+          if (v >= gone) ctx.rect(cx, cy, cw + 0.6, cw + 0.6);
+          else if (v >= was && Math.abs(cx - x) < H * 1.05 && cy > f.y - H * 0.75 && cy < f.y + H * 0.2 && Math.random() < 0.55)
+            state.fx.push({ k: 'dot', shape: 'dot', x: cx, y: cy, vx: (Math.random() - 0.5) * 30, vy: -25 - Math.random() * 45, g: -70, size: cw * 0.55, color: cols[Math.floor(Math.random() * cols.length)], glow: true, t: 0, dur: 0.6 + Math.random() * 0.6 });
+        }
+        ctx.clip(); f.gone = gone;
+      }
+      const white = Math.max(T < 0.12 ? 0.8 - T * 7 : 0, gone ? 0.25 + gone * 0.6 : 0);
+      ctx.translate(x, y); ctx.rotate(away * rot);
+      if (fall) drawAttackFrame(fall, f.key, 0, 4, left, frame, white, 1);
+      else if (img) drawSprite(img, f.key, 0, 4, left, 1, 1, white);
+      ctx.restore();
+      if (T > start - 0.35) { // 혼이 떠오름: 소환수는 작은 빛, 마스터는 코어 결정
+        const k = Math.min(1, (T - start + 0.35) / (f.dur - start + 0.35)), sy = f.y - H * (0.35 + k * 1.9), a = Math.min(1, k * 5) * Math.min(1, (1 - k) * 4), w = Math.max(2, H * 0.06), big = f.master ? 4 : 2;
+        if (f.master && !f.core) { f.core = true; Sfx.play('mana'); state.fx.push({ k: 'pillar', x, y: f.y, color: '#fde68a', t: 0, dur: 1.1 }); fxRing(x, f.y, '#fde68a', H * 1.7, 0.8); }
+        ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a;
+        for (let i = -big; i <= big; i++) { const h = (big - Math.abs(i)) * 1.5 + 1; ctx.fillStyle = f.master ? '#4a2c0a' : '#1e293b'; ctx.fillRect(x + (i - 0.5) * w - 1.5, sy - h * w - 1.5, w + 3, h * w * 2 + 3); }
+        for (let i = -big; i <= big; i++) { const h = (big - Math.abs(i)) * 1.5 + 1; ctx.fillStyle = cols[i < 0 ? 1 : i === 0 ? 0 : 2]; ctx.fillRect(x + (i - 0.5) * w, sy - h * w, w + 0.5, h * w * 2); }
+        ctx.restore();
+      }
+    }
+
     function drawFx(dt) {
       if (!state.fx.length) return;
       ctx.save(); ctx.lineCap = 'round';
-      state.fx = state.fx.filter(f => {
+      const list = state.fx; state.fx = [];
+      const kept = list.filter(f => {
         f.t += dt;
         if (f.t < 0) return true;
         const p = f.t / f.dur;
@@ -1178,16 +1276,15 @@
             ctx.closePath(); ctx.fill();
           }
           ctx.restore();
-        } else if (f.k === 'ghost') { // 쓰러진 유닛이 빛나며 사라짐
-          const img = SpriteManager.get('sprites', f.key), vf = viewDir(f.facing), fall = SpriteManager.get('hits', f.key);
-          if (fall) { // 넘어짐 → 쓰러져 누움 → 사라짐
-            ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, (1 - p) / 0.25);
-            drawAttackFrame(fall, f.key, f.x, f.y + 4, vf === 2 || vf === 3 || vf === 4, p < 0.17 ? 1 : 2, Math.max(0, 0.8 - p * 7), 1);
-          } else if (img) { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1 - p; drawSprite(img, f.key, f.x, f.y + 4 - p * p * 26, vf === 2 || vf === 3 || vf === 4, 1 - p * 0.25, 1 + p * 0.3, 0.35 + p * 0.65);
-          }
-        }
+        } else if (f.k === 'ghost') { // 쓰러진 유닛
+          drawFallen(f, p);
+        } else if (f.k === 'charge') drawCharge(f, p);
+        else if (f.k === 'magic') drawMagic(f, p);
+        else if (f.k === 'burst') drawFxFrame(f.kind, f.x, f.y, p < 0.22 ? 2 : p < 0.68 ? 3 : 4, 0, 1, p > 0.85 ? (1 - p) / 0.15 : 1, 58);
+        else if (f.k === 'dim') { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 0.42 * Math.min(1, p * 8, (1 - p) * 5); ctx.fillStyle = '#05060f'; ctx.fillRect(f.x - 4000, f.y - 4000, 8000, 8000); }
         return true;
       });
+      state.fx = kept.concat(state.fx);
       ctx.restore();
     }
 
@@ -1764,6 +1861,8 @@
       if (u.isMaster && u.team === 'player') state.stats.masterDmg += Math.min(u.hp, amt);
       u.hp = Math.max(0, u.hp - amt);
       u.hitUntil = performance.now() + HIT_POSE_MS; // 움찔하는 자세(연출)
+      const from = state.hitFrom && performance.now() - state.hitFrom.t < 600 ? state.hitFrom.x : null, vf = viewDir(u.facing);
+      u.hitDir = from !== null && Math.abs(unitCenter(u).x - from) > 1 ? Math.sign(unitCenter(u).x - from) : (vf === 2 || vf === 3 || vf === 4 ? 1 : -1); // 밀려나는 쪽
       if (u.hp <= 0 && u.isMaster && u.team === 'player' && meta.equippedRelic === 'shield' && !u.relicUsed) {
         u.relicUsed = true; u.hp = 1;
         addFloat(u.q, u.r, '방패 생존!', '#38bdf8', 18);
@@ -1777,8 +1876,9 @@
           if (state.event && state.event.id === 'guard') state.event = null;
         }
         const c = unitCenter(u);
-        state.fx.push({ k: 'ghost', key: u.isMaster ? u.classId : u.defId, facing: u.facing, x: c.x, y: c.y + hexSize * 0.7, t: 0, dur: SpriteManager.get('hits', u.isMaster ? u.classId : u.defId) ? 1.5 : 0.75 });
-        fxBurst('spirit', c.x, c.y, 16, 1);
+        if (u.isMaster) state.fx.push({ k: 'dim', x: c.x, y: c.y, t: 0, dur: KO_TIME.master - 0.3 });
+        state.fx.push({ k: 'ghost', key: u.isMaster ? u.classId : u.defId, master: !!u.isMaster, el: u.element, away: u.hitDir, x: c.x, y: c.y + hexSize * 0.7, t: 0, dur: u.isMaster ? KO_TIME.master : KO_TIME.summon });
+        fxBurst('none', c.x, c.y, 8, 0.8);
         addFloat(u.q, u.r, 'KO!', '#fef08a', 24, 18);
         Sfx.play('ko');
       }
@@ -1928,6 +2028,7 @@
       const el = fxKind(atk), who = atk.isMaster ? atk.classId : atk.defId, bow = ARCHERS.has(who);
       const shoot = atk.range > 1 || CASTERS.has(who) || hexDist(atk, def) > 1;
       const vx = d.x - a.x, vy = d.y - a.y, len = Math.hypot(vx, vy) || 1, ux = vx / len, uy = vy / len;
+      const cast = CASTS[who], side = vx < 0 ? -1 : 1;
       const reach = Math.max(10, len * 0.5);                         // 돌진 거리(px)
       const pose = (px, z = 0) => { atk.lx = ux * px; atk.ly = uy * px; atk.hopZ = z; };
       const tween = async (n, fn) => { for (let i = 1; i <= n; i++) { fn(i / n); await sleep(16); } };
@@ -1941,15 +2042,23 @@
           Sfx.play('draw');
           await tween(10, p => pose(-3 * p));
           await sleep(170);
+        } else if (cast) {                                           // 마법: 지팡이나 손에 기운을 모음
+          Sfx.play('charge', el);
+          state.fx.push({ k: 'charge', kind: cast.kind, left: vx < 0, x: a.x + side * cast.c[0] * hexSize, y: a.y - cast.c[1] * hexSize, t: 0, dur: 0.42 });
+          await tween(8, p => pose(-3 * p));
+          await sleep(270);
         } else {
           await tween(5, p => pose(2 * p));                          // 힘을 모았다가
           await sleep(hold);
         }
         frame(1);
         Sfx.play(bow ? 'arrow' : 'shoot', el);
-        const dir = Math.atan2(vy, vx), dur = bow ? Math.min(0.24, 0.09 + len / 1100) : Math.min(0.32, 0.12 + len / 800);
+        const dir = Math.atan2(vy, vx), mf = cast && MAGIC_FX[cast.kind], gap = 0.055, dur = mf ? mf.time + (mf.shots - 1) * gap : bow ? Math.min(0.24, 0.09 + len / 1100) : Math.min(0.32, 0.12 + len / 800);
         if (bow) state.fx.push({ k: 'arrow', el, x0: a.x + ux * hexSize * 0.5, y0: a.y + uy * hexSize * 0.5 - hexSize * 0.34, x1: d.x, y1: d.y, arc: len * 0.05, t: 0, dur });
-        else {
+        else if (mf) {
+          const x0 = a.x + side * Math.min(cast.m[0] * hexSize, Math.abs(vx) * 0.45), y0 = a.y - cast.m[1] * hexSize;
+          for (let i = 0; i < mf.shots; i++) { const o = mf.shots > 1 ? (i - 2) * hexSize * 0.24 * (i % 2 ? -1 : 1) : 0; state.fx.push({ k: 'magic', kind: cast.kind, x0, y0: y0 + o, x1: d.x, y1: d.y + o * 0.5, arc: len * mf.arc, t: -i * gap, dur: mf.time }); }
+        } else {
           fxBurst(el, a.x + ux * 12, a.y + uy * 12, 6, 0.6, dir);
           state.fx.push({ k: 'proj', el, x0: a.x + ux * 10, y0: a.y + uy * 10, x1: d.x, y1: d.y, arc: len * 0.14, t: 0, dur });
         }
@@ -1966,6 +2075,8 @@
         if (sheet && !PUNCHERS.has(atk.classId || atk.defId)) state.fx.push({ k: 'arc', el, x: a.x + ux * reach, y: a.y + uy * reach, left: vx < 0, r: hexSize * 1.25, t: 0, dur: 0.22 });
         end = reach;
       }
+      state.hitFrom = { x: a.x, t: performance.now() };              // 맞은 쪽이 밀려날 방향
+      if (cast) { state.fx.push({ k: 'burst', kind: cast.kind, x: d.x, y: d.y + hexSize * 0.86, t: 0, dur: 0.62 }); shake(6); }
       onHit({ x: d.x, y: d.y, a: Math.atan2(vy, vx) });
       state.freezeUntil = performance.now() + HIT_STOP; state.freezeId = def.id;
       await sleep(HIT_STOP);
@@ -2035,7 +2146,7 @@
         to.hitFlash = 1.0;
         shake(strong ? 9 : 4);
         Sfx.play('hit', from.element || 'none', strong);
-        fxHit(fxKind(from), hit, strong);
+        if (!CASTS[from.isMaster ? from.classId : from.defId]) fxHit(fxKind(from), hit, strong); // 마법은 명중 그림이 따로 있음
         addFloat(to.q, to.r, `-${dmg}`, isCounter ? '#fca5a5' : (strong ? '#fde047' : '#f87171'), 0, Math.min(30, 15 + dmg + (strong ? 4 : 0)));
         if (!isCounter && res.elemLabel) addFloat(to.q, to.r, res.elemLabel, '#fde047', 20);
         if (!isCounter && back) addFloat(to.q, to.r, '후면!', '#fb923c', 36);
@@ -2161,7 +2272,7 @@
       }
     }
 
-    const KO_WAIT = 1300;
+    const KO_WAIT = 2700;
     function checkVictory() {
       if (state.gameOver) return true;
       const pm = state.units.find(u => u.hp > 0 && u.team === 'player' && u.isMaster);
@@ -3123,7 +3234,9 @@
       const wingFlap = u.isFlying ? Math.sin(state.animTime * 11 + phase) : 0;
       const flash = u.hitFlash || 0, stopped = u.id === state.freezeId && performance.now() < state.freezeUntil;
       const jit = stopped || flash > 0 ? Math.sin(performance.now() * 0.09) * 3 * (stopped ? 1 : flash) : 0; // 맞은 뒤 미세한 흔들림
-      const drawX = base.x + (u.lx || 0) + jit;
+      const hk = u.animActive || u.striking ? 0 : Math.max(0, ((u.hitUntil || 0) - performance.now()) / HIT_POSE_MS); // 1→0
+      const reel = Math.sin(Math.min(1, (1 - hk) * 1.6) * Math.PI) * (hk > 0 ? 1 : 0) * (u.hitDir || 1);               // 뒤로 밀렸다가 돌아옴
+      const drawX = base.x + (u.lx || 0) + jit + reel * hexSize * 0.14;
       const footY = base.y + (u.ly || 0) - (u.hopZ || 0), drawY = footY - lift;
 
       // 그림자
@@ -3153,11 +3266,13 @@
       const pxScale = Math.max(2.4, Math.min(4.0, hexSize * 0.11));
       const extSprite = SpriteManager.get('sprites', spriteKey);
       const sheet = u.atkFrame >= 0 && SpriteManager.get('attacks', spriteKey);
-      const hurtSheet = !sheet && performance.now() < (u.hitUntil || 0) && SpriteManager.get('hits', spriteKey);
+      const hurtSheet = !sheet && hk > 0 && !u.animActive && SpriteManager.get('hits', spriteKey);
+      ctx.save(); if (reel) { ctx.translate(drawX, footY); ctx.rotate(reel * (hurtSheet ? 0.07 : 0.17)); ctx.translate(-drawX, -footY); }
       if (sheet) drawAttackFrame(sheet, spriteKey, drawX, drawY + 4, flipX, u.atkFrame, flash);
-      else if (hurtSheet) drawAttackFrame(hurtSheet, spriteKey, drawX, drawY + 4, flipX, 0, flash, 1);
+      else if (hurtSheet) drawAttackFrame(hurtSheet, spriteKey, drawX, drawY + 4, u.hitDir > 0, 0, flash * 0.7, 1);
       else if (extSprite) drawSprite(extSprite, spriteKey, drawX, drawY + 4, flipX, 1, 1 + breathe * 0.012, flash);
       else drawPixelSprite(spriteKey, drawX, drawY + 2 - breathe * 0.5, pxScale, flipX, flash, !!u.isFlying, wingFlap);
+      ctx.restore();
 
       // HP 바 & 왕관
       const barW = Math.max(24, hexSize * 0.9), barH = 4;
