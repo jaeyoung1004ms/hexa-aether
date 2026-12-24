@@ -75,6 +75,18 @@
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    .logo { font-weight: 900; letter-spacing: -0.02em; background: linear-gradient(180deg, #fffbeb 15%, #fcd34d 55%, #d97706 95%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 6px rgba(0,0,0,.75)); }
+    .menu-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 0 16px 0 10px; border-radius: 14px; color: #f1f5f9; background: rgba(15,23,42,.88); border: 1px solid rgba(148,163,184,.45); }
+    .menu-main { min-height: 60px; color: #1c1206; background: #f59e0b; border-color: #fde68a; }
+    .menu-resume { color: #fff; background: #047857; border-color: #6ee7b7; }
+    .menu-item.hidden { display: none; }
+    .set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(15,23,42,.9); border: 1px solid #334155; }
+    .set-row b { display: block; font-size: 14px; color: #f1f5f9; } .set-row small { font-size: 11.5px; color: #94a3b8; }
+    @keyframes ken { from { transform: scale(1.04); } to { transform: scale(1.16) translateY(-2%); } }
+    .ken { animation: ken 24s ease-in-out infinite alternate; }
+    @keyframes blink { 50% { opacity: .35; } }
+    .blink { animation: blink 1.8s ease-in-out infinite; text-shadow: 0 2px 8px #000; }
+    @media (prefers-reduced-motion: reduce) { .ken, .blink { animation: none; } }
     .fade-up { animation: fadeUp 0.22s ease-out; }
   </style>
   <!-- tools/build_css.sh로 생성 -->
@@ -99,10 +111,9 @@
       </div>
 
       <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-        <button id="openAssetsBtn" class="game-btn bg-slate-800 text-emerald-300 text-[11px] font-bold px-2 py-1 rounded-lg border border-emerald-400/35 whitespace-nowrap" title="외부 에셋 현황">🖼️<span id="assetCountMini" class="hidden sm:inline ml-1">0/30</span></button>
-        <button id="soundBtn" class="game-btn bg-slate-800 text-sky-200 text-[11px] font-bold px-2 py-1 rounded-lg border border-sky-400/30" title="소리 켜기/끄기">🔊</button>
+        <button id="rotateBtn" class="game-btn bg-slate-800 text-sky-200 text-[11px] font-bold px-2 py-1 rounded-lg border border-sky-400/30 whitespace-nowrap" title="맵 돌리기 (60도씩, 키보드 Q/E)">⟳ 회전</button>
         <button id="resetCamBtn" class="game-btn bg-slate-800 text-amber-200 text-[11px] font-bold px-2 py-1 rounded-lg border border-amber-400/30" title="내 마스터 보기 / 한 번 더: 맵 전체 보기">🎯</button>
-        <button id="openHubBtn" class="game-btn bg-slate-700 text-slate-100 text-[11px] sm:text-xs font-bold px-2 py-1 rounded-lg border border-slate-500">허브</button>
+        <button id="openHubBtn" class="game-btn bg-slate-700 text-slate-100 text-[11px] sm:text-xs font-bold px-2 py-1 rounded-lg border border-slate-500">메뉴</button>
       </div>
     </header>
 
@@ -205,45 +216,72 @@
   </div>
 
   <!-- 4. 타이틀 / 허브 모달 -->
-  <div id="hubModal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-4">
-    <div class="panel-glass border border-amber-400/40 rounded-2xl w-full max-w-3xl max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl">
-      <div class="px-4 py-3 border-b border-slate-700/80 flex items-center justify-between gap-2 shrink-0">
-        <div>
-          <h1 class="text-base sm:text-xl font-black text-amber-300 tracking-tight">⚔️ 헥사 에테르 <span class="text-xs font-medium text-slate-400">Hexa Aether</span></h1>
-          <p class="text-[11px] text-slate-400">HD-2D 픽셀아트 헥사 전술 RPG · 모바일/PC 완벽 대응</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <span id="hubShardCount" class="text-xs font-black text-amber-300 bg-amber-950/80 border border-amber-400/40 px-2.5 py-1 rounded-xl">✨ 0</span>
-          <button id="closeHubBtn" class="hidden game-btn bg-slate-700 text-slate-100 text-xs font-bold px-2.5 py-1 rounded-lg">닫기</button>
+  <div id="hubModal" class="fixed inset-0 z-50 bg-slate-950 overflow-hidden">
+    <!-- 인트로 -->
+    <div id="page-intro" class="hub-page hidden absolute inset-0 cursor-pointer select-none">
+      <div id="introBg" class="absolute inset-0 bg-cover bg-center"></div>
+      <div class="absolute inset-0 bg-gradient-to-b from-slate-950/70 via-slate-950/25 to-slate-950/95"></div>
+      <div id="introArt" class="absolute inset-x-0 top-[16%] h-[46%] flex items-end justify-center"></div>
+      <p id="introText" class="absolute inset-x-6 bottom-[17%] text-center text-[17px] sm:text-2xl leading-relaxed font-bold text-slate-50 whitespace-pre-line" style="text-shadow:0 2px 10px #000"></p>
+      <div id="introDots" class="absolute inset-x-0 bottom-[10%] flex justify-center gap-1.5"></div>
+      <button id="introSkip" class="game-btn absolute right-3 h-10 px-4 rounded-full bg-slate-950/70 border border-slate-500 text-slate-100 text-[12px] font-bold" style="top:calc(12px + env(safe-area-inset-top,0px))">건너뛰기</button>
+    </div>
+
+    <!-- 타이틀 -->
+    <div id="page-title" class="hub-page absolute inset-0 cursor-pointer select-none overflow-hidden">
+      <div class="absolute inset-0 bg-cover bg-center ken" style="background-image:url(./assets/maps/sky_spire_bg.webp)"></div>
+      <div class="absolute inset-0 bg-gradient-to-b from-slate-950/60 via-transparent to-slate-950"></div>
+      <div class="absolute inset-x-0 bottom-[19%] h-[46%] max-w-xl mx-auto">
+        <img src="./assets/portraits/garen.webp" alt="" draggable="false" class="absolute bottom-[6%] left-[-9%] h-[76%] object-contain" style="filter:brightness(.72)">
+        <img src="./assets/portraits/nox.webp" alt="" draggable="false" class="absolute bottom-[6%] right-[-9%] h-[76%] object-contain" style="filter:brightness(.72)">
+        <img src="./assets/portraits/ella.webp" alt="" draggable="false" class="absolute bottom-0 left-1/2 -translate-x-1/2 h-full object-contain" style="filter:drop-shadow(0 12px 22px rgba(0,0,0,.7))">
+      </div>
+      <div class="absolute inset-x-0 top-[11%] text-center">
+        <svg viewBox="0 0 100 100" class="absolute left-1/2 -translate-x-1/2 -top-10 w-44 h-44 opacity-70" aria-hidden="true"><path d="M50 4L90 27V73L50 96L10 73V27Z" fill="rgba(15,23,42,.45)" stroke="#fbbf24" stroke-width="1.6"/><path d="M50 14L81 32V68L50 86L19 68V32Z" fill="none" stroke="#7dd3fc" stroke-width=".7"/></svg>
+        <h1 class="relative logo text-[46px] sm:text-7xl leading-none">헥사 에테르</h1>
+        <div class="relative mt-2 text-[12px] font-bold tracking-[0.42em] text-sky-100 pl-[0.42em]" style="text-shadow:0 1px 6px #000">HEXA AETHER</div>
+      </div>
+      <div class="absolute inset-x-0 bottom-[9%] text-center text-[15px] font-black text-amber-100 blink">화면을 탭하면 시작합니다</div>
+    </div>
+
+    <!-- 메인 메뉴 -->
+    <div id="page-menu" class="hub-page hidden absolute inset-0">
+      <div class="absolute inset-0 bg-cover bg-center" style="background-image:url(./assets/maps/plains_bg.webp)"></div>
+      <div class="absolute inset-0 bg-gradient-to-b from-slate-950/55 via-slate-950/35 to-slate-950/95"></div>
+      <div class="relative h-full max-w-md mx-auto px-4 flex flex-col" style="padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))">
+        <div class="flex items-center justify-between shrink-0"><div class="logo text-[28px] leading-none">헥사 에테르</div><span class="shard text-[13px] font-black text-amber-200 bg-slate-950/75 border border-amber-400/40 px-3 py-1.5 rounded-xl">✨ 0</span></div>
+        <div class="flex-1 min-h-0 relative"><img id="menuHero" alt="" draggable="false" class="absolute inset-0 w-full h-full object-contain object-bottom" style="filter:drop-shadow(0 12px 18px rgba(0,0,0,.65))"></div>
+        <div class="space-y-2 shrink-0">
+          <button id="closeHubBtn" class="hidden menu-item game-btn menu-resume"><span class="text-xl w-8 text-center">⚔️</span><span class="flex-1 text-left text-[16px] font-black">전투로 돌아가기</span></button>
+          <button data-page-to="chars" class="menu-item game-btn "><span class="text-xl w-8 text-center">🧙</span><span class="flex-1 text-left text-[16px] font-black">캐릭터</span><span class="text-[11px] font-bold opacity-75" ><span id="menuHeroName"></span></span></button>
+          <button data-page-to="campaign" class="menu-item game-btn menu-main"><span class="text-xl w-8 text-center">🗺️</span><span class="flex-1 text-left text-[16px] font-black">캠페인</span><span class="text-[11px] font-bold opacity-75" id="menuProgress"></span></button>
+          <button data-page-to="free" class="menu-item game-btn "><span class="text-xl w-8 text-center">🎲</span><span class="flex-1 text-left text-[16px] font-black">프리 배틀</span><span class="text-[11px] font-bold opacity-75" >자유 설정 대전</span></button>
+          <button data-page-to="shop" class="menu-item game-btn "><span class="text-xl w-8 text-center">💎</span><span class="flex-1 text-left text-[16px] font-black">상점</span><span class="text-[11px] font-bold opacity-75" >영구 강화</span></button>
+          <button data-page-to="settings" class="menu-item game-btn "><span class="text-xl w-8 text-center">⚙️</span><span class="flex-1 text-left text-[16px] font-black">설정</span><span class="text-[11px] font-bold opacity-75" >소리 · 진행 방식</span></button>
         </div>
       </div>
+    </div>
 
-      <div class="flex border-b border-slate-700/80 shrink-0">
-        <button data-tab="campaign" class="hub-tab flex-1 py-2.5 text-xs sm:text-sm font-black border-b-2 border-amber-400 text-amber-300 bg-slate-900/50">캠페인 (1~5장)</button>
-        <button data-tab="free" class="hub-tab flex-1 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400">프리 배틀</button>
-        <button data-tab="shop" class="hub-tab flex-1 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400">마정석 상점</button>
+    <!-- 하위 화면 공통 -->
+    <div id="subPages" class="hidden absolute inset-0 flex flex-col" style="padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)">
+      <div class="flex items-center gap-1 px-1.5 py-1 border-b border-slate-700/80 bg-slate-900/90 shrink-0">
+        <button id="pageBack" aria-label="뒤로" class="game-btn h-11 px-3 text-slate-100 text-[15px] font-black">◀ 뒤로</button>
+        <div id="pageTitle" class="flex-1 text-center text-[16px] font-black text-amber-200"></div>
+        <span id="hubShardCount" class="shard text-[13px] font-black text-amber-300 px-3">✨ 0</span>
       </div>
-
-      <div class="flex-1 overflow-y-auto custom-scroll p-3 sm:p-4">
-        <!-- 캠페인 탭 -->
-        <div id="masterPicker" class="mb-4"></div>
-        <div id="tab-campaign" class="space-y-3">
-          <div>
-            <div class="text-xs font-bold text-amber-300 mb-1.5">스테이지 선택</div>
-            <div id="stageList" class="space-y-2"></div>
-          </div>
-        </div>
-
-        <!-- 프리 배틀 탭 -->
-        <div id="tab-free" class="hidden space-y-3">
+      <div id="pageScroll" class="flex-1 min-h-0 overflow-y-auto custom-scroll"><div class="max-w-2xl mx-auto p-3">
+        <div id="page-chars" class="hub-page hidden"><p class="text-[12px] text-slate-300 mb-2">여기서 고른 캐릭터가 출전 화면에 먼저 선택됩니다.</p></div>
+        <div id="page-campaign" class="hub-page hidden"><div id="stageList" class="space-y-2"></div></div>
+        <div id="page-pick" class="hub-page hidden space-y-3"><div id="pickSummary"></div><div class="text-[13px] font-black text-amber-200">출전할 캐릭터를 고르세요</div></div>
+        <div id="page-free" class="hub-page hidden space-y-3">
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 bg-slate-900/60 p-3 rounded-xl border border-slate-700">
             <div>
               <label class="block text-[11px] font-bold text-amber-300 mb-1">맵 (7종 · 고유 특성)</label>
-              <select id="freeMapSelect" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-100"></select>
+              <select id="freeMapSelect" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 py-2.5 text-sm font-bold text-slate-100"></select>
             </div>
             <div>
               <label class="block text-[11px] font-bold text-amber-300 mb-1">맵 크기</label>
-              <select id="freeSizeSelect" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-100">
+              <select id="freeSizeSelect" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 py-2.5 text-sm font-bold text-slate-100">
                 <option value="S">소형 (약 100칸)</option>
                 <option value="M" selected>중형 (약 170칸)</option>
                 <option value="L">대형 (약 260칸)</option>
@@ -252,28 +290,22 @@
             </div>
             <div>
               <label class="block text-[11px] font-bold text-amber-300 mb-1">맵 모양</label>
-              <select id="freeShapeSelect" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-100"><option value="random">🎲 랜덤</option></select>
+              <select id="freeShapeSelect" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 py-2.5 text-sm font-bold text-slate-100"><option value="random">🎲 랜덤</option></select>
             </div>
             <div>
               <label class="block text-[11px] font-bold text-amber-300 mb-1">난이도</label>
-              <select id="freeLevelSelect" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-100"></select>
+              <select id="freeLevelSelect" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 py-2.5 text-sm font-bold text-slate-100"></select>
             </div>
             <div>
               <label class="block text-[11px] font-bold text-amber-300 mb-1">상대 AI 마스터</label>
-              <select id="freeAiSelect" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-100"></select>
+              <select id="freeAiSelect" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 py-2.5 text-sm font-bold text-slate-100"></select>
             </div>
           </div>
           <div id="freeMapTraitDesc" class="text-[11px] text-amber-200 bg-slate-900/70 border border-amber-400/25 px-3 py-2 rounded-xl"></div>
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <button id="startTutBtn" class="game-btn bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl border border-emerald-400/40">🎓 튜토리얼</button>
-            <button id="startFreeBtn" class="game-btn bg-amber-500 text-slate-950 text-xs sm:text-sm font-black px-6 py-2 rounded-xl">전투 시작 →</button>
-          </div>
         </div>
-
-        <!-- 마정석 강화 상점 탭 -->
-        <div id="tab-shop" class="hidden space-y-3">
+        <div id="page-shop" class="hub-page hidden space-y-3">
           <div class="flex items-center justify-between bg-slate-900/70 p-2.5 rounded-xl border border-slate-700">
-            <span class="text-xs text-slate-300 font-medium">캠페인/전투 보상으로 영구 강화 (`localStorage` 자동 저장)</span>
+            <span class="text-xs text-slate-300 font-medium">전투에서 얻은 마정석 조각으로 영구 강화</span>
             <button id="resetMetaBtn" class="game-btn bg-rose-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">100% 환불 초기화</button>
           </div>
           <div>
@@ -289,7 +321,17 @@
             <div id="shopRelicList" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
           </div>
         </div>
-      </div>
+        <div id="page-settings" class="hub-page hidden space-y-2">
+          <div class="set-row"><div><b>소리</b><small>효과음 켜기/끄기</small></div><button id="soundBtn" class="game-btn w-16 h-10 rounded-lg bg-slate-700 border border-slate-500 text-lg">🔊</button></div>
+          <label class="set-row"><div><b>소리 크기</b><small id="volText"></small></div><input id="volRange" type="range" min="10" max="100" step="5" class="w-40 h-10 accent-amber-400"></label>
+          <div class="set-row"><div><b>자동 턴 종료</b><small>할 수 있는 행동이 없으면 차례를 넘김</small></div><button id="autoEndBtn" class="game-btn w-16 h-10 rounded-lg border text-[13px] font-black"></button></div>
+          <div class="set-row"><div><b>튜토리얼</b><small>기본 조작을 5단계로 배우기</small></div><button id="startTutBtn" class="game-btn w-16 h-10 rounded-lg bg-emerald-700 border border-emerald-400/60 text-white text-[13px] font-black">시작</button></div>
+          <div class="set-row"><div><b>인트로</b><small>이야기 다시 보기</small></div><button id="introBtn" class="game-btn w-16 h-10 rounded-lg bg-slate-700 border border-slate-500 text-white text-[13px] font-black">보기</button></div>
+          <div class="set-row"><div><b>그림 파일 상태</b><small>불러온 이미지 <span id="assetCountMini">0/30</span></small></div><button id="openAssetsBtn" class="game-btn w-16 h-10 rounded-lg bg-slate-700 border border-slate-500 text-white text-[13px] font-black">확인</button></div>
+        </div>
+        <div id="masterPicker"></div>
+      </div></div>
+      <div id="pageAction" class="hidden shrink-0 p-2.5 border-t border-slate-700 bg-slate-900/90"><button id="pageGo" class="game-btn w-full max-w-2xl mx-auto block min-h-[50px] rounded-xl bg-amber-500 text-slate-950 text-[16px] font-black"></button></div>
     </div>
   </div>
 
@@ -330,7 +372,8 @@
       <div id="resIcon" class="text-5xl mb-2">🏆</div>
       <h2 id="resTitle" class="text-2xl font-black text-amber-300 mb-1">승리!</h2>
       <p id="resDesc" class="text-xs sm:text-sm text-slate-200 mb-4"></p>
-      <button id="resHubBtn" class="game-btn w-full bg-amber-500 text-slate-950 font-black py-2.5 rounded-xl text-sm">허브로 돌아가기</button>
+      <button id="resNextBtn" class="game-btn w-full bg-amber-500 text-slate-950 font-black py-3 rounded-xl text-[15px] mb-2"></button>
+      <button id="resHubBtn" class="game-btn w-full bg-slate-700 border border-slate-500 text-slate-100 font-black py-2.5 rounded-xl text-sm">메뉴로</button>
     </div>
   </div>
 
@@ -689,9 +732,32 @@
       { id: 'stage_4', title: '4장. 금기된 제단의 불꽃', mapId: 'crystal_altar', bossId: 'mage', reward: 100, size: 'L', shapes: ['isles', 'bend', 'ring'], foe: { lv: 0.55, hp: -1, mp: 0, units: 0 },
         opening: [{ s: '발타자르 (메이지)', t: '원소의 균형 따윈 파괴할 때 가장 아름다운 법이다!' }],
         clear: [{ s: '발타자르 (메이지)', t: '서둘러라… 솔라리스가 낮과 밤을 통째로 멈추려 하고 있다.' }] },
-      { id: 'stage_5', title: '최종장. 멈춰버린 황혼', mapId: 'eclipse_ruins', bossId: 'eclipse', reward: 150, size: 'L', shapes: ['zigzag', 'horseshoe', 'hourglass', 'isles'], foe: { lv: 0.4, hp: -2, mp: -1, units: 0 },
+      { id: 'stage_5', title: '5장. 멈춰버린 황혼', mapId: 'eclipse_ruins', bossId: 'eclipse', reward: 150, size: 'L', shapes: ['zigzag', 'horseshoe', 'hourglass', 'isles'], foe: { lv: 0.4, hp: -2, mp: -1, units: 0 },
         opening: [{ s: '솔라리스 (이클립스)', t: '낮도 밤도, 이 끔찍한 순환은 내가 끝내겠다. 일식이 시작된다.' }],
-        clear: [{ s: '내레이션', t: '에테르 코어가 다시 맑은 빛을 내며 조각난 대륙이 하나로 이어진다.' }] }
+        clear: [{ s: '내레이션', t: '에테르 코어가 다시 맑은 빛을 내며 조각난 대륙이 하나로 이어진다.' }, { s: '내레이션', t: '그러나 코어의 한가운데, 손톱만 한 조각 하나가 비어 있었다.' }] },
+      // ---- 2부 ----
+      // 스테이지 추가 방법: 아래 형식으로 한 줄 더 넣으면 목록에 자동으로 나옴 (id는 겹치지 않게, 이미 쓴 id는 바꾸지 말 것)
+      { id: 'stage_6', part: 2, title: '6장. 도둑맞은 조각', mapId: 'canyon', bossId: 'thief', reward: 110, size: 'M', shapes: ['zigzag', 'horseshoe'], foe: { lv: 0.5, hp: 0, mp: 0, units: 0 },
+        opening: [{ s: '카이 (시프)', t: '이 조각 말이야? 주운 사람이 임자지. 억울하면 잡아 보든가!' }],
+        clear: [{ s: '카이 (시프)', t: '항복, 항복! 그런데 난 심부름꾼이야. 부탁한 녀석은 달이 없는 밤에만 나타나.' }] },
+      { id: 'stage_7', part: 2, title: '7장. 달 없는 밤의 추격', mapId: 'eclipse_ruins', bossId: 'assassin', reward: 120, size: 'M', shapes: ['wild', 'ring', 'bend'], foe: { lv: 0.5, hp: 0, mp: 0, units: 0 },
+        opening: [{ s: '녹스 (어쌔신)', t: '뒤를 조심하라는 말, 들어 본 적 있겠지.' }],
+        clear: [{ s: '녹스 (어쌔신)', t: '…조각은 이미 북쪽의 얼음 아래로 갔다. 내 의뢰인은 너와 같은 얼굴을 하고 있더군.' }] },
+      { id: 'stage_8', part: 2, title: '8장. 얼어붙은 맹세', mapId: 'glacial_cave', bossId: 'paladin', reward: 130, size: 'M', shapes: ['hourglass', 'isles', 'corridor'], foe: { lv: 0.45, hp: -5, mp: -2, units: 0 },
+        opening: [{ s: '세라피나 (팔라딘)', t: '이 동굴에 잠든 힘을 깨우면 대륙이 다시 갈라집니다. 이번에는 정말로 막겠습니다.' }],
+        clear: [{ s: '세라피나 (팔라딘)', t: '당신의 뜻이 그렇게 굳다면, 제 빛을 등불로 가져가세요.' }] },
+      { id: 'stage_9', part: 2, title: '9장. 고향을 지키는 벽', mapId: 'plains', bossId: 'warlord', reward: 140, size: 'L', shapes: ['bend', 'corridor', 'hourglass'], foe: { lv: 0.5, hp: -3, mp: -1, units: 0 },
+        opening: [{ s: '가렌 (워로드)', t: '오랜만이다. 그때는 혼자였지만, 이제 이 섬에는 지켜야 할 이들이 있다.' }],
+        clear: [{ s: '가렌 (워로드)', t: '하하, 여전히 못 당하겠군. 가라. 돌아올 자리는 내가 지키겠다.' }] },
+      { id: 'stage_10', part: 2, title: '10장. 폭풍의 눈', mapId: 'sky_spire', bossId: 'ranger', reward: 150, size: 'L', shapes: ['ring', 'isles', 'wild'], foe: { lv: 0.45, hp: -2, mp: -1, units: 0 },
+        opening: [{ s: '리네아 (레인저)', t: '폭풍이 다가와. 그 안에 네 그림자가 서 있어. 넘어가려면 내 화살부터 피해 봐.' }],
+        clear: [{ s: '리네아 (레인저)', t: '바람이 길을 열었어. 조심해, 저건 네가 버린 두려움이야.' }] },
+      { id: 'stage_11', part: 2, title: '11장. 타오르는 서고', mapId: 'crystal_altar', bossId: 'mage', reward: 170, size: 'L', shapes: ['ring', 'horseshoe', 'zigzag'], foe: { lv: 0.55, hp: 0, mp: 0, units: 0 },
+        opening: [{ s: '발타자르 (메이지)', t: '코어가 부서진 진짜 이유를 알고 싶나? 이 불길을 뚫고 와서 직접 읽어라!' }],
+        clear: [{ s: '발타자르 (메이지)', t: '기록에 이렇게 적혀 있지. 코어를 부순 자는 적이 아니라, 코어를 지키던 서머너였다고.' }] },
+      { id: 'stage_12', part: 2, title: '최종장. 거울 속의 서머너', mapId: 'glacial_cave', bossId: 'summoner', reward: 250, size: 'XL', shapes: ['hourglass', 'isles', 'zigzag'], foe: { lv: 0.45, hp: -1, mp: 0, units: 0 },
+        opening: [{ s: '그림자 엘라', t: '하나로 이어진 세계는 언젠가 다시 부서져. 그럴 바엔 처음부터 조각으로 두는 게 나아.' }, { s: '그림자 엘라', t: '네가 옳다고 믿는다면, 네 정령들로 증명해 봐.' }],
+        clear: [{ s: '그림자 엘라', t: '부서져도… 다시 이을 수 있다는 거구나.' }, { s: '내레이션', t: '마지막 조각이 제자리를 찾았다. 에테르 코어는 이제 한 사람이 아니라, 모두의 손으로 지켜진다.' }] }
     ];
 
     // ============================================================
@@ -859,7 +925,7 @@
             const AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) return;
             const ac = this.ac = new AC(), comp = ac.createDynamicsCompressor();
-            this.out = ac.createGain(); this.out.gain.value = 0.55;
+            this.out = ac.createGain(); this.out.gain.value = settings.volume / 125;
             this.out.connect(comp); comp.connect(ac.destination);
             this.noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
             const d = this.noiseBuf.getChannelData(0);
@@ -1016,7 +1082,7 @@
           ctx.globalAlpha = 1; ctx.fillStyle = c[0]; ctx.beginPath(); ctx.arc(x, y, f.el === 'none' ? 3 : 6, 0, Math.PI * 2); ctx.fill();
         } else if (f.k === 'ghost') { // 쓰러진 유닛이 빛나며 사라짐
           const img = SpriteManager.get('sprites', f.key), z = Math.max(46, hexSize * 1.95), key = CLASS_TO_SPRITE_KEY[f.key] || f.key;
-          const left = f.facing === 2 || f.facing === 3 || f.facing === 4, flip = LEFT_FACING.has(key) ? !left : left;
+          const vf = viewDir(f.facing), left = vf === 2 || vf === 3 || vf === 4, flip = LEFT_FACING.has(key) ? !left : left;
           if (img) for (const mode of ['source-over', 'lighter']) {
             ctx.save(); ctx.globalCompositeOperation = mode; ctx.globalAlpha = (1 - p) * (mode === 'lighter' ? 0.8 : 1);
             ctx.translate(f.x, f.y + 4 - p * p * 26); ctx.scale((flip ? -1 : 1) * (1 - p * 0.25), 1 + p * 0.3);
@@ -1151,6 +1217,9 @@
         return structuredClone(META_DEFAULT);
       }
     }
+    const settings = { autoEnd: true, volume: 70, introSeen: false, master: null };
+    try { Object.assign(settings, JSON.parse(localStorage.getItem('hexa_aether_settings') || '{}')); } catch {}
+    const saveSettings = () => { try { localStorage.setItem('hexa_aether_settings', JSON.stringify(settings)); } catch {} };
     let meta = loadMeta();
     function saveMeta() { try { localStorage.setItem('hexa_aether_meta_v3', JSON.stringify(meta)); } catch {} }
 
@@ -1260,7 +1329,37 @@
     function countCrystals(team) {
       return state.tiles.filter(t => t.isCrystal && t.owner === team).length;
     }
-    function hexToPixel(q, r, height = 0) {
+    // 시점 회전: 60도 단위(0~5). 규칙 계산은 원래 좌표로 하고, 그릴 때만 돌린 좌표를 씀
+    let viewRot = 0;
+    function rotAxial(q, r, k) { for (let i = ((k % 6) + 6) % 6; i > 0; i--) [q, r] = [q + r, -q]; return { q, r }; }
+    const viewDir = d => (d + viewRot) % 6;            // 실제 방향 → 화면 방향
+    const worldDir = d => (d - viewRot + 6) % 6;       // 화면 방향 → 실제 방향
+    const viewOrder = (a, b) => { const A = rotAxial(a.q, a.r, viewRot), B = rotAxial(b.q, b.r, viewRot); return A.r - B.r || A.q - B.q; };
+    function refreshView() { // 그리는 순서, 앞쪽 절벽, 맵 범위를 현재 시점에 맞춤
+      state.tiles.sort(viewOrder);
+      const f = [HEX_DIRS[worldDir(5)], HEX_DIRS[worldDir(4)]];
+      state.tiles.forEach(t => { t.edge = f.some(d => !state.map.has(hexKey(t.q + d.q, t.r + d.r))); });
+      const vs = state.tiles.map(t => rotAxial(t.q, t.r, viewRot));
+      const xs = vs.map(t => Math.sqrt(3) * (t.q + t.r / 2)), ys = vs.map(t => 1.5 * t.r);
+      const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+      state.bounds = { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0 + 2, h: y1 - y0 + 2 };
+    }
+    let pendingRot = 0;
+    const rotateView = step => { if (state.tiles.length) pendingRot += step; };
+    function applyRotation() {
+      // 움직이는 중에는 기다렸다가 돌림
+      if (!pendingRot || state.units.some(u => u.hp > 0 && (u.animActive || u.lx || u.ly))) return;
+      const z = camera.zoom, vr = -camera.targetY / z / (hexSize * 1.5 * ISO_Y), vq = -camera.targetX / z / (hexSize * Math.sqrt(3)) - vr / 2;
+      const w = rotAxial(vq, vr, -viewRot); // 화면 가운데 지점을 그대로 유지
+      viewRot = (((viewRot + pendingRot) % 6) + 6) % 6; pendingRot = 0;
+      refreshView();
+      const p = hexToPixel(w.q, w.r, 0);
+      camera.x = camera.targetX = -p.x * z; camera.y = camera.targetY = -p.y * z;
+      state.fx = []; state.floatingTexts = [];
+      if (canvas.animate) canvas.animate([{ opacity: 0.25, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 170, easing: 'ease-out' });
+    }
+    function hexToPixel(q0, r0, height = 0) {
+      const { q, r } = viewRot ? rotAxial(q0, r0, viewRot) : { q: q0, r: r0 };
       return {
         x: hexSize * (Math.sqrt(3) * q + (Math.sqrt(3) / 2) * r),
         y: hexSize * 1.5 * r * ISO_Y - height * ELEV_STEP
@@ -1305,7 +1404,7 @@
     // 앞에 서 있는 캐릭터의 몸통을 먼저 판정하고, 없으면 타일
     function pickTarget(clientX, clientY) {
       const w = screenToWorld(clientX, clientY);
-      const hit = state.units.filter(u => u.hp > 0).sort((a, b) => b.r - a.r).find(u => {
+      const hit = state.units.filter(u => u.hp > 0).sort((a, b) => viewOrder(b, a)).find(u => {
         const t = state.map.get(hexKey(u.q, u.r)), p = hexToPixel(u.q, u.r, t ? t.height : 0);
         return Math.abs(w.x - p.x) < hexSize * 0.42 && w.y < p.y + hexSize * 0.3 && w.y > p.y - hexSize * 1.3;
       });
@@ -1867,6 +1966,10 @@
       document.getElementById('resIcon').textContent = win ? '🏆' : '💔';
       document.getElementById('resTitle').textContent = win ? '승리!' : '패배…';
       document.getElementById('resDesc').textContent = win ? `전투에서 승리했습니다! (+${reward} 마정석 조각)` : `마스터가 쓰러졌습니다. 위로 보상 +${reward} 마정석 조각`;
+      const following = win && state.mode === 'campaign' ? CAMPAIGN_STAGES[CAMPAIGN_STAGES.findIndex(x => x.id === state.stageId) + 1] : null;
+      const nb = document.getElementById('resNextBtn');
+      nb.textContent = following ? `다음: ${following.title}` : (win ? '한 번 더' : '다시 도전');
+      nb.onclick = () => { resultModal.classList.add('hidden'); if (following) openPick(stageBattle(following)); else startBattle(state.lastBattle); };
       const showRes = () => resultModal.classList.remove('hidden');
       if (win && state.mode === 'campaign' && state.stageId) {
         const st = CAMPAIGN_STAGES.find(s => s.id === state.stageId);
@@ -2155,7 +2258,7 @@
     }
     function armAutoEnd() {
       const u = getUnitById(state.activeId);
-      const ok = u && autoEnd.heldFor !== u.id && !state.isBusy && !state.gameOver && !state.tutStep
+      const ok = u && settings.autoEnd && autoEnd.heldFor !== u.id && !state.isBusy && !state.gameOver && !state.tutStep
         && !state.summonDefId && !state.skillTargeting && hubModal.classList.contains('hidden') && summonMenu.classList.contains('hidden')
         && dialogueOverlay.classList.contains('hidden') && isTurnSpent(u);
       if (!ok) { stopAutoEnd(); return; }
@@ -2169,6 +2272,7 @@
     window.addEventListener('pointerdown', () => { if (autoEnd.timer) { autoEnd.heldFor = state.activeId; stopAutoEnd(); } }, true);
 
     function startBattle({ mode, stageId = null, mapId = 'plains', size = 'M', shapeId = 'random', seed = Math.floor(Math.random() * 1e9), foe = FOE_LEVELS.normal, playerMasterId = 'summoner', aiMasterId = 'warlord', tutorial = false }) {
+      state.lastBattle = { ...arguments[0] };
       state.battleId += 1; state.undo = null; hideInfo(); state.hoverPath = []; state.dlgQueue = []; state.dlgAfter = null;
       state.mode = mode; state.stageId = stageId; state.mapId = mapId; state.size = size; state.foe = foe;
       state.playerMasterId = playerMasterId; state.aiMasterId = aiMasterId;
@@ -2188,9 +2292,7 @@
       const gen = generateMap(mapId, state.shapeId, size, seed);
       state.tiles = gen.tiles;
       gen.tiles.forEach(t => state.map.set(hexKey(t.q, t.r), t));
-      const xs = gen.tiles.map(t => Math.sqrt(3) * (t.q + t.r / 2)), ys = gen.tiles.map(t => 1.5 * t.r);
-      const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-      state.bounds = { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0 + 2, h: y1 - y0 + 2 };
+      viewRot = 0; pendingRot = 0; refreshView();
 
       const P = gen.player, A = gen.ai;
       const pm = spawnMaster(playerMasterId, 'player', P.q, P.r, getDirIndex(P, A));
@@ -2206,7 +2308,6 @@
       }
 
       hubModal.classList.add('hidden');
-      closeHubBtn.classList.remove('hidden');
       resultModal.classList.add('hidden');
       summonMenu.classList.add('hidden'); state.menuId = null; state.summonView = null;
       document.getElementById('elementChart').classList.add('hidden');
@@ -2450,14 +2551,14 @@
       ctx.lineWidth = isSelected ? 3 : 2;
       ctx.stroke();
       // 바라보는 방향 표시(측면/후면 판정용)
-      ctx.rotate(DIR_ANGLES[u.facing] || 0);
+      ctx.rotate(DIR_ANGLES[viewDir(u.facing)] || 0);
       ctx.fillStyle = ctx.strokeStyle;
       ctx.beginPath(); ctx.moveTo(hexSize * 0.86, 0); ctx.lineTo(hexSize * 0.6, -hexSize * 0.2); ctx.lineTo(hexSize * 0.6, hexSize * 0.2); ctx.closePath(); ctx.fill();
       ctx.restore();
 
       // 픽셀 스프라이트 (외부 PNG 우선 -> 내장 픽셀아트 폴백)
       const spriteKey = u.isMaster ? (u.classId || 'warlord') : (u.defId || 'goblin');
-      const flipX = u.facing === 2 || u.facing === 3 || u.facing === 4;
+      const vf = viewDir(u.facing), flipX = vf === 2 || vf === 3 || vf === 4;
       const pxScale = Math.max(2.4, Math.min(4.0, hexSize * 0.11));
       const extSprite = SpriteManager.get('sprites', spriteKey);
       const extSize = Math.max(46, hexSize * 1.95);
@@ -2525,6 +2626,7 @@
     }
 
     function render(ts) {
+      applyRotation();
       const dt = Math.min(0.05, Math.max(0, ts * 0.001 - state.animTime));
       state.animTime = ts * 0.001;
       const frozen = performance.now() < state.freezeUntil;
@@ -2562,7 +2664,7 @@
         ctx.stroke(); ctx.setLineDash([]);
       }
 
-      for (const u of state.units.filter(x => x.hp > 0).sort((a, b) => a.r - b.r || a.q - b.q)) {
+      for (const u of state.units.filter(x => x.hp > 0).sort(viewOrder)) {
         if (u.hitFlash > 0 && !frozen) u.hitFlash = Math.max(0, u.hitFlash - 0.08);
         drawUnit(u);
       }
@@ -2602,7 +2704,7 @@
       desktopAiStat.textContent = `🔴 AI · 💎 ${ac}`;
       mobilePlayerStat.textContent = pTxt;
       mobileShardStat.textContent = `✨ ${meta.shards}`;
-      document.getElementById('hubShardCount').textContent = `✨ ${meta.shards}`;
+      document.querySelectorAll('.shard').forEach(el => { el.textContent = `✨ ${meta.shards}`; });
       const preset = MAP_PRESETS[state.mapId];
       if (preset) mapTraitBadge.textContent = `🗺️ ${preset.traitTitle}: ${preset.traitDesc}`;
 
@@ -2846,11 +2948,12 @@
 
     function renderMasterPicker() {
       const box = document.getElementById('masterPicker');
-      const m = MASTER_CLASSES.find(c => c.id === state.playerMasterId), info = MASTER_INFO[m.id];
+      const m = MASTER_CLASSES.find(c => c.id === chosenMaster()), info = MASTER_INFO[m.id];
       const art = id => `./assets/portraits/${CLASS_TO_SPRITE_KEY[id]}.webp`;
       const bar = (label, v, max) => `<div class="flex items-center gap-1.5"><span class="w-7 text-[10px] text-slate-300">${label}</span><div class="flex-1 h-1.5 rounded-full bg-slate-950/70 overflow-hidden"><div class="h-full rounded-full" style="width:${Math.round(v / max * 100)}%;background:${info.color}"></div></div><span class="w-5 text-right text-[10px] font-black text-slate-100">${v}</span></div>`;
       const spdLv = m.spd + (meta.master.spd || 0), hpLv = m.hp + (meta.master.hp || 0) * 2;
       box.innerHTML = `
+        <div id="masterThumbs" class="grid grid-cols-8 gap-1 mb-2"></div>
         <div class="relative overflow-hidden rounded-2xl border" style="border-color:${info.color}88;background:radial-gradient(circle at 76% 42%, ${info.color}66 0%, ${info.color}1f 38%, #0b1120 74%)">
           <div class="absolute right-[4%] top-[34%] w-[46%] max-w-[230px] aspect-square rounded-full border-2 border-dashed" style="border-color:${info.color}55;transform:translateY(-38%)"></div>
           <img src="${art(m.id)}" onerror="this.style.display='none'" alt="${m.charName}" draggable="false" class="fade-up absolute right-[-3%] sm:right-[4%] top-1 h-[238px] w-[238px] object-contain" style="filter:drop-shadow(0 10px 14px rgba(0,0,0,.65))">
@@ -2869,8 +2972,7 @@
             </div>
             <div class="text-amber-200">💡 ${info.tip}</div>
           </div>
-        </div>
-        <div id="masterThumbs" class="grid grid-cols-8 gap-1 mt-2"></div>`;
+        </div>`;
       const row = document.getElementById('masterThumbs');
       MASTER_CLASSES.forEach(c => {
         const on = c.id === m.id, col = MASTER_INFO[c.id].color, b = document.createElement('button');
@@ -2878,29 +2980,114 @@
         b.style.cssText = `border-color:${on ? col : 'rgba(71,85,105,.6)'};background:linear-gradient(180deg, ${col}${on ? '66' : '22'}, #0f172a)`;
         b.setAttribute('aria-label', `${c.charName} 선택`);
         b.innerHTML = `<img src="./assets/sprites/${CLASS_TO_SPRITE_KEY[c.id]}.webp" alt="" draggable="false" class="w-full aspect-square object-contain ${on ? '' : 'opacity-70'}"><span class="text-[9px] font-bold ${on ? 'text-white' : 'text-slate-400'} whitespace-nowrap">${c.charName}</span>`;
-        b.onclick = () => { state.playerMasterId = c.id; renderHub(); };
+        b.onclick = () => { selectMaster(c.id); };
         row.appendChild(b);
       });
     }
 
+    // ---- 메뉴 화면 이동 ----
+    const PART_NAMES = { 1: '1부. 부서진 코어', 2: '2부. 잃어버린 조각' };
+    const PAGES = { chars: '캐릭터', campaign: '캠페인', pick: '출전 준비', free: '프리 배틀', shop: '상점', settings: '설정' };
+    let page = 'title', pick = null; // pick: 출전 준비 중인 전투 설정
+    const inBattle = () => state.units.length > 0 && !state.gameOver;
+    function openPage(name) {
+      page = name;
+      stopIntro();
+      document.querySelectorAll('.hub-page').forEach(p => p.classList.toggle('hidden', p.id !== `page-${name}`));
+      document.getElementById('subPages').classList.toggle('hidden', !PAGES[name]);
+      document.getElementById('pageTitle').textContent = PAGES[name] || '';
+      closeHubBtn.classList.toggle('hidden', !inBattle());
+      const box = document.getElementById('masterPicker'), usePicker = name === 'chars' || name === 'pick';
+      box.classList.toggle('hidden', !usePicker);
+      document.getElementById('pageAction').classList.toggle('hidden', name !== 'pick' && name !== 'free');
+      renderHub(); renderSettings(); renderPick();
+      document.getElementById('pageScroll').scrollTop = 0;
+      hubModal.classList.remove('hidden');
+    }
+    function goBack() { openPage(page === 'pick' ? (pick && pick.mode === 'campaign' ? 'campaign' : 'free') : 'menu'); }
+    function selectMaster(id) {
+      settings.master = id; saveSettings();
+      if (!inBattle()) state.playerMasterId = id; // 진행 중인 전투의 규칙(소환 비용 등)은 건드리지 않음
+      renderHub(); renderPick();
+    }
+    const chosenMaster = () => (MASTER_CLASSES.some(c => c.id === settings.master) ? settings.master : 'summoner');
+    const stageBattle = st => ({ mode: 'campaign', stageId: st.id, mapId: st.mapId, size: st.size, shapeId: st.shapes, foe: st.foe, aiMasterId: st.bossId, tutorial: st.id === 'stage_1' && !meta.cleared.includes(st.id) });
+    function openPick(battle) { pick = battle; openPage('pick'); }
+    function renderPick() {
+      const go = document.getElementById('pageGo');
+      if (page === 'free') { go.textContent = '캐릭터 고르기 ▶'; return; }
+      if (page !== 'pick' || !pick) return;
+      const st = CAMPAIGN_STAGES.find(x => x.id === pick.stageId), map = MAP_PRESETS[pick.mapId], foe = MASTER_CLASSES.find(c => c.id === pick.aiMasterId);
+      document.getElementById('pickSummary').innerHTML = `<div class="relative overflow-hidden rounded-xl border border-amber-400/50 flex items-center gap-3 p-3">
+        <div class="absolute inset-0 bg-cover bg-center" style="background-image:linear-gradient(90deg, rgba(2,6,23,.92) 45%, rgba(2,6,23,.4)), url(./assets/maps/${pick.mapId}_bg.webp)"></div>
+        <div class="relative flex-1 min-w-0"><div class="text-[16px] font-black text-white">${st ? st.title : '프리 배틀'}</div><div class="text-[12px] text-slate-200">${map.name} · ${MAP_SIZES[pick.size].name}</div><div class="text-[11px] text-amber-200">${map.traitTitle}: ${map.traitDesc}</div></div>
+        <div class="relative text-center shrink-0"><img src="./assets/sprites/${CLASS_TO_SPRITE_KEY[foe.id]}.webp" alt="" class="w-16 h-16 object-contain"><div class="text-[11px] font-bold text-rose-300">상대 ${foe.charName}</div></div></div>`;
+      go.textContent = `${MASTER_CLASSES.find(c => c.id === chosenMaster()).charName} 출전하기`;
+    }
+    function renderSettings() {
+      document.getElementById('soundBtn').textContent = Sfx.on ? '🔊' : '🔇';
+      document.getElementById('volRange').value = settings.volume;
+      document.getElementById('volText').textContent = `${settings.volume}%`;
+      const b = document.getElementById('autoEndBtn');
+      b.textContent = settings.autoEnd ? '켜짐' : '꺼짐';
+      b.style.cssText = settings.autoEnd ? 'background:#047857;border-color:#6ee7b7;color:#fff' : 'background:#334155;border-color:#64748b;color:#cbd5e1';
+    }
+
+    // ---- 인트로 ----
+    const INTRO = [
+      { bg: 'plains', art: [], t: '하늘에 떠 있던 대륙은\n하나의 빛으로 이어져 있었다.' },
+      { bg: 'eclipse_ruins', art: ['portraits/solaris'], t: '그 빛, 에테르 코어가 부서진 날.\n대륙은 육각의 조각으로 갈라졌다.' },
+      { bg: 'crystal_altar', art: ['sprites/goblin', 'sprites/undine', 'sprites/ifrit', 'sprites/griffin'], t: '남은 것은 희미한 마정석과\n땅, 물, 불, 하늘의 정령들.' },
+      { bg: 'sky_spire', art: ['portraits/ella'], t: '정령을 부르는 자여.\n조각난 세계를 다시 이어라.' }
+    ];
+    const intro = { i: 0, timer: 0 };
+    function stopIntro() { clearTimeout(intro.timer); intro.timer = 0; }
+    function playIntro() { openPage('intro'); intro.i = 0; showIntro(); }
+    function showIntro() {
+      const c = INTRO[intro.i];
+      stopIntro();
+      if (!c) { settings.introSeen = true; saveSettings(); openPage('menu'); return; }
+      const replay = (id, cls) => { const el = document.getElementById(id); el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); return el; };
+      replay('introBg', 'ken').style.backgroundImage = `url(./assets/maps/${c.bg}_bg.webp)`;
+      replay('introArt', 'fade-up').innerHTML = c.art.map(a => `<img src="./assets/${a}.webp" alt="" draggable="false" class="${c.art.length > 1 ? 'w-[24%] max-w-[150px] self-center' : 'h-full'} object-contain" style="filter:drop-shadow(0 12px 20px rgba(0,0,0,.7))">`).join('');
+      replay('introText', 'fade-up').textContent = c.t;
+      document.getElementById('introDots').innerHTML = INTRO.map((_, i) => `<span class="w-2 h-2 rounded-full ${i === intro.i ? 'bg-amber-300' : 'bg-slate-500'}"></span>`).join('');
+      Sfx.play('time', intro.i !== 1);
+      intro.timer = setTimeout(nextIntro, 5000);
+    }
+    function nextIntro() { intro.i++; showIntro(); }
+
     function renderHub() {
+      if (!inBattle()) state.playerMasterId = chosenMaster();
       renderMasterPicker();
 
       const sList = document.getElementById('stageList');
       sList.innerHTML = '';
-      CAMPAIGN_STAGES.forEach((st, i) => {
-        const done = meta.cleared.includes(st.id);
-        const div = document.createElement('div');
-        div.className = 'flex items-center justify-between gap-2 bg-slate-800/75 border border-slate-700 rounded-xl p-2.5';
-        const p = MAP_PRESETS[st.mapId];
-        div.innerHTML = `<img src="./assets/sprites/${CLASS_TO_SPRITE_KEY[st.bossId]}.webp" alt="" class="w-11 h-11 object-contain shrink-0"><div class="min-w-0 flex-1"><div class="text-xs font-black text-amber-200">${done ? '✅ ' : ''}${st.title}</div><div class="text-[10px] text-slate-400">${p.name} (${p.traitTitle}) · 보상 ${st.reward}✨</div><div class="text-[10px] text-rose-300">상대: ${MASTER_CLASSES.find(c => c.id === st.bossId).charName} · 난이도 ${'🔥'.repeat(i + 1)}</div></div>`;
-        const play = document.createElement('button');
-        play.className = 'game-btn shrink-0 bg-amber-500 text-slate-950 text-xs font-black px-3 py-1.5 rounded-lg';
-        play.textContent = '도전';
-        play.onclick = () => startBattle({ mode: 'campaign', stageId: st.id, mapId: st.mapId, size: st.size, shapeId: st.shapes, foe: st.foe, playerMasterId: state.playerMasterId, aiMasterId: st.bossId, tutorial: st.id === 'stage_1' && !done });
-        div.appendChild(play);
-        sList.appendChild(div);
+      const nextId = (CAMPAIGN_STAGES.find(x => !meta.cleared.includes(x.id)) || {}).id;
+      let part = 0;
+      CAMPAIGN_STAGES.forEach(st => {
+        if ((st.part || 1) !== part) {
+          part = st.part || 1;
+          const all = CAMPAIGN_STAGES.filter(x => (x.part || 1) === part), h = document.createElement('div');
+          h.className = 'flex items-baseline justify-between pt-1 text-amber-200';
+          h.innerHTML = `<span class="text-[15px] font-black">${PART_NAMES[part]}</span><span class="text-[12px] font-bold text-slate-400">${all.filter(x => meta.cleared.includes(x.id)).length} / ${all.length}</span>`;
+          sList.appendChild(h);
+        }
+        const done = meta.cleared.includes(st.id), next = st.id === nextId, b = document.createElement('button');
+        b.className = `game-btn relative w-full overflow-hidden rounded-xl border text-left flex items-center gap-2.5 p-2.5 min-h-[76px] ${next ? 'border-amber-300' : 'border-slate-600'}`;
+        b.dataset.stage = st.id;
+        b.innerHTML = `<div class="absolute inset-0 bg-cover bg-center" style="background-image:linear-gradient(90deg, rgba(2,6,23,.93) 35%, rgba(2,6,23,.45)), url(./assets/maps/${st.mapId}_bg.webp)"></div>
+          <img src="./assets/sprites/${CLASS_TO_SPRITE_KEY[st.bossId]}.webp" alt="" class="relative w-14 h-14 object-contain shrink-0">
+          <div class="relative min-w-0 flex-1"><div class="text-[14px] font-black text-white">${st.title}</div><div class="text-[11px] text-slate-300">상대 ${MASTER_CLASSES.find(c => c.id === st.bossId).charName} · ${MAP_PRESETS[st.mapId].name} · ${MAP_SIZES[st.size].name}</div><div class="text-[11px] font-bold text-amber-300">${done ? '클리어' : `첫 클리어 보상 ${st.reward}✨`}</div></div>
+          <span class="relative shrink-0 text-[12px] font-black ${next ? 'text-amber-200' : done ? 'text-emerald-300' : 'text-slate-300'}">${next ? '다음 ▶' : done ? '✔' : '▶'}</span>`;
+        b.onclick = () => openPick(stageBattle(st));
+        sList.appendChild(b);
       });
+      const cleared = CAMPAIGN_STAGES.filter(x => meta.cleared.includes(x.id)).length;
+      document.getElementById('menuProgress').textContent = `${cleared} / ${CAMPAIGN_STAGES.length} 클리어`;
+      const hero = MASTER_CLASSES.find(c => c.id === chosenMaster());
+      document.getElementById('menuHero').src = `./assets/portraits/${CLASS_TO_SPRITE_KEY[hero.id]}.webp`;
+      document.getElementById('menuHeroName').textContent = `${hero.charName} 선택 중`;
 
       const fm = document.getElementById('freeMapSelect');
       const fa = document.getElementById('freeAiSelect');
@@ -2966,7 +3153,7 @@
         };
         card.appendChild(btn); sr.appendChild(card);
       });
-      document.getElementById('hubShardCount').textContent = `✨ ${meta.shards}`;
+      document.querySelectorAll('.shard').forEach(el => { el.textContent = `✨ ${meta.shards}`; });
     }
 
     function renderAssetModal() {
@@ -3143,7 +3330,7 @@
     const drawSound = () => { soundBtn.textContent = Sfx.on ? '🔊' : '🔇'; };
     Sfx.init(); drawSound();
     soundBtn.onclick = () => { Sfx.setOn(!Sfx.on); drawSound(); };
-    document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.game-btn, .hub-tab'); if (b && b !== soundBtn) Sfx.play('ui'); });
+    document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.game-btn'); if (b && b !== soundBtn) Sfx.play('ui'); });
     document.getElementById('resetCamBtn').onclick = () => {
       const pm = state.units.find(u => u.hp > 0 && u.team === 'player' && u.isMaster);
       // 한 번: 내 마스터로, 이미 마스터를 보고 있으면: 맵 전체 보기
@@ -3157,9 +3344,24 @@
       camera.zoom = 1;
       if (pm) focusOnTile(pm.q, pm.r);
     };
-    document.getElementById('openHubBtn').onclick = () => { renderHub(); hubModal.classList.remove('hidden'); };
-    closeHubBtn.onclick = () => hubModal.classList.add('hidden');
-    document.getElementById('resHubBtn').onclick = () => { resultModal.classList.add('hidden'); renderHub(); hubModal.classList.remove('hidden'); };
+    document.getElementById('openHubBtn').onclick = () => openPage('menu');
+    closeHubBtn.onclick = () => { hubModal.classList.add('hidden'); updateHUD(); };
+    document.getElementById('resHubBtn').onclick = () => { resultModal.classList.add('hidden'); openPage(state.mode === 'campaign' ? 'campaign' : 'menu'); };
+    document.getElementById('rotateBtn').onclick = () => rotateView(1);
+    window.addEventListener('keydown', e => { if (hubModal.classList.contains('hidden') && !e.repeat) { if (e.key === 'q' || e.key === 'Q') rotateView(-1); if (e.key === 'e' || e.key === 'E') rotateView(1); } });
+    document.getElementById('page-title').onclick = () => { Sfx.unlock(); if (settings.introSeen) openPage('menu'); else playIntro(); };
+    document.getElementById('page-intro').onclick = nextIntro;
+    document.getElementById('introSkip').onclick = e => { e.stopPropagation(); intro.i = INTRO.length; showIntro(); };
+    document.getElementById('introBtn').onclick = playIntro;
+    document.querySelectorAll('[data-page-to]').forEach(b => { b.onclick = () => openPage(b.dataset.pageTo); });
+    document.getElementById('pageBack').onclick = goBack;
+    document.getElementById('pageGo').onclick = () => {
+      if (page === 'free') openPick(freeBattle());
+      else if (pick) startBattle({ ...pick, playerMasterId: chosenMaster() });
+    };
+    document.getElementById('volRange').oninput = e => { settings.volume = Number(e.target.value); saveSettings(); if (Sfx.out) Sfx.out.gain.value = settings.volume / 125; document.getElementById('volText').textContent = `${settings.volume}%`; };
+    document.getElementById('volRange').onchange = () => Sfx.play('capture');
+    document.getElementById('autoEndBtn').onclick = () => { settings.autoEnd = !settings.autoEnd; saveSettings(); renderSettings(); };
     document.getElementById('summonBtn').onclick = () => openSummonMenu();
     document.getElementById('unitInfoBtn').onclick = () => { const u = getUnitById(state.activeId); if (u) { state.menuId = null; updateHUD(); showUnitInfo(u); } };
     document.getElementById('summonClose').onclick = closeSummonMenu;
@@ -3185,7 +3387,7 @@
     document.querySelectorAll('.facing-btn').forEach(btn => {
       btn.onclick = () => {
         const u = getUnitById(state.facingUnitId);
-        if (u) u.facing = Number(btn.dataset.dir);
+        if (u) u.facing = worldDir(Number(btn.dataset.dir));
         state.facingUnitId = null; facingBar.classList.add('hidden'); updateCommandMenu();
         // 방향까지 골랐고 더 할 것이 없으면 바로 차례 종료
         if (isTurnSpent(u)) endTurn();
@@ -3194,20 +3396,13 @@
     document.getElementById('tutSkipBtn').onclick = () => { state.tutStep = 0; updateHUD(); };
     document.getElementById('dlgNextBtn').onclick = () => { state.dlgQueue.shift(); renderDlgLine(); };
     document.getElementById('dlgSkipBtn').onclick = () => { state.dlgQueue = []; renderDlgLine(); };
-    document.getElementById('startFreeBtn').onclick = () => {
-      startBattle({
-        mode: 'free',
-        mapId: document.getElementById('freeMapSelect').value,
-        size: document.getElementById('freeSizeSelect').value,
-        shapeId: document.getElementById('freeShapeSelect').value,
-        foe: FOE_LEVELS[document.getElementById('freeLevelSelect').value],
-        playerMasterId: state.playerMasterId,
-        aiMasterId: document.getElementById('freeAiSelect').value,
-        tutorial: false
-      });
-    };
+    const freeBattle = () => ({
+      mode: 'free', mapId: document.getElementById('freeMapSelect').value, size: document.getElementById('freeSizeSelect').value,
+      shapeId: document.getElementById('freeShapeSelect').value, foe: FOE_LEVELS[document.getElementById('freeLevelSelect').value],
+      aiMasterId: document.getElementById('freeAiSelect').value, tutorial: false
+    });
     document.getElementById('startTutBtn').onclick = () => {
-      startBattle({ mode: 'free', mapId: 'plains', size: 'S', shapeId: 'corridor', foe: FOE_LEVELS.easy, playerMasterId: state.playerMasterId, aiMasterId: 'warlord', tutorial: true });
+      startBattle({ mode: 'free', mapId: 'plains', size: 'S', shapeId: 'corridor', foe: FOE_LEVELS.easy, playerMasterId: chosenMaster(), aiMasterId: 'warlord', tutorial: true });
     };
     document.getElementById('resetMetaBtn').onclick = () => {
       const refunded =
@@ -3222,18 +3417,6 @@
       meta.relics = []; meta.equippedRelic = null;
       saveMeta(); renderHub(); updateHUD();
     };
-    document.querySelectorAll('.hub-tab').forEach(btn => {
-      btn.onclick = () => {
-        const target = btn.dataset.tab;
-        document.querySelectorAll('.hub-tab').forEach(b => {
-          const active = b.dataset.tab === target;
-          b.className = `hub-tab flex-1 py-2.5 text-xs sm:text-sm font-black border-b-2 ${active ? 'border-amber-400 text-amber-300 bg-slate-900/50' : 'border-transparent text-slate-400'}`;
-        });
-        ['campaign', 'free', 'shop'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== target));
-        document.getElementById('masterPicker').classList.toggle('hidden', target === 'shop');
-      };
-    });
-
     window.addEventListener('resize', resizeCanvas);
     if (window.ResizeObserver) new ResizeObserver(resizeCanvas).observe(canvas.parentElement);
 
