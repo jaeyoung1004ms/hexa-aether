@@ -2882,9 +2882,9 @@
       const phase = u.id * 1.37;
       const spriteKey = u.isMaster ? (u.classId || 'warlord') : (u.defId || 'gnome');
       const hover = HOVER.has(spriteKey), busy = u.animActive || u.striking;
-      const wave = Math.sin(state.animTime * (hover ? 2.6 : 3.2) + phase);
-      const lift = hover ? 8 + wave * 4 : 0;                       // 부유: 위아래 4px
-      const breathe = hover || busy ? 0 : wave;                    // 숨쉬기: 발은 고정, 몸만 늘었다 줄었다
+      const wave = Math.sin(state.animTime * (hover ? 2.0 : 2.2) + phase);
+      const lift = hover ? 7 + wave * 2 : 0;                       // 부유: 위아래 2px
+      const breathe = hover || busy ? 0 : wave;                    // 숨쉬기: 발과 폭은 고정, 키만 1.2% 안에서
       const wingFlap = u.isFlying ? Math.sin(state.animTime * 11 + phase) : 0;
       const flash = u.hitFlash || 0, stopped = u.id === state.freezeId && performance.now() < state.freezeUntil;
       const jit = stopped || flash > 0 ? Math.sin(performance.now() * 0.09) * 3 * (stopped ? 1 : flash) : 0; // 맞은 뒤 미세한 흔들림
@@ -2917,8 +2917,8 @@
       const vf = viewDir(u.facing), flipX = vf === 2 || vf === 3 || vf === 4;
       const pxScale = Math.max(2.4, Math.min(4.0, hexSize * 0.11));
       const extSprite = SpriteManager.get('sprites', spriteKey);
-      if (extSprite) drawSprite(extSprite, spriteKey, drawX, drawY + 4, flipX, 1 - breathe * 0.02, 1 + breathe * 0.04, flash);
-      else drawPixelSprite(spriteKey, drawX, drawY + 2 - breathe, pxScale, flipX, flash, !!u.isFlying, wingFlap);
+      if (extSprite) drawSprite(extSprite, spriteKey, drawX, drawY + 4, flipX, 1, 1 + breathe * 0.012, flash);
+      else drawPixelSprite(spriteKey, drawX, drawY + 2 - breathe * 0.5, pxScale, flipX, flash, !!u.isFlying, wingFlap);
 
       // HP 바 & 왕관
       const barW = Math.max(24, hexSize * 0.9), barH = 4;
