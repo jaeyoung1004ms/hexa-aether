@@ -336,7 +336,7 @@
           <div class="set-row"><div><b>자동 턴 종료</b><small>할 수 있는 행동이 없으면 차례를 넘김</small></div><button id="autoEndBtn" class="game-btn w-16 h-10 rounded-lg border text-[13px] font-black"></button></div>
           <div class="set-row"><div><b>튜토리얼</b><small>기본 조작을 5단계로 배우기</small></div><button id="startTutBtn" class="game-btn w-16 h-10 rounded-lg bg-emerald-700 border border-emerald-400/60 text-white text-[13px] font-black">시작</button></div>
           <div class="set-row"><div><b>인트로</b><small>이야기 다시 보기</small></div><button id="introBtn" class="game-btn w-16 h-10 rounded-lg bg-slate-700 border border-slate-500 text-white text-[13px] font-black">보기</button></div>
-          <div class="set-row"><div><b>그림 파일 상태</b><small>불러온 이미지 <span id="assetCountMini">0/30</span></small></div><button id="openAssetsBtn" class="game-btn w-16 h-10 rounded-lg bg-slate-700 border border-slate-500 text-white text-[13px] font-black">확인</button></div>
+          <div class="set-row"><div><b>그림 파일 상태</b><small>불러온 이미지 <span id="assetCountMini">0/31</span></small></div><button id="openAssetsBtn" class="game-btn w-16 h-10 rounded-lg bg-slate-700 border border-slate-500 text-white text-[13px] font-black">확인</button></div>
         </div>
         <div id="masterPicker"></div>
       </div></div>
@@ -3018,14 +3018,14 @@
 
     // 스프라이트 규격: [발밑 중앙 x, 발바닥 y](그림 크기 대비), 그림 속 몸 높이, 화면에서의 키(타일 크기 대비)
     const SPRITE_FIT = {
-      warlord:  { x: 0.500, y: 0.950, h: 0.887, size: 1.95 }, summoner: { x: 0.496, y: 0.978, h: 0.940, size: 1.95, right: true },
-      thief:    { x: 0.527, y: 0.951, h: 0.886, size: 1.90 }, paladin:  { x: 0.484, y: 0.943, h: 0.877, size: 1.95 },
-      mage:     { x: 0.489, y: 0.964, h: 0.926, size: 2.05 }, ranger:   { x: 0.508, y: 0.952, h: 0.879, size: 1.95 },
-      assassin: { x: 0.528, y: 0.935, h: 0.834, size: 1.85 }, eclipse:  { x: 0.505, y: 0.950, h: 0.792, size: 1.90 },
-      gnome:    { x: 0.494, y: 0.950, h: 0.895, size: 1.65 }, golem:    { x: 0.491, y: 0.965, h: 0.911, size: 2.15 },
-      nix:      { x: 0.498, y: 0.862, h: 0.802, size: 1.65 }, undine:   { x: 0.488, y: 0.903, h: 0.837, size: 1.95, right: true },
-      imp:      { x: 0.505, y: 0.879, h: 0.777, size: 1.60 }, ifrit:    { x: 0.498, y: 0.964, h: 0.932, size: 2.15 },
-      harpy:    { x: 0.488, y: 0.926, h: 0.858, size: 1.80 }, griffin:  { x: 0.500, y: 0.956, h: 0.893, size: 1.95 }
+      warlord:  { x: 0.500, y: 0.950, h: 0.887, size: 1.95 }, summoner: { x: 0.487, y: 0.988, h: 0.950, size: 1.95, right: true },
+      thief:    { x: 0.525, y: 0.950, h: 0.887, size: 1.90 }, paladin:  { x: 0.487, y: 0.950, h: 0.887, size: 1.95 },
+      mage:     { x: 0.444, y: 0.963, h: 0.925, size: 2.05 }, ranger:   { x: 0.512, y: 0.950, h: 0.875, size: 1.95 },
+      assassin: { x: 0.531, y: 0.938, h: 0.838, size: 1.85 }, eclipse:  { x: 0.506, y: 0.950, h: 0.800, size: 1.90 },
+      gnome:    { x: 0.494, y: 0.950, h: 0.900, size: 1.65 }, golem:    { x: 0.492, y: 0.969, h: 0.922, n: 64, size: 2.15 },
+      nix:      { x: 0.475, y: 0.863, h: 0.800, size: 1.65 }, undine:   { x: 0.487, y: 0.912, h: 0.850, size: 1.95, right: true },
+      imp:      { x: 0.500, y: 0.875, h: 0.775, size: 1.60 }, ifrit:    { x: 0.500, y: 0.963, h: 0.925, size: 2.15 },
+      harpy:    { x: 0.456, y: 0.925, h: 0.863, size: 1.80 }, griffin:  { x: 0.487, y: 0.963, h: 0.900, size: 1.95 }
     };
     const DEFAULT_FIT = { x: 0.5, y: 0.95, h: 0.9, size: 1.9 };
     const fitOf = key => SPRITE_FIT[key] || DEFAULT_FIT;
@@ -3058,7 +3058,7 @@
 
     // 공격 프레임: 한 장 128×96칸, 두 발의 가운데가 (64, 90). 기본 그림(80칸)과 도트 크기를 맞춤
     function drawAttackFrame(img, key, x, y, faceLeft, frame, white) {
-      const f = fitOf(key), c = spriteHeight(key) / f.h / 80, fw = img.naturalWidth / 3, fh = img.naturalHeight, alpha = ctx.globalAlpha;
+      const f = fitOf(key), c = spriteHeight(key) / f.h / (f.n || 80), fw = img.naturalWidth / 3, fh = img.naturalHeight, alpha = ctx.globalAlpha;
       ctx.save();
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
       ctx.translate(x, y); if (!faceLeft) ctx.scale(-1, 1);
