@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """공격 3프레임(준비·타격·마무리)이 가로로 놓인 도트 그림 → 게임용 띠 그림 assets/sprites/<이름>_atk.webp
-한 프레임 = 128×104칸, 두 발의 가운데 바닥 = (64, 90). 한 칸 4px, 가로 3프레임(1536×416).
+한 프레임 = 128×104칸, 두 발의 가운데 바닥 = (64, 90). 한 칸 4px, 가로 3프레임(1536×416). 더 큰 프레임도 가로 가운데, 바닥에서 14칸 위가 기준점.
 떠 있는 캐릭터(HOVER)는 발 대신 몸 무게중심의 가로 위치를 기본 그림(출력 폴더의 <이름>.webp)과 맞춤.
 사용법: python3 tools/make_attack.py <원본 폴더> <출력 폴더>   (원본은 수정하지 않음)
 """
@@ -26,13 +26,52 @@ def grid(profile, size):  # 경계가 가장 잘 맞는 (칸 크기, 시작점)
     return best
 
 
+# 그림 가로의 칸 수(없으면 384)
+CELLS = {"golem": 256, "undine": 256, "harpy": 288}
+# 도트 격자가 일정하지 않은 그림: 칸에 맞추지 않고 매끄럽게 줄여 사용. 프레임 크기는 그림에 맞게 커질 수 있음
+SMOOTH = {"summoner", "paladin", "mage"}
+
+
+def smooth(f, im, big, lab, st, size):
+    z, cuts = UP / size, []
+    floor = np.median([st[i, 1] + st[i, 3] for i in big])
+    for i in big:
+        x, y, w, h = st[i][:4]
+        keep = lab == i
+        for j in range(1, len(st)):  # 몸 옆에 떠 있는 물건(수정 등)은 살리고 마크·불티는 버림
+            jx, jy, jw, jh, ja = st[j]
+            if j not in big and ja > 400 and jy + jh < floor and max(jx - x - w, x - jx - jw) < 45:
+                keep = keep | (lab == j)
+        c = im.copy()
+        c[~cv2.dilate(keep.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)] = 0
+        foot = np.where((lab == i)[int(floor) - 12:int(floor)].any(0))[0]
+        xs = np.where(keep.any(0))[0]
+        cuts.append((c, (foot[0] + foot[-1]) / 2, xs[0], xs[-1], np.where(keep.any(1))[0][0]))
+    half = max(64, int(np.ceil(max(max(m - a, b - m) for _, m, a, b, _ in cuts) / size)) + 2)
+    up = max(AY, int(np.ceil((floor - min(t for *_, t in cuts)) / size)) + 2)
+    fw, fh = half * 2 * UP, (up + 14) * UP
+    strip = np.zeros((fh, fw * 3, 4), np.uint8)
+    for k, (c, m, *_) in enumerate(cuts):
+        p = c.astype(np.float32)
+        p[..., :3] *= p[..., 3:] / 255
+        M = np.float32([[z, 0, half * UP - m * z], [0, z, up * UP - floor * z]])
+        q = cv2.warpAffine(p, M, (fw, fh), flags=cv2.INTER_AREA if z < 1 else cv2.INTER_LINEAR)
+        q[..., :3] /= np.maximum(q[..., 3:] / 255, 1e-3)
+        strip[:, k * fw:(k + 1) * fw] = q.clip(0, 255).round()
+    print(f"{f.stem}: 매끄럽게, 프레임 {half * 2}×{up + 14}칸")
+    Image.fromarray(strip, "RGBA").save(out / f"{f.stem}_atk.webp", quality=92, method=6)
+
+
 src, out = Path(sys.argv[1]), Path(sys.argv[2])
 out.mkdir(parents=True, exist_ok=True)
 for f in sorted(src.glob("*.png")):
     im = np.array(Image.open(f).convert("RGBA"))
     n, lab, st, _ = cv2.connectedComponentsWithStats((im[..., 3] > 100).astype(np.uint8), connectivity=8)
     big = sorted(sorted(range(1, n), key=lambda i: -st[i, 4])[:3], key=lambda i: st[i, 0])  # 큰 덩어리 셋 = 세 프레임(마크 등은 버림)
-    size = im.shape[1] / (256 if f.stem == "golem" else 384)  # 그림 가로가 384칸(골렘만 256칸)
+    size = im.shape[1] / CELLS.get(f.stem, 384)
+    if f.stem in SMOOTH:
+        smooth(f, im, big, lab, st, size)
+        continue
     floor = np.median([st[i, 1] + st[i, 3] for i in big])  # 발바닥 높이는 세 프레임이 같음(무기가 더 내려가도 영향 없게 중앙값)
     strip = np.zeros((H, W * 3, 4), np.uint8)
     for k, i in enumerate(big):

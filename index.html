@@ -336,7 +336,7 @@
           <div class="set-row"><div><b>자동 턴 종료</b><small>할 수 있는 행동이 없으면 차례를 넘김</small></div><button id="autoEndBtn" class="game-btn w-16 h-10 rounded-lg border text-[13px] font-black"></button></div>
           <div class="set-row"><div><b>튜토리얼</b><small>기본 조작을 5단계로 배우기</small></div><button id="startTutBtn" class="game-btn w-16 h-10 rounded-lg bg-emerald-700 border border-emerald-400/60 text-white text-[13px] font-black">시작</button></div>
           <div class="set-row"><div><b>인트로</b><small>이야기 다시 보기</small></div><button id="introBtn" class="game-btn w-16 h-10 rounded-lg bg-slate-700 border border-slate-500 text-white text-[13px] font-black">보기</button></div>
-          <div class="set-row"><div><b>그림 파일 상태</b><small>불러온 이미지 <span id="assetCountMini">0/37</span></small></div><button id="openAssetsBtn" class="game-btn w-16 h-10 rounded-lg bg-slate-700 border border-slate-500 text-white text-[13px] font-black">확인</button></div>
+          <div class="set-row"><div><b>그림 파일 상태</b><small>불러온 이미지 <span id="assetCountMini">0/41</span></small></div><button id="openAssetsBtn" class="game-btn w-16 h-10 rounded-lg bg-slate-700 border border-slate-500 text-white text-[13px] font-black">확인</button></div>
         </div>
         <div id="masterPicker"></div>
       </div></div>
@@ -857,9 +857,9 @@
     // ============================================================
     // 2-1. Stage 4: 외부 PNG 에셋 매니페스트 & SpriteManager
     // ============================================================
-    const ATTACK_SHEETS = ['warlord', 'gnome', 'golem', 'imp', 'ifrit', 'griffin', 'nix'];
-    const ATTACK_SCALE = { gnome: 0.885, golem: 0.82, imp: 0.88, ifrit: 0.87, griffin: 0.9, nix: 0.83 }; // 공격 그림의 머리가 기본 그림보다 크게 그려진 만큼 줄임(머리 폭 기준)
-    const PUNCHERS = new Set(['golem', 'ifrit']); // 주먹 공격이라 베기 궤적을 그리지 않음
+    const ATTACK_SHEETS = ['warlord', 'gnome', 'golem', 'imp', 'ifrit', 'griffin', 'nix', 'harpy', 'undine', 'summoner', 'paladin'];
+    const ATTACK_SCALE = { gnome: 0.885, golem: 0.82, imp: 0.88, ifrit: 0.87, griffin: 0.9, nix: 0.83, harpy: 0.92, undine: 0.98, summoner: 0.98, paladin: 0.7 }; // 공격 그림의 머리가 기본 그림보다 크게 그려진 만큼 줄임(머리 폭 기준)
+    const PUNCHERS = new Set(['golem', 'ifrit', 'summoner']); // 주먹이나 마법 공격이라 베기 궤적을 그리지 않음
     const ASSET_MANIFEST = {
       sprites: {
         // 마스터 8종 (파일 이름 = 클래스 id). WebP가 없으면 같은 이름의 PNG를, 그것도 없으면 코드 도트를 사용
@@ -1927,7 +1927,7 @@
         await sleep(hold);
         Sfx.play(heavy ? 'swingHeavy' : 'swing', el);
         await tween(4, p => { if (p > 0.5) frame(1); pose(-4 + (reach + 4) * ease(p), z * (1 - p)); });
-        if (sheet && !PUNCHERS.has(atk.defId)) state.fx.push({ k: 'arc', el, x: a.x + ux * reach, y: a.y + uy * reach, left: vx < 0, r: hexSize * 1.25, t: 0, dur: 0.22 });
+        if (sheet && !PUNCHERS.has(atk.classId || atk.defId)) state.fx.push({ k: 'arc', el, x: a.x + ux * reach, y: a.y + uy * reach, left: vx < 0, r: hexSize * 1.25, t: 0, dur: 0.22 });
         end = reach;
       }
       onHit({ x: d.x, y: d.y, a: Math.atan2(vy, vx) });
@@ -3058,13 +3058,13 @@
       ctx.restore();
     }
 
-    // 공격 프레임: 한 장 128×104칸, 두 발의 가운데가 (64, 90). 기본 그림(80칸)과 도트 크기를 맞춤
+    // 공격 프레임: 한 칸 4px. 두 발의 가운데가 가로 중앙, 바닥에서 14칸 위. 기본 그림(80칸)과 도트 크기를 맞춤
     function drawAttackFrame(img, key, x, y, faceLeft, frame, white) {
       const f = fitOf(key), c = spriteHeight(key) / f.h / (f.n || 80) * (ATTACK_SCALE[key] || 1), fw = img.naturalWidth / 3, fh = img.naturalHeight, alpha = ctx.globalAlpha;
       ctx.save();
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
       ctx.translate(x, y); if (!faceLeft) ctx.scale(-1, 1);
-      const put = im => ctx.drawImage(im, fw * frame, 0, fw, fh, -64 * c, -90 * c, 128 * c, 104 * c);
+      const put = im => ctx.drawImage(im, fw * frame, 0, fw, fh, -fw / 8 * c, -(fh / 4 - 14) * c, fw / 4 * c, fh / 4 * c);
       put(img);
       if (white > 0) { ctx.globalAlpha = alpha * Math.min(1, white); put(whiteOf(img)); }
       ctx.restore();
