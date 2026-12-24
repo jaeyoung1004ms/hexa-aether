@@ -857,6 +857,7 @@
     // ============================================================
     // 2-1. Stage 4: 외부 PNG 에셋 매니페스트 & SpriteManager
     // ============================================================
+    const ATTACK_SHEETS = ['warlord'];
     const ASSET_MANIFEST = {
       sprites: {
         // 마스터 8종 (파일 이름 = 클래스 id). WebP가 없으면 같은 이름의 PNG를, 그것도 없으면 코드 도트를 사용
@@ -878,6 +879,8 @@
         harpy:     './assets/sprites/harpy.webp',
         griffin:   './assets/sprites/griffin.webp'
       },
+      // 공격 3프레임(준비·타격·마무리) 띠 그림. 목록에 없는 캐릭터는 기본 그림으로 움직임만 표현
+      attacks: Object.fromEntries(ATTACK_SHEETS.map(k => [k, `./assets/sprites/${k}_atk.webp`])),
       backgrounds: {
         plains:        './assets/maps/plains_bg.webp',
         twin_bridges:  './assets/maps/twin_bridges_bg.webp',
@@ -917,12 +920,12 @@
     const LEFT_FACING = new Set(['ella', 'nox', 'kai', 'solaris', 'gnome', 'golem', 'nyx', 'undine', 'imp', 'ifrit', 'harpy']);
 
     const SpriteManager = {
-      images: { sprites: {}, backgrounds: {}, tileSheets: {} },
-      status: { sprites: {}, backgrounds: {}, tileSheets: {} },
+      images: { sprites: {}, attacks: {}, backgrounds: {}, tileSheets: {} },
+      status: { sprites: {}, attacks: {}, backgrounds: {}, tileSheets: {} },
       counts: { loaded: 0, fallback: 0, total: 0 },
 
       preloadAll() {
-        const groups = ['sprites', 'backgrounds', 'tileSheets'];
+        const groups = ['sprites', 'attacks', 'backgrounds', 'tileSheets'];
         this.counts = { loaded: 0, fallback: 0, total: 0 };
         groups.forEach(group => {
           const dict = ASSET_MANIFEST[group];
@@ -1141,6 +1144,19 @@
           const q = Math.max(0, p - 0.22), tx = lerp(f.x0, f.x1, q), ty = lerp(f.y0, f.y1, q) - Math.sin(q * Math.PI) * f.arc;
           ctx.strokeStyle = c[2]; ctx.lineWidth = f.el === 'none' ? 4 : 9; ctx.globalAlpha = 0.6; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(x, y); ctx.stroke();
           ctx.globalAlpha = 1; ctx.fillStyle = c[0]; ctx.beginPath(); ctx.arc(x, y, f.el === 'none' ? 3 : 6, 0, Math.PI * 2); ctx.fill();
+        } else if (f.k === 'arc') { // 베기 궤적(속성 색). 머리 위에서 앞쪽 아래로 휘두른 초승달
+          const c = FX_COLORS[f.el], e = 0.55 + 0.45 * (1 - (1 - p) * (1 - p));
+          ctx.save(); ctx.translate(f.x, f.y + hexSize * 0.1); ctx.scale(f.left ? 1 : -1, 1); ctx.globalAlpha = 1 - p * p;
+          const from = -1.9 + p * 0.9, to = -1.9 - e * 2.0, N = 18; // 왼쪽을 보는 기준: 머리 위(-1.9) → 앞쪽 아래
+          for (const [col, w, k] of [[c[2], 0.5, 1], [c[1], 0.32, 1.01], ['#ffffff', 0.14, 1.03]]) {
+            ctx.fillStyle = col; ctx.beginPath();
+            for (let n = 0; n <= N * 2 + 1; n++) { // 양 끝이 뾰족하고 휘두른 쪽이 두꺼운 초승달
+              const q = n <= N ? n / N : (N * 2 + 1 - n) / N, th = from - q * (from - to), R = f.r * (k - (n <= N ? 0 : w * Math.sin(Math.PI * Math.pow(q, 1.6))));
+              ctx.lineTo(Math.cos(th) * R, Math.sin(th) * R);
+            }
+            ctx.closePath(); ctx.fill();
+          }
+          ctx.restore();
         } else if (f.k === 'ghost') { // 쓰러진 유닛이 빛나며 사라짐
           const img = SpriteManager.get('sprites', f.key), vf = viewDir(f.facing);
           if (img) { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1 - p; drawSprite(img, f.key, f.x, f.y + 4 - p * p * 26, vf === 2 || vf === 3 || vf === 4, 1 - p * 0.25, 1 + p * 0.3, 0.35 + p * 0.65);
@@ -1889,9 +1905,12 @@
       const tween = async (n, fn) => { for (let i = 1; i <= n; i++) { fn(i / n); await sleep(16); } };
       const ease = p => p * p;
       let end = 0;
-      atk.striking = true;
+      const sheet = SpriteManager.get('attacks', atk.isMaster ? atk.classId : atk.defId), frame = i => { atk.atkFrame = sheet ? i : -1; };
+      const hold = sheet ? 90 : 0;                                   // 그림이 있으면 자세가 보이도록 조금 멈춤
+      atk.striking = true; frame(0);
       if (shoot) {
         await tween(5, p => pose(2 * p));                            // 힘을 모았다가
+        await sleep(hold); frame(1);
         Sfx.play('shoot', el);
         const dur = Math.min(0.32, 0.12 + len / 800), dir = Math.atan2(vy, vx);
         fxBurst(el, a.x + ux * 12, a.y + uy * 12, 6, 0.6, dir);
@@ -1903,16 +1922,19 @@
       } else {
         const heavy = atk.knockback && !atk.isFlying, z = atk.isFlying ? 18 : heavy ? 6 : 2;
         await tween(heavy ? 9 : 6, p => pose(-4 * p, z * p));        // 예비 동작
+        await sleep(hold);
         Sfx.play(heavy ? 'swingHeavy' : 'swing', el);
-        await tween(4, p => pose(-4 + (reach + 4) * ease(p), z * (1 - p)));
+        await tween(4, p => { if (p > 0.5) frame(1); pose(-4 + (reach + 4) * ease(p), z * (1 - p)); });
+        if (sheet) state.fx.push({ k: 'arc', el, x: a.x + ux * reach, y: a.y + uy * reach, left: vx < 0, r: hexSize * 1.25, t: 0, dur: 0.22 });
         end = reach;
       }
       onHit({ x: d.x, y: d.y, a: Math.atan2(vy, vx) });
       state.freezeUntil = performance.now() + HIT_STOP; state.freezeId = def.id;
       await sleep(HIT_STOP);
+      frame(2); await sleep(hold);
       if (end) await tween(7, p => pose(end * (1 - p) * (1 - p)));
       pose(0);
-      atk.striking = false;
+      atk.striking = false; atk.atkFrame = -1;
     }
 
     async function performMove(u, targetTile) {
@@ -2996,7 +3018,7 @@
 
     // 스프라이트 규격: [발밑 중앙 x, 발바닥 y](그림 크기 대비), 그림 속 몸 높이, 화면에서의 키(타일 크기 대비)
     const SPRITE_FIT = {
-      warlord:  { x: 0.498, y: 0.952, h: 0.885, size: 1.95 }, summoner: { x: 0.496, y: 0.978, h: 0.940, size: 1.95, right: true },
+      warlord:  { x: 0.500, y: 0.950, h: 0.887, size: 1.95 }, summoner: { x: 0.496, y: 0.978, h: 0.940, size: 1.95, right: true },
       thief:    { x: 0.527, y: 0.951, h: 0.886, size: 1.90 }, paladin:  { x: 0.484, y: 0.943, h: 0.877, size: 1.95 },
       mage:     { x: 0.489, y: 0.964, h: 0.926, size: 2.05 }, ranger:   { x: 0.508, y: 0.952, h: 0.879, size: 1.95 },
       assassin: { x: 0.528, y: 0.935, h: 0.834, size: 1.85 }, eclipse:  { x: 0.505, y: 0.950, h: 0.792, size: 1.90 },
@@ -3031,6 +3053,18 @@
       ctx.scale((flip ? -1 : 1) * sx, sy);
       ctx.drawImage(img, -z * f.x, -z * f.y, z, z);
       if (white > 0) { ctx.globalAlpha = alpha * Math.min(1, white); ctx.drawImage(whiteOf(img), -z * f.x, -z * f.y, z, z); }
+      ctx.restore();
+    }
+
+    // 공격 프레임: 한 장 128×96칸, 두 발의 가운데가 (64, 90). 기본 그림(80칸)과 도트 크기를 맞춤
+    function drawAttackFrame(img, key, x, y, faceLeft, frame, white) {
+      const f = fitOf(key), c = spriteHeight(key) / f.h / 80, fw = img.naturalWidth / 3, fh = img.naturalHeight, alpha = ctx.globalAlpha;
+      ctx.save();
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      ctx.translate(x, y); if (!faceLeft) ctx.scale(-1, 1);
+      const put = im => ctx.drawImage(im, fw * frame, 0, fw, fh, -64 * c, -90 * c, 128 * c, 96 * c);
+      put(img);
+      if (white > 0) { ctx.globalAlpha = alpha * Math.min(1, white); put(whiteOf(img)); }
       ctx.restore();
     }
 
@@ -3078,7 +3112,9 @@
       const vf = viewDir(u.facing), flipX = vf === 2 || vf === 3 || vf === 4;
       const pxScale = Math.max(2.4, Math.min(4.0, hexSize * 0.11));
       const extSprite = SpriteManager.get('sprites', spriteKey);
-      if (extSprite) drawSprite(extSprite, spriteKey, drawX, drawY + 4, flipX, 1, 1 + breathe * 0.012, flash);
+      const sheet = u.atkFrame >= 0 && SpriteManager.get('attacks', spriteKey);
+      if (sheet) drawAttackFrame(sheet, spriteKey, drawX, drawY + 4, flipX, u.atkFrame, flash);
+      else if (extSprite) drawSprite(extSprite, spriteKey, drawX, drawY + 4, flipX, 1, 1 + breathe * 0.012, flash);
       else drawPixelSprite(spriteKey, drawX, drawY + 2 - breathe * 0.5, pxScale, flipX, flash, !!u.isFlying, wingFlap);
 
       // HP 바 & 왕관
