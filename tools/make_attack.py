@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """공격 3프레임(준비·타격·마무리)이 가로로 놓인 도트 그림 → 게임용 띠 그림 assets/sprites/<이름>_atk.webp
 한 프레임 = 128×104칸, 두 발의 가운데 바닥 = (64, 90). 한 칸 4px, 가로 3프레임(1536×416).
+떠 있는 캐릭터(HOVER)는 발 대신 몸 무게중심의 가로 위치를 기본 그림(출력 폴더의 <이름>.webp)과 맞춤.
 사용법: python3 tools/make_attack.py <원본 폴더> <출력 폴더>   (원본은 수정하지 않음)
 """
 import sys
@@ -9,20 +10,14 @@ import cv2
 import numpy as np
 from PIL import Image
 
+HOVER = {"imp", "ifrit", "harpy", "griffin", "nix", "undine", "eclipse"}
 W, H, AX, AY, UP = 128, 104, 64, 90, 4
-
-
-def cell(rgb):  # 그림 전체에서 도트 한 칸의 크기(주파수 분석)
-    d = np.abs(np.diff(rgb.astype(int), axis=1)).sum((0, 2)).astype(float)
-    p = np.abs(np.fft.rfft(d - d.mean(), 65536))
-    a = 65536 // 14
-    return 65536 / (p[a:65536 // 5].argmax() + a)
 
 
 def grid(profile, size):  # 경계가 가장 잘 맞는 (칸 크기, 시작점)
     pr = np.convolve(profile, [0.5, 1, 0.5], "same")
     best, n = (-1, 0, 0), len(pr)
-    for p in np.arange(size - 0.12, size + 0.12, 0.01):
+    for p in np.arange(size * 0.985, size * 1.015, size / 700):
         for o in np.arange(0, p, 0.25):
             at = np.round(np.arange(o, n - 1, p)).astype(int)
             v = pr[at[at < n]].mean() / pr.mean()
@@ -37,7 +32,7 @@ for f in sorted(src.glob("*.png")):
     im = np.array(Image.open(f).convert("RGBA"))
     n, lab, st, _ = cv2.connectedComponentsWithStats((im[..., 3] > 100).astype(np.uint8), connectivity=8)
     big = sorted(sorted(range(1, n), key=lambda i: -st[i, 4])[:3], key=lambda i: st[i, 0])  # 큰 덩어리 셋 = 세 프레임(마크 등은 버림)
-    size = cell(im[..., :3] * (im[..., 3:] > 100))
+    size = im.shape[1] / (256 if f.stem == "golem" else 384)  # 그림 가로가 384칸(골렘만 256칸)
     floor = np.median([st[i, 1] + st[i, 3] for i in big])  # 발바닥 높이는 세 프레임이 같음(무기가 더 내려가도 영향 없게 중앙값)
     strip = np.zeros((H, W * 3, 4), np.uint8)
     for k, i in enumerate(big):
@@ -58,11 +53,21 @@ for f in sorted(src.glob("*.png")):
         m = g[..., 3] > 0
         bottom = int(np.argmin(np.abs(ys + py - (floor - max(0, y - 20)))))
         # 발: 바닥 6칸 안의 어두운 붉은색 등 캐릭터 몸. 무기가 바닥에 닿을 수 있어 가장 오른쪽 두 덩어리를 발로 봄
-        row = m[bottom - 4:bottom + 1].sum(0) > 1
-        seg = np.split(np.where(row)[0], np.where(np.diff(np.where(row)[0]) > 2)[0] + 1)
-        feet = [s for s in seg if len(s) >= 4][-2:]
-        cx = int(round((feet[0][0] + feet[-1][-1]) / 2))
+        if f.stem in HOVER:
+            b0 = np.array(Image.open(out / f"{f.stem}.webp").convert("RGBA"))[..., 3] > 0
+            xx = np.where(b0)[1]
+            low = np.where(b0[int(np.where(b0.any(1))[0][-1] - b0.shape[0] * 0.05):].any(0))[0]
+            lean = (xx.mean() - (low[0] + low[-1]) / 2) / b0.shape[1] * 80  # 기본 그림에서 발끝 기준 무게중심
+            cx = int(round(np.where(m)[1].mean() - lean))
+            feet = [[cx], [cx]]
+        else:
+            row = m[bottom - 4:bottom + 1].sum(0) > 1
+            seg = np.split(np.where(row)[0], np.where(np.diff(np.where(row)[0]) > 2)[0] + 1)
+            feet = [s for s in seg if len(s) >= 4][-2:]
+            cx = int(round((feet[0][0] + feet[-1][-1]) / 2))
         print(f"{f.stem} {k + 1}: 칸 {px:.2f}/{py:.2f} (선명도 {vx:.1f}/{vy:.1f}), 크기 {m.any(0).sum()}×{m.any(1).sum()}칸, 발 {feet[0][0] - cx}~{feet[-1][-1] - cx}")
+        used = np.where(m.any(0))[0]
+        cx = min(cx, used[0] + AX)  # 긴 무기가 왼쪽 끝에서 잘리면 그만큼 옮김
         for a, b in zip(*np.where(m)):
             Y, X = a - bottom + AY - 1, b - cx + AX
             if 0 <= Y < H and 0 <= X < W:
