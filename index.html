@@ -334,7 +334,7 @@
           <div class="set-row"><div><b>자동 턴 종료</b><small>할 수 있는 행동이 없으면 차례를 넘김</small></div><button id="autoEndBtn" class="game-btn w-16 h-10 rounded-lg border text-[13px] font-black"></button></div>
           <div class="set-row"><div><b>튜토리얼</b><small>기본 조작을 5단계로 배우기</small></div><button id="startTutBtn" class="game-btn w-16 h-10 rounded-lg bg-emerald-700 border border-emerald-400/60 text-white text-[13px] font-black">시작</button></div>
           <div class="set-row"><div><b>인트로</b><small>이야기 다시 보기</small></div><button id="introBtn" class="game-btn w-16 h-10 rounded-lg bg-slate-700 border border-slate-500 text-white text-[13px] font-black">보기</button></div>
-          <div class="set-row"><div><b>그림 파일 상태</b><small>불러온 이미지 <span id="assetCountMini">0/30</span></small></div><button id="openAssetsBtn" class="game-btn w-16 h-10 rounded-lg bg-slate-700 border border-slate-500 text-white text-[13px] font-black">확인</button></div>
+          <div class="set-row"><div><b>그림 파일 상태</b><small>불러온 이미지 <span id="assetCountMini">0/32</span></small></div><button id="openAssetsBtn" class="game-btn w-16 h-10 rounded-lg bg-slate-700 border border-slate-500 text-white text-[13px] font-black">확인</button></div>
         </div>
         <div id="masterPicker"></div>
       </div></div>
@@ -457,7 +457,7 @@
     };
 
     const SUMMON_DEFS = [
-      { id: 'goblin',  name: '고블린',   element: 'earth', cost: 4,  upkeep: 1, hp: 10, atk: 5,  def: 6,  range: 1, move: 3, spd: 7, isFlying: false, knockback: false, emoji: '🪨' },
+      { id: 'gnome',   name: '노움',     element: 'earth', cost: 4,  upkeep: 1, hp: 10, atk: 5,  def: 7,  range: 1, move: 3, spd: 7, isFlying: false, knockback: true,  resonance: true, emoji: '⛏️' },
       { id: 'golem',   name: '골렘',     element: 'earth', cost: 10, upkeep: 2, hp: 18, atk: 9,  def: 10, range: 1, move: 2, spd: 4, isFlying: false, knockback: true,  emoji: '🗿' },
       { id: 'nix',     name: '닉스',     element: 'water', cost: 5,  upkeep: 1, hp: 9,  atk: 5,  def: 4,  range: 2, move: 3, spd: 6, isFlying: false, knockback: false, emoji: '🧜' },
       { id: 'undine',  name: '운디네',   element: 'water', cost: 11, upkeep: 2, hp: 15, atk: 8,  def: 6,  range: 2, move: 3, spd: 6, isFlying: false, knockback: false, emoji: '🌊' },
@@ -469,14 +469,14 @@
 
     // 소환 메뉴 소개
     const SUMMON_INFO = {
-      goblin:  { role: '값싼 전위', epithet: '흙냄새 나는 싸움꾼', desc: '가장 적은 MP로 부르는 땅의 정령. 값에 비해 방어가 단단해 앞줄을 세우기 좋습니다.', tip: '초반에 마정석을 점령하거나, 마스터 앞을 막아 적의 접근을 늦추세요.' },
+      gnome:   { role: '점령 · 전선 유지', epithet: '마정석을 캐는 손', desc: '뾰족모자를 쓴 작은 땅의 정령. 적은 MP로 부를 수 있고, 마정석 위에 서면 단단해지며 유지비도 들지 않습니다.', tip: '마정석마다 하나씩 세워 지키게 하세요. 다가온 적은 곡괭이로 밀어내 마정석을 지킬 수 있습니다.' },
       golem:   { role: '중장 방패', epithet: '걷는 성벽', desc: '정령 중 체력과 방어가 가장 높은 바위 거인. 느리지만 한 번 자리를 잡으면 밀어내기 어렵습니다.', tip: '좁은 길목에 세워 길을 막고, 적을 절벽이나 기둥 쪽으로 밀어내세요.' },
-      nix:     { role: '저가 원거리', epithet: '물가의 장난꾼', desc: '두 칸 밖에서 물방울을 쏘는 작은 정령. 근접 적에게 반격을 받지 않고 때릴 수 있습니다.', tip: '몸이 약하니 고블린이나 골렘 뒤에 두고 쏘세요.' },
+      nix:     { role: '저가 원거리', epithet: '물가의 장난꾼', desc: '두 칸 밖에서 물방울을 쏘는 작은 정령. 근접 적에게 반격을 받지 않고 때릴 수 있습니다.', tip: '몸이 약하니 노움이나 골렘 뒤에 두고 쏘세요.' },
       undine:  { role: '주력 원거리', epithet: '깊은 강의 노래', desc: '사거리 2와 넉넉한 체력을 함께 갖춘 물의 정령. 오래 살아남으며 꾸준히 피해를 줍니다.', tip: '불 속성인 임프와 이프리트를 상대로 특히 강합니다. 밤에 더 아프게 때립니다.' },
       imp:     { role: '저가 공격수', epithet: '성질 급한 불씨', desc: '적은 MP로 높은 공격력을 내는 작은 악마. 빠르지만 맞으면 금방 쓰러집니다.', tip: '적의 등 뒤로 돌아가 후면 공격을 노리고, 정면 싸움은 피하세요.' },
       ifrit:   { role: '최강 화력', epithet: '타오르는 재앙', desc: '정령 중 공격력이 가장 높은 불의 거인. 적을 때리며 뒤로 밀어냅니다.', tip: '유지비가 가장 비쌉니다. 마정석을 확보한 뒤 불러 마무리에 쓰세요.' },
       harpy:   { role: '정찰 · 점령', epithet: '바람을 가르는 깃', desc: '정령 중 가장 빠른 새. 높이와 물, 적의 길막기를 모두 무시하고 날아다닙니다.', tip: '멀리 있는 마정석을 먼저 차지하거나 뒤쪽의 약한 적을 노리세요.' },
-      griffin: { role: '비행 돌격', epithet: '하늘의 기사', desc: '비행과 강한 공격력을 겸비한 고급 정령. 방어선을 넘어 적 마스터를 바로 압박합니다.', tip: '골렘과 고블린 같은 땅 속성에 강합니다. 낮에 돌격하면 더 강해집니다.' }
+      griffin: { role: '비행 돌격', epithet: '하늘의 기사', desc: '비행과 강한 공격력을 겸비한 고급 정령. 방어선을 넘어 적 마스터를 바로 압박합니다.', tip: '골렘과 노움 같은 땅 속성에 강합니다. 낮에 돌격하면 더 강해집니다.' }
     };
 
     // 적 강함: lv=똑똑하게 행동할 확률(스킬·마스터 보호·최적 공격), hp=마스터 체력 가감, mp=시작 MP 가감, units=추가 소환수
@@ -755,7 +755,7 @@
       { id: 'stage_7', goals: [{ t: '후면 공격 3번 성공하기', k: 'back', min: 3 }, { t: '등 뒤를 한 번도 맞지 않고 이기기', k: 'backTaken', max: 0 }], lesson: { t: '등 뒤 지키기', tip: '후면 공격은 피해가 30% 늘고, 녹스는 55%나 늘어납니다. 행동 뒤 방향을 꼭 고르고, 등은 기둥이나 아군으로 가리세요.', say: '등을 보이면 끝장이야. 차례를 마칠 때마다 어디를 볼지 정하자.' }, part: 2, title: '7장. 달 없는 밤의 추격', mapId: 'eclipse_ruins', bossId: 'assassin', reward: 120, size: 'M', shapes: ['wild', 'ring', 'bend'], foe: { lv: 0.5, hp: 0, mp: 0, units: 0 },
         opening: [{ s: '녹스 (어쌔신)', t: '뒤를 조심하라는 말, 들어 본 적 있겠지.' }],
         clear: [{ s: '녹스 (어쌔신)', t: '…조각은 이미 북쪽의 얼음 아래로 갔다. 내 의뢰인은 너와 같은 얼굴을 하고 있더군.' }] },
-      { id: 'stage_8', goals: [{ t: '적을 3번 부딪치거나 떨어뜨리기', k: 'bump', min: 3 }, { t: '15라운드 안에 이기기', k: 'rounds', max: 15 }], lesson: { t: '밀어서 부딪치기', tip: '골렘, 이프리트의 공격은 적을 한 칸 밀어냅니다. 이 맵은 벽이나 유닛에 부딪힐 때 피해가 4로 두 배입니다.', say: '회복이 빠른 상대야. 밀쳐서 부딪치게 하면 방어도 소용없어.' }, part: 2, title: '8장. 얼어붙은 맹세', mapId: 'glacial_cave', bossId: 'paladin', reward: 130, size: 'M', shapes: ['hourglass', 'isles', 'corridor'], foe: { lv: 0.45, hp: -5, mp: -2, units: 0 },
+      { id: 'stage_8', goals: [{ t: '적을 3번 부딪치거나 떨어뜨리기', k: 'bump', min: 3 }, { t: '15라운드 안에 이기기', k: 'rounds', max: 15 }], lesson: { t: '밀어서 부딪치기', tip: '골렘, 이프리트, 노움의 공격은 적을 한 칸 밀어냅니다. 이 맵은 벽이나 유닛에 부딪힐 때 피해가 4로 두 배입니다.', say: '회복이 빠른 상대야. 밀쳐서 부딪치게 하면 방어도 소용없어.' }, part: 2, title: '8장. 얼어붙은 맹세', mapId: 'glacial_cave', bossId: 'paladin', reward: 130, size: 'M', shapes: ['hourglass', 'isles', 'corridor'], foe: { lv: 0.45, hp: -5, mp: -2, units: 0 },
         opening: [{ s: '세라피나 (팔라딘)', t: '이 동굴에 잠든 힘을 깨우면 대륙이 다시 갈라집니다. 이번에는 정말로 막겠습니다.' }],
         clear: [{ s: '세라피나 (팔라딘)', t: '당신의 뜻이 그렇게 굳다면, 제 빛을 등불로 가져가세요.' }] },
       { id: 'stage_9', goals: [{ t: '마나 고갈 없이 이기기', k: 'starved', max: 0 }, { t: '마정석 5개를 동시에 차지하기', k: 'crystals', min: 5 }], lesson: { t: '유지비 관리', tip: '소환수는 라운드마다 MP를 씁니다. 상단 MP 옆 괄호가 음수면 곧 마나가 고갈되니, 마정석 수에 맞춰 부르세요.', say: '무작정 많이 부르면 내가 먼저 지쳐. 감당할 만큼만 부르자.' }, part: 2, title: '9장. 고향을 지키는 벽', mapId: 'plains', bossId: 'warlord', reward: 140, size: 'L', shapes: ['bend', 'corridor', 'hourglass'], foe: { lv: 0.5, hp: -3, mp: -1, units: 0 },
@@ -767,7 +767,7 @@
       { id: 'stage_11', goals: [{ t: '적 5명 쓰러뜨리기', k: 'kos', min: 5 }, { t: '반격을 4번 이하로 맞고 이기기', k: 'countered', max: 4 }], lesson: { t: '한 명씩 확실히', tip: '쓰러진 적은 반격하지 못합니다. 적 머리 위 예상 피해를 보고, 여럿이 힘을 모아 KO가 뜨는 적부터 끝내세요.', say: '여기저기 건드리지 말자. 한 명을 정해서 확실하게 쓰러뜨리는 거야.' }, part: 2, title: '11장. 타오르는 서고', mapId: 'crystal_altar', bossId: 'mage', reward: 170, size: 'L', shapes: ['ring', 'horseshoe', 'zigzag'], foe: { lv: 0.55, hp: 0, mp: 0, units: 0 },
         opening: [{ s: '발타자르 (메이지)', t: '코어가 부서진 진짜 이유를 알고 싶나? 이 불길을 뚫고 와서 직접 읽어라!' }],
         clear: [{ s: '발타자르 (메이지)', t: '기록에 이렇게 적혀 있지. 코어를 부순 자는 적이 아니라, 코어를 지키던 서머너였다고.' }] },
-      { id: 'stage_12', goals: [{ t: '상성이 유리한 공격 5번 하기', k: 'good', min: 5 }, { t: '마정석 6개를 동시에 차지하기', k: 'crystals', min: 6 }], lesson: { t: '배운 것 모두 쓰기', tip: '마정석, 길목, 높이, 상성, 방향, 유지비를 모두 살펴야 하는 넓은 전장입니다. 서두르지 말고 마정석을 늘리며 전진하세요.', say: '지금까지 배운 걸 전부 보여 줄게. 하나씩, 침착하게.' }, part: 2, title: '최종장. 거울 속의 서머너', mapId: 'glacial_cave', bossId: 'summoner', reward: 250, size: 'XL', shapes: ['hourglass', 'isles', 'zigzag'], foe: { lv: 0.45, hp: -1, mp: 0, units: 0 },
+      { id: 'stage_12', goals: [{ t: '상성이 유리한 공격 5번 하기', k: 'good', min: 5 }, { t: '마정석 6개를 동시에 차지하기', k: 'crystals', min: 6 }], lesson: { t: '배운 것 모두 쓰기', tip: '마정석, 길목, 높이, 상성, 방향, 유지비를 모두 살펴야 하는 넓은 전장입니다. 서두르지 말고 마정석을 늘리며 전진하세요.', say: '지금까지 배운 걸 전부 보여 줄게. 하나씩, 침착하게.' }, part: 2, title: '최종장. 거울 속의 서머너', mapId: 'glacial_cave', bossId: 'summoner', reward: 250, size: 'XL', shapes: ['hourglass', 'isles', 'zigzag'], foe: { lv: 0.35, hp: -4, mp: 0, units: 0 },
         opening: [{ s: '그림자 엘라', t: '하나로 이어진 세계는 언젠가 다시 부서져. 그럴 바엔 처음부터 조각으로 두는 게 나아.' }, { s: '그림자 엘라', t: '네가 옳다고 믿는다면, 네 정령들로 증명해 봐.' }],
         clear: [{ s: '그림자 엘라', t: '부서져도… 다시 이을 수 있다는 거구나.' }, { s: '내레이션', t: '마지막 조각이 제자리를 찾았다. 에테르 코어는 이제 한 사람이 아니라, 모두의 손으로 지켜진다.' }] }
     ];
@@ -789,7 +789,7 @@
       ranger:   ['..eeee..','.egegge.','.eskksw.','..nnnn..','.neeeen.','ynenneny','.keeeek.','.kn..nk.','.kk..kk.'],
       assassin: ['..kkkk..','.kddddk.','.kprrpk.','..kddk..','.lppppw.','kdkddkdk','.kddddk.','.kd..dk.','.kk..kk.'],
       eclipse:  ['.yy..pp.','yykppkpp','.kskksw.','.gpyypg.','kpbyybpk','kppggppk','.kppppk.','.kp..pk.','.ky..yk.'],
-      goblin:   ['..eeee..','.eekeee.','.eskkse.','..nnnn..','.neeenn.','k.nenn.k','.keeee..','.ke..ek.','.kk..kk.'],
+      gnome:    ['...nn...','..nnnn..','.nnggnn.','.wskksw.','..wwww..','leewwwee','.neggen.','.ee..ee.','.nn..nn.'],
       golem:    ['.dddddd.','dldggdld','dldkkdld','dddddddd','dlleelld','kddddddk','kdl..ldk','.kd..dk.','.kk..kk.'],
       nix:      ['..cccc..','.ctwwtc.','.cskksc.','..cttc..','.ctccwc.','c.cccc.c','..cttc..','..c..c..','.tt..tt.'],
       undine:   ['..wwww..','.wtcctw.','.tskkst.','..wccw..','ctwccwtc','.tcccc..','..cctc..','...cc...','..tttt..'],
@@ -821,7 +821,9 @@
         kai:       './assets/sprites/kai.webp',
         solaris:   './assets/sprites/solaris.webp',
         // Summons (8)
-        goblin:    './assets/sprites/goblin.webp',
+        gnome:     './assets/sprites/gnome.webp',
+        gnome_move:   './assets/sprites/gnome_move.webp',   // 이동 자세
+        gnome_attack: './assets/sprites/gnome_attack.webp', // 공격 자세
         golem:     './assets/sprites/golem.webp',
         nyx:       './assets/sprites/nyx.webp',
         undine:    './assets/sprites/undine.webp',
@@ -865,7 +867,7 @@
     };
 
     // 원본 그림이 왼쪽을 보는 캐릭터(진행 방향에 맞게 좌우 반전할 때 사용)
-    const LEFT_FACING = new Set(['ella', 'nox', 'kai', 'solaris', 'goblin', 'golem', 'nyx', 'undine', 'imp', 'ifrit', 'harpy']);
+    const LEFT_FACING = new Set(['ella', 'nox', 'kai', 'solaris', 'gnome', 'golem', 'nyx', 'undine', 'imp', 'ifrit', 'harpy']);
 
     const SpriteManager = {
       images: { sprites: {}, backgrounds: {}, tileSheets: {} },
@@ -1321,10 +1323,14 @@
       return best;
     }
     const STARVE_ATK = 0.75; // 마나 고갈: MP가 모자란 라운드 동안 소환수 공격력
+    // 마정석 공명(노움): 마정석 위에 있으면 방어 +2, 유지비 0
+    const RESONANCE_DEF = 2;
+    const onResonance = u => { if (!SUMMON_DEFS.some(d => d.id === u.defId && d.resonance)) return false; const t = state.map.get(hexKey(u.q, u.r)); return !!(t && t.isCrystal); };
     function getEffectiveStat(u, stat) {
       let v = u[stat] || 0;
       for (const e of (u.effects || [])) if (e.stat === stat) v += e.value;
       if (stat === 'atk' && !u.isMaster && state.starved[u.team]) v = Math.max(1, Math.round(v * STARVE_ATK));
+      if (stat === 'def' && onResonance(u)) v += RESONANCE_DEF;
       return Math.max(0, v);
     }
     function getNeighbors(q, r) {
@@ -1811,6 +1817,7 @@
       const vx = d.x - a.x, vy = d.y - a.y, len = Math.hypot(vx, vy) || 1;
       const pose = (f, z = 0) => { atk.lx = vx * f; atk.ly = vy * f; atk.hopZ = z; };
       const tween = async (n, fn) => { for (let i = 1; i <= n; i++) { fn(i / n); await sleep(16); } };
+      atk.striking = true;
       if (far) {
         await tween(5, p => pose(-0.1 * p));
         Sfx.play('shoot', el);
@@ -1839,6 +1846,7 @@
       const f0 = far ? 0.06 : 0.5;
       await tween(5, p => pose(f0 * (1 - p)));
       pose(0);
+      atk.striking = false;
     }
 
     async function performMove(u, targetTile) {
@@ -2169,7 +2177,7 @@
     const upkeepOf = d => Math.max(0, (d ? d.upkeep : 1) - (state.mapId === 'crystal_altar' ? 1 : 0));
     // 다음 라운드에 늘거나 줄어들 MP
     function mpIncome(team) {
-      return 3 + countCrystals(team) * 2 - state.units.reduce((n, u) => n + (u.hp > 0 && u.team === team && !u.isMaster ? upkeepOf(SUMMON_DEFS.find(x => x.id === u.defId)) : 0), 0);
+      return 3 + countCrystals(team) * 2 - state.units.reduce((n, u) => n + (u.hp > 0 && u.team === team && !u.isMaster && !onResonance(u) ? upkeepOf(SUMMON_DEFS.find(x => x.id === u.defId)) : 0), 0);
     }
     const mpOf = team => (team === 'player' ? state.playerMp : state.aiMp);
     const rivals = team => state.units.filter(e => e.hp > 0 && e.team !== team);
@@ -2182,66 +2190,259 @@
       return v;
     }
 
-    // 이동할 칸과 공격 대상을 점수로 비교해 선택. 마스터는 위협을 피하고, 소환수는 적 마스터를 압박
-    function planAction(u, canAttack) {
-      const foes = rivals(u.team), boss = foes.find(e => e.isMaster), here = state.map.get(hexKey(u.q, u.r));
-      const tiles = [here, ...[...getReachable(u).keys()].map(k => state.map.get(k))];
-      const me = u.isMaster ? null : masterUnit(u.team);
-      const walkers = me ? foes.filter(e => !e.isFlying && hexDist(e, me) <= e.move + e.range + 1) : [];
-      const caution = u.isMaster ? (u.hp < u.maxHp * 0.6 ? 3.2 : 1.6) : 0;
-      let best = null;
-      for (const t of tiles) {
-        const threat = u.isMaster ? foes.filter(e => hexDist(t, e) <= e.move + e.range).length : 0;
-        let base = (t.isCrystal && t.owner !== u.team ? 5 : 0) + t.height * 0.6 - (t.terrain === 'water' ? 1 : 0) - threat * caution;
-        if (!u.isMaster) {
-          base -= hexDist(t, boss) * 0.7;
-          // 마스터를 노리는 지상 적의 길목을 막음(ZOC 활용)
-          if (me && walkers.some(e => hexDist(e, t) + hexDist(t, me) === hexDist(e, me))) base += u.def >= 6 ? 2.2 : 1;
-        }
-        else if (!threat) base -= Math.min(6, ...state.tiles.filter(x => x.isCrystal && x.owner !== u.team).map(x => hexDist(x, t))) * 0.4 + hexDist(t, boss) * 0.12;
-        let opt = { tile: t, target: null, v: base };
-        if (canAttack) asIfAt(u, t, () => {
-          for (const e of foes) {
-            if (hexDist(u, e) > getAttackRange(u)) continue;
-            const { dmg: d, ko, back } = forecast(u, e);
-            const v = base + Math.min(d, e.hp) * (e.isMaster ? 1.6 : 1) + (ko ? (e.isMaster ? 1000 : 6) : 0) - back * (u.isMaster ? 1.6 : 0.8) - (back >= u.hp ? (u.isMaster ? 1000 : 5) : 0);
-            if (v > opt.v) opt = { tile: t, target: e, v };
+    // ============================================================
+    // 6-1. AI 의사결정: 점수 = 기대 보상(피해·처치·점령·자리) - 위험(위협 맵)
+    // ============================================================
+    const AI_W = {
+      dmg: 1, bossDmg: 3.1,            // 준 피해 1당
+      kill: 10, killBoss: 1000,        // 킬각 보너스
+      softKill: 3.5,                     // 남은 체력 비율만큼 깎았을 때(집중 공격 유도)
+      holder: 2.5, nemesis: 2,         // 마정석을 밟은 적 / 우리 주력·마스터를 상성으로 이기는 적
+      counter: 0.6, counterBoss: 1.8,  // 받을 반격 1당 (소환수 / 마스터)
+      threat: 0.15, heavy: 0.8, deadly: 2, heavyRatio: 0.7,          // 소환수의 위협 노출
+      bossThreat: 0.95, bossHeavy: 8, bossDeadly: 60,              // 마스터의 위협 노출
+      capture: 8.5, opening: 5, openingTurns: 2, toCrystal: 0.9,    // 점령, 초반 점령, 마정석까지 거리
+      height: 0.8, water: 1, cover: 0.6,                           // 고지대, 물, 등 뒤가 막힌 자리
+      approach: 1.15, guard: 1, guardTank: 2.2,                     // 적 마스터로 전진, 길목 막기
+      knockCrystal: 3, knockAway: 1.5, wait: 0.6,                  // 마정석에서 밀어내기, 아군 마스터에게서 떼어내기, 대기
+      hold: 5,                                                     // 노움이 마정석 위에서 버티기
+      sumCost: 0.85, sumTight: 0.4, sumTop: 3.3, sumRest: 2       // 소환: 비싼 정령 선호, 여유 없을 때, 가장 위협적인 적/나머지 적과의 상성
+    };
+    // 성격: 위 가중치에 곱하는 배율. horizon=유지비를 몇 라운드 앞까지 따질지
+    const AI_STYLES = {
+      assault: { name: '공격형',     attack: 1.25, threat: 0.75, bossThreat: 0.75, capture: 0.9, approach: 1.35, horizon: 2, cheap: 0 },
+      economy: { name: '경제·점령형', attack: 0.95, threat: 1,    bossThreat: 1.1,  capture: 1.5, approach: 0.85, horizon: 4, cheap: 1 },
+      guard:   { name: '수비형',     attack: 1,    threat: 1.1,  bossThreat: 0.9,  capture: 1.1, approach: 0.7,  horizon: 3, cheap: 0, guard: 1.6 },
+      kite:    { name: '거리재기형',  attack: 1.05, threat: 1.25, bossThreat: 1.3,  capture: 1,   approach: 0.8,  horizon: 3, cheap: 0 }
+    };
+    const AI_STYLE_OF = { warlord: 'guard', paladin: 'guard', summoner: 'economy', thief: 'economy', eclipse: 'economy', mage: 'kite', ranger: 'kite', assassin: 'assault' };
+    const styleOf = team => AI_STYLES[AI_STYLE_OF[team === 'ai' ? state.aiMasterId : state.playerMasterId]] || AI_STYLES.economy;
+    const AI_DEBUG = new URLSearchParams(location.search).has('ai');
+    let aiTrace = null;
+
+    // 계산이 길어지면 한 프레임 쉬어 화면이 멈추지 않게 함
+    function makeBudget(ms = 5) {
+      let t0 = performance.now(), used = 0;
+      return {
+        async rest() { const d = performance.now() - t0; if (d > ms) { used += d; await sleep(0); t0 = performance.now(); } },
+        total: () => used + performance.now() - t0
+      };
+    }
+
+    // 위협 맵: 적마다 "다음 차례에 때릴 수 있는 칸 → 가장 유리한(높은) 공격 위치"를 한 번만 계산
+    async function buildThreat(team, budget) {
+      const list = [];
+      for (const foe of rivals(team)) {
+        const from = new Map(), here = state.map.get(hexKey(foe.q, foe.r));
+        for (const t of [here, ...[...getReachable(foe).keys()].map(k => state.map.get(k))]) {
+          const range = asIfAt(foe, t, () => getAttackRange(foe));
+          for (let dq = -range; dq <= range; dq++) for (let dr = Math.max(-range, -dq - range); dr <= Math.min(range, -dq + range); dr++) {
+            if (!dq && !dr) continue;
+            const k = hexKey(t.q + dq, t.r + dr);
+            if (!state.map.has(k)) continue;
+            const old = from.get(k);
+            if (!old || t.height > old.height) from.set(k, t);
           }
-        });
-        if (!best || opt.v > best.v) best = opt;
+        }
+        list.push({ foe, from });
+        await budget.rest();
+      }
+      return { list, memo: new Map() };
+    }
+    // u가 t에 서면 다음 차례에 받을 피해. raw=모두 맞을 때, exp=뒤로 갈수록 덜 맞는다고 본 기대값
+    function threatAt(threat, u, t, dead = null) {
+      const key = u.id + '|' + hexKey(t.q, t.r);
+      let hits = threat.memo.get(key);
+      if (!hits) {
+        hits = [];
+        for (const { foe, from } of threat.list) {
+          const a = from.get(hexKey(t.q, t.r));
+          if (!a || foe.hp <= 0) continue;
+          const face = u.facing;
+          const d = asIfAt(u, t, () => asIfAt(foe, a, () => { u.facing = getDirIndex(u, foe); return calcDamage(foe, u).dmg; }));
+          u.facing = face;
+          hits.push({ id: foe.id, d });
+        }
+        hits.sort((x, y) => y.d - x.d);
+        threat.memo.set(key, hits);
+      }
+      let raw = 0, exp = 0, w = 1;
+      for (const h of hits) { if (dead && h.id === dead.id) continue; raw += h.d; exp += h.d * w; w *= 0.65; }
+      return { raw, exp };
+    }
+
+    // 전력 비교(1=비슷). 앞서거나 판이 길어지면 과감해져서 서로 기다리기만 하는 상황을 막음
+    function boldness(team) {
+      const power = t => state.units.reduce((s, u) => s + (u.hp > 0 && u.team === t ? u.hp * (u.atk + u.def * 0.5) : 0), 0);
+      const mine = power(team), theirs = power(team === 'ai' ? 'player' : 'ai') || 1;
+      return Math.max(0.7, Math.min(2.2, Math.sqrt(mine / theirs))) + Math.max(0, state.turn - 7) * 0.07;
+    }
+
+    // 이동할 칸과 공격 대상을 함께 고름
+    async function planAction(u, canAttack, threat, budget) {
+      const W = AI_W, S = styleOf(u.team), foes = rivals(u.team), boss = foes.find(e => e.isMaster), here = state.map.get(hexKey(u.q, u.r));
+      const tiles = [here, ...(u.hasMoved ? [] : [...getReachable(u).keys()].map(k => state.map.get(k)))];
+      const allies = state.units.filter(a => a.hp > 0 && a.team === u.team && a !== u), me = u.isMaster ? null : masterUnit(u.team);
+      const walkers = me ? foes.filter(e => !e.isFlying && hexDist(e, me) <= e.move + e.range + 1) : [];
+      const bold = boldness(u.team), early = state.turn <= W.openingTurns;
+      // 다른 아군이 더 가까운 마정석은 맡겨 두고 겹치지 않게 나눠 감
+      const open = state.tiles.filter(t => t.isCrystal && t.owner !== u.team);
+      const mine = open.filter(c => !allies.some(a => !a.isMaster && hexDist(a, c) < hexDist(u, c)));
+      const goals = mine.length ? mine : (early ? open : []);
+      const prime = [...allies, u].sort((a, b) => (b.isMaster - a.isMaster) || b.atk * b.maxHp - a.atk * a.maxHp).slice(0, 3);
+
+      const danger = (t, dead) => {
+        const { raw, exp } = threatAt(threat, u, t, dead);
+        if (!raw) return 0;
+        const deadly = raw >= u.hp, heavy = raw >= u.hp * W.heavyRatio;
+        if (u.isMaster) return (exp * W.bossThreat + (deadly ? W.bossDeadly : heavy ? W.bossHeavy : 0)) * S.bossThreat;
+        // 적을 확실히 처치하는 돌격은 큰 감점을 면제
+        return (exp * W.threat + (dead ? 0 : deadly ? W.deadly : heavy ? W.heavy : 0)) * S.threat / bold;
+      };
+      const place = t => {
+        let v = t.height * W.height * (u.range > 1 ? 1.5 : 1) - (t.terrain === 'water' && !u.isFlying ? W.water : 0);
+        if (t.isCrystal && t.owner !== u.team) v += (W.capture + (early && !t.owner ? W.opening : 0)) * S.capture;
+        if (goals.length) v -= Math.min(9, ...goals.map(c => hexDist(c, t))) * W.toCrystal * S.capture * (early ? 1.6 : 1) * (u.isMaster ? 0.6 : 1);
+        if (t.isCrystal && u.defId === 'gnome') v += W.hold;
+        if (u.isMaster) v -= hexDist(t, boss) * 0.1;
+        else {
+          v -= hexDist(t, boss) * W.approach * S.approach * Math.min(1.5, bold);
+          if (walkers.some(e => hexDist(e, t) + hexDist(t, me) === hexDist(e, me))) v += (u.def >= 6 ? W.guardTank : W.guard) * (S.guard || 1);
+        }
+        // 가까운 적을 바라봤을 때 등 뒤가 벽·절벽·아군이면 후면 공격을 받지 않음
+        const near = foes.reduce((a, b) => (hexDist(t, b) < hexDist(t, a) ? b : a));
+        if (hexDist(t, near) <= near.move + near.range + 1) {
+          const b = HEX_DIRS[(getDirIndex(t, near) + 3) % 6], bt = state.map.get(hexKey(t.q + b.q, t.r + b.r));
+          if (!bt || bt.terrain === 'pillar' || allies.some(a => a.q === bt.q && a.r === bt.r)) v += W.cover;
+        }
+        return v;
+      };
+      const strikeValue = e => { // u가 지금 놓인 칸에서 e를 때릴 때의 이득
+        const f = forecast(u, e), et = state.map.get(hexKey(e.q, e.r));
+        let v = (Math.min(f.dmg, e.hp) * (e.isMaster ? W.bossDmg : W.dmg) + Math.min(1, f.dmg / e.hp) * W.softKill) * S.attack;
+        if (f.ko) v += e.isMaster ? W.killBoss : W.kill;
+        if (et && et.isCrystal) v += W.holder;
+        if (e.element && e.element !== 'none' && prime.some(a => ELEMENTS[e.element].beats === a.element)) v += W.nemesis;
+        if (u.knockback && !f.ko) {
+          const k = knockbackResult(u, e);
+          if (k.type === 'push') {
+            if (et && et.isCrystal) v += W.knockCrystal;
+            if (me && hexDist(e, me) <= e.move + e.range + 1 && hexDist(k.next, me) > hexDist(e, me)) v += W.knockAway;
+          }
+        }
+        v -= f.back * (u.isMaster ? W.counterBoss : W.counter);
+        if (f.backKo) v -= u.isMaster ? W.killBoss : W.kill * 0.6;
+        return { v, ko: f.ko };
+      };
+
+      const spots = [];
+      for (const t of tiles) { spots.push({ t, p: place(t), d: danger(t, null) }); await budget.rest(); }
+      let best = null;
+      const offer = o => { if (!best || o.v > best.v) best = o; };
+      for (const s of spots) {
+        const idle = !(s.t.isCrystal && s.t.owner !== u.team);
+        // 때리지도 점령하지도 못하면 사거리 밖을 더 선호하고, 제자리 대기는 차례가 빨리 돌아오는 이점이 있음
+        offer({ tile: s.t, target: null, v: s.p - s.d * (idle ? 1.35 : 1) + (s.t === here && idle && !s.d ? W.wait : 0), danger: s.d });
+      }
+      if (canAttack) for (const s of spots) {
+        const hits = asIfAt(u, s.t, () => foes.filter(e => hexDist(u, e) <= getAttackRange(u)).map(e => ({ e, ...strikeValue(e) })));
+        for (const h of hits) {
+          const dead = h.ko ? h.e : null, d = dead ? danger(s.t, dead) : s.d;
+          offer({ tile: s.t, target: h.e, v: h.v + s.p - d, danger: d });
+          if (s.t === here && !u.hasMoved) for (const r of spots) { // 제자리에서 때린 뒤 물러나기
+            if (r === s) continue;
+            const rd = dead ? danger(r.t, dead) : r.d;
+            offer({ tile: here, target: h.e, retreat: true, v: h.v + r.p - rd - 0.5, danger: rd });
+          }
+        }
+        await budget.rest();
       }
       return best;
     }
 
+    // 차례를 마칠 때: 위협적인 적이 정면에 오도록(후면·측면 추가 피해가 가장 적도록) 방향을 정함
+    function chooseFacing(u, threat) {
+      const foes = rivals(u.team), here = state.map.get(hexKey(u.q, u.r));
+      if (u.hp <= 0 || !foes.length || !here) return;
+      const w = [];
+      for (const { foe, from } of threat.list) {
+        if (foe.hp <= 0) continue;
+        const reach = from.has(hexKey(u.q, u.r));
+        if (reach) w.push({ dir: getDirIndex(u, foe), v: calcDamage(foe, u).dmg / Math.max(1, hexDist(u, foe)) });
+      }
+      if (!w.length) { const n = foes.reduce((a, b) => (hexDist(u, b) < hexDist(u, a) ? b : a)); w.push({ dir: getDirIndex(u, n), v: 1 }); }
+      const mult = [0, 0.02, 0.15, 0.3]; // 정면·비스듬·측면·후면
+      let best = u.facing, bc = Infinity;
+      for (let d = 0; d < 6; d++) {
+        const c = w.reduce((s, x) => { const k = Math.abs(x.dir - d); return s + x.v * mult[Math.min(k, 6 - k)]; }, 0);
+        if (c < bc - 1e-9) { bc = c; best = d; }
+      }
+      u.facing = best;
+    }
+
+    // 카운터 소환: 가장 위협적인 적을 상성으로 이기는 정령을, 유지비 안전선 안에서 고름
+    function planSummon(u, threat) {
+      const team = u.team, S = styleOf(team), foes = rivals(team), kids = state.units.filter(a => a.hp > 0 && a.team === team && !a.isMaster);
+      const slots = getSummonableTiles(team), mp = mpOf(team), income = mpIncome(team);
+      if (!slots.length || kids.length > 5) return null;
+      const menace = e => e.hp * (e.atk + 2) / (3 + hexDist(e, u)); // 강하고 가까울수록 위협
+      const ranked = foes.filter(e => e.element && e.element !== 'none').sort((a, b) => menace(b) - menace(a));
+      const open = state.tiles.filter(t => t.isCrystal && t.owner !== team), tight = income <= 1;
+      let best = null;
+      for (const d of SUMMON_DEFS) {
+        const left = mp - summonCost(team, d), net = income - upkeepOf(d);
+        if (left < 0 || (kids.length >= 2 && left + net * S.horizon < 0)) continue; // 유지비 안전선
+        let v = d.cost * (tight ? AI_W.sumTight : AI_W.sumCost) + Math.random() * 1.2;
+        ranked.forEach((e, i) => {
+          const w = i === 0 ? AI_W.sumTop : AI_W.sumRest;
+          if (ELEMENTS[d.element].beats === e.element) v += w;
+          else if (ELEMENTS[e.element].beats === d.element) v -= w * 0.7;
+        });
+        if (open.length && (state.turn <= 3 || tight || S.cheap)) v += (d.isFlying ? 2 : 0) + (d.resonance ? 2 : 0) + (d.cost <= 6 ? 1.5 : 0); // 점령용
+        if (!best || v > best.v) best = { d, v };
+      }
+      if (!best) return null;
+      const boss = foes.find(e => e.isMaster), d = best.d;
+      const spot = t => (t.isCrystal && t.owner !== team ? 6 : 0) + t.height * 0.5 - hexDist(t, boss) * (d.range > 1 ? 0.2 : 0.8)
+        - threat.list.filter(x => x.from.has(hexKey(t.q, t.r))).length * (d.def >= 6 ? 0.2 : 0.9);
+      return { def: d, tile: slots.reduce((a, b) => (spot(b) > spot(a) ? b : a)) };
+    }
+
     // 마스터 스킬을 쓸 가치가 있으면 대상 칸을 돌려줌 (null=사용 안 함)
-    function planSkill(u) {
+    function planSkill(u, threat) {
       const sk = SKILL_REGISTRY[u.skillId];
-      if (!sk || (u.cooldowns[sk.id] || 0) > 0 || mpOf(u.team) < sk.mpCost) return null;
+      if (!sk || u.hasActed || (u.cooldowns[sk.id] || 0) > 0 || mpOf(u.team) < sk.mpCost) return null;
       const foes = rivals(u.team), allies = state.units.filter(a => a.hp > 0 && a.team === u.team);
       const here = state.map.get(hexKey(u.q, u.r)), near = n => foes.some(e => hexDist(u, e) <= n);
-      const inRange = foes.filter(e => hexDist(u, e) <= sk.range).sort((a, b) => b.isMaster - a.isMaster || a.hp - b.hp);
-      const at = x => x && state.map.get(hexKey(x.q, x.r));
+      const inRange = foes.filter(e => hexDist(u, e) <= sk.range), at = x => x && state.map.get(hexKey(x.q, x.r));
+      const top = (list, val, min) => { let b = null, bv = min; for (const x of list) { const v = val(x); if (v > bv) { bv = v; b = x; } } return b; };
       switch (sk.id) {
-        case 'aether_resonance': return near(2) ? null : here;
-        case 'iron_cry': return near(3) && !near(1) ? here : null;
-        case 'healing_light': return at(allies.filter(a => hexDist(u, a) <= 2 && a.maxHp - a.hp >= 6).sort((a, b) => b.isMaster - a.isMaster)[0]) || null;
-        case 'arcane_nova': {
-          const opts = state.tiles.filter(t => hexDist(u, t) <= sk.range)
-            .map(t => ({ t, v: foes.filter(e => hexDist(t, e) <= 1).reduce((s, e) => s + 1 + (e.hp <= 5 ? 2 : 0) + (e.isMaster ? 1 : 0), 0) })).sort((a, b) => b.v - a.v);
-          return opts[0] && opts[0].v >= 2 ? opts[0].t : null;
-        }
-        case 'piercing_arrow': return at(inRange[0]) || null;
-        case 'backstab_ambush': return at(inRange.find(e => e.hp <= 10 || (e.isMaster && u.hp > u.maxHp * 0.5))) || null;
-        case 'shadow_leap': { // 위험할 때 안전한 칸으로 도약
-          if (u.hp > u.maxHp * 0.5 || !near(2)) return null;
-          const risk = t => foes.filter(e => hexDist(t, e) <= e.move + e.range).length;
-          const t = state.tiles.filter(x => hexDist(u, x) <= sk.range && x.terrain !== 'pillar' && !getUnitAt(x.q, x.r)).sort((a, b) => risk(a) - risk(b))[0];
-          return t && risk(t) < risk(here) ? t : null;
+        case 'aether_resonance': return near(1) ? null : here;
+        case 'iron_cry': return near(3) && allies.filter(a => hexDist(u, a) <= 2 && threatAt(threat, a, at(a)).raw > 0).length >= 2 ? here : null;
+        case 'healing_light': return at(top(allies.filter(a => hexDist(u, a) <= 2), a => Math.min(7, a.maxHp - a.hp) + (a.isMaster ? 2 : 0) + (threatAt(threat, a, at(a)).raw >= a.hp ? 3 : 0), 5.5)) || null;
+        case 'arcane_nova':
+          return top(state.tiles.filter(t => hexDist(u, t) <= sk.range), t => foes.reduce((s, e) => s + (hexDist(t, e) <= 1 ? 1 + (e.hp <= 5 ? 1.5 : 0) + (e.isMaster ? (e.hp <= 5 ? 50 : 1) : 0) : 0), 0), 1.9);
+        case 'piercing_arrow':
+          return at(top(inRange, e => { const f = forecast(u, e, { ignoreCounter: true, defIgnore: 0.5 }); return f.dmg * (e.isMaster ? 1.6 : 1) + (f.ko ? (e.isMaster ? 1000 : 12) : 0); }, 3)) || null;
+        case 'backstab_ambush':
+          return at(top(inRange, e => {
+            const b = HEX_DIRS[(e.facing + 3) % 6], t = state.map.get(hexKey(e.q + b.q, e.r + b.r));
+            if (!t || t.terrain === 'pillar' || (getUnitAt(t.q, t.r) && getUnitAt(t.q, t.r) !== u)) return 0;
+            const f = asIfAt(u, t, () => forecast(u, e, { forceBackstab: true }));
+            if (f.ko && e.isMaster) return 1000;
+            const after = threatAt(threat, u, t, f.ko ? e : null).raw + f.back;
+            return after >= u.hp ? 0 : f.dmg * (e.isMaster ? 1.7 : 1) + (f.ko ? 10 : 0) - after * 0.5;
+          }, 5)) || null;
+        case 'shadow_leap': { // 위험하면 안전한 칸으로, 안전하면 마정석으로 도약
+          const spots = state.tiles.filter(x => hexDist(u, x) <= sk.range && x.terrain !== 'pillar' && !getUnitAt(x.q, x.r));
+          const risk = t => threatAt(threat, u, t).raw, now = risk(here);
+          if (now >= u.hp * 0.5) { const s = spots.reduce((a, b) => (risk(b) < risk(a) ? b : a), here); return s !== here && risk(s) < now * 0.6 ? s : null; }
+          return top(spots, t => (t.isCrystal && t.owner !== u.team && risk(t) < u.hp * 0.4 ? 5 - risk(t) * 0.3 : 0), 1.5);
         }
         case 'eclipse_shift': {
           const good = state.timeOfDay === 'day' ? ['water', 'earth'] : ['fire', 'air'];
-          const sum = allies.reduce((s, a) => s + (good.includes(a.element) ? 1 : a.element === 'none' ? 0 : -1), 0);
-          return sum >= 1 && mpOf(u.team) >= 12 ? here : null;
+          const sum = (list) => list.reduce((s, a) => s + (good.includes(a.element) ? 1 : a.element === 'none' ? 0 : -1), 0);
+          return sum(allies) - sum(foes) >= 1 && mpOf(u.team) >= sk.mpCost + 3 ? here : null;
         }
         default: return null;
       }
@@ -2250,45 +2451,13 @@
     // 한 유닛의 차례를 자동으로 진행 (smart=false면 가까운 적에게 돌진하는 단순 행동)
     async function playUnit(u, smart, stale) {
       const team = u.team, col = team === 'ai' ? '#f87171' : '#34d399';
+      if (smart) return playSmart(u, stale, col);
       if (u.isMaster) {
-        for (let i = 0; i < (smart ? 3 : 1); i++) {
-          const foeT = masterUnit(team === 'ai' ? 'player' : 'ai');
-          const slots = getSummonableTiles(team).sort((a, b) => hexDist(a, foeT) - hexDist(b, foeT));
-          // 유지비를 감당할 수 있을 때만 소환(똑똑할수록 멀리 내다봄)
-          const income = mpIncome(team), kids = state.units.filter(a => a.hp > 0 && a.team === team && !a.isMaster).length;
-          const can = SUMMON_DEFS.filter(d => {
-            const left = mpOf(team) - summonCost(team, d);
-            return left >= 0 && (kids < 2 || left + (income - upkeepOf(d)) * (smart ? 3 : 1) >= 0);
-          });
-          const mine = state.units.filter(a => a.hp > 0 && a.team === team).length;
-          if (!slots.length || !can.length || mine > 6) break;
-          const counter = d => rivals(team).filter(e => ELEMENTS[d.element].beats === e.element).length * 2;
-          const pick = smart ? can.map(d => ({ d, v: d.cost + counter(d) + Math.random() * 4 })).sort((a, b) => b.v - a.v)[0].d : can[Math.floor(Math.random() * can.length)];
-          skillCtx.gainMp(team, -summonCost(team, pick));
-          spawnSummon(pick, team, slots[0].q, slots[0].r, u.facing);
-          updateHUD();
-          skillFx('summon', slots[0].q, slots[0].r, pick.element); addFloat(slots[0].q, slots[0].r, '소환!', col);
-          await sleep(240);
-          if (stale()) return;
-        }
-        const goal = smart ? planSkill(u) : null;
-        if (goal) {
-          const sk = SKILL_REGISTRY[u.skillId];
-          state.lastAttack = null;
-          if (sk.execute(u, goal, skillCtx)) {
-            addFloat(u.q, u.r, sk.name, '#c084fc', 30);
-            finishSkill(u, sk);
-            await state.lastAttack;
-            await sleep(260);
-            if (stale() || state.gameOver || u.hp <= 0) return;
-          }
-        }
-      }
-      if (smart) {
-        const p = planAction(u, !u.hasActed);
-        if (p.tile.q !== u.q || p.tile.r !== u.r) { await performMove(u, p.tile); if (stale()) return; }
-        if (p.target && p.target.hp > 0) await performAttack(u, p.target);
-        return;
+        const foeT = masterUnit(team === 'ai' ? 'player' : 'ai'), income = mpIncome(team);
+        const slots = getSummonableTiles(team).sort((a, b) => hexDist(a, foeT) - hexDist(b, foeT));
+        const mine = state.units.filter(a => a.hp > 0 && a.team === team).length;
+        const can = SUMMON_DEFS.filter(d => { const left = mpOf(team) - summonCost(team, d); return left >= 0 && (mine < 3 || left + income - upkeepOf(d) >= 0); });
+        if (slots.length && can.length && mine <= 6) { await aiSummon(u, can[Math.floor(Math.random() * can.length)], slots[0], col); if (stale()) return; }
       }
       const foes = rivals(team).sort((a, b) => hexDist(u, a) - hexDist(u, b));
       let tile = null, dist = hexDist(u, foes[0]);
@@ -2299,6 +2468,67 @@
       if (tile) { await performMove(u, tile); if (stale()) return; }
       foes.sort((a, b) => hexDist(u, a) - hexDist(u, b)); // 이동 후 가장 가까운 적
       if (hexDist(u, foes[0]) <= getAttackRange(u)) await performAttack(u, foes[0]);
+    }
+    async function aiSummon(u, def, tile, col) {
+      skillCtx.gainMp(u.team, -summonCost(u.team, def));
+      spawnSummon(def, u.team, tile.q, tile.r, u.facing);
+      updateHUD();
+      skillFx('summon', tile.q, tile.r, def.element); addFloat(tile.q, tile.r, '소환!', col);
+      await sleep(240);
+    }
+    async function playSmart(u, stale, col) {
+      const budget = makeBudget(), over = () => stale() || state.gameOver || u.hp <= 0;
+      let threat = await buildThreat(u.team, budget);
+      if (u.isMaster) {
+        for (let i = 0; i < 3; i++) {
+          const s = planSummon(u, threat);
+          if (!s) break;
+          await aiSummon(u, s.def, s.tile, col);
+          if (stale()) return;
+          threat = await buildThreat(u.team, budget); // 새 소환수가 길을 막으므로 다시 계산
+        }
+        const goal = planSkill(u, threat), sk = SKILL_REGISTRY[u.skillId];
+        if (goal) {
+          state.lastAttack = null;
+          if (sk.execute(u, goal, skillCtx)) {
+            addFloat(u.q, u.r, sk.name, '#c084fc', 30);
+            finishSkill(u, sk);
+            await state.lastAttack;
+            await sleep(260);
+            if (over()) return;
+            threat = await buildThreat(u.team, budget);
+          }
+        }
+      }
+      let p = await planAction(u, !u.hasActed, threat, budget);
+      if (over()) return;
+      if (AI_DEBUG) aiTrace = { u, threat, text: `${u.name} [${styleOf(u.team).name}] ${p.target ? `${p.target.name} 공격${p.retreat ? ' 후 후퇴' : ''}` : p.tile.q === u.q && p.tile.r === u.r ? '대기' : '이동'} · 점수 ${p.v.toFixed(1)} · 위험 ${p.danger.toFixed(1)} · 계산 ${budget.total().toFixed(1)}ms` };
+      if (AI_DEBUG) console.log(`[AI] R${state.turn} ${aiTrace.text}`);
+      const go = async t => { if (t.q !== u.q || t.r !== u.r) await performMove(u, t); };
+      await go(p.tile);
+      if (over()) return;
+      if (p.target && p.target.hp > 0) {
+        await performAttack(u, p.target);
+        if (over()) return;
+        if (p.retreat && !u.hasMoved) {
+          state.isBusy = true;
+          threat = await buildThreat(u.team, budget);
+          p = await planAction(u, false, threat, budget);
+          if (over()) return;
+          await go(p.tile);
+          if (over()) return;
+        }
+      }
+      chooseFacing(u, threat);
+    }
+    // 주소 끝에 ?ai 를 붙이면 AI가 본 위협 맵과 판단 근거를 표시
+    function drawAiDebug() {
+      if (!aiTrace || !state.tiles.length) return;
+      const seen = new Map();
+      for (const { foe, from } of aiTrace.threat.list) if (foe.hp > 0) for (const k of from.keys()) seen.set(k, (seen.get(k) || 0) + 1);
+      ctx.save(); ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+      for (const [k, n] of seen) { const t = state.map.get(k); if (!t) continue; const p = hexToPixel(t.q, t.r, t.height); ctx.fillStyle = `rgba(220,38,38,${Math.min(0.55, 0.16 * n)})`; ctx.beginPath(); ctx.ellipse(p.x, p.y, hexSize * 0.7, hexSize * 0.7 * ISO_Y, 0, 0, Math.PI * 2); ctx.fill(); }
+      ctx.restore();
     }
 
     async function runAiUnit(u) {
@@ -2643,10 +2873,11 @@
       ctx.restore();
 
       // 픽셀 스프라이트 (외부 PNG 우선 -> 내장 픽셀아트 폴백)
-      const spriteKey = u.isMaster ? (u.classId || 'warlord') : (u.defId || 'goblin');
+      const spriteKey = u.isMaster ? (u.classId || 'warlord') : (u.defId || 'gnome');
       const vf = viewDir(u.facing), flipX = vf === 2 || vf === 3 || vf === 4;
       const pxScale = Math.max(2.4, Math.min(4.0, hexSize * 0.11));
-      const extSprite = SpriteManager.get('sprites', spriteKey);
+      const pose = u.striking ? '_attack' : (u.animActive && Math.floor(state.animTime * 9) % 2 ? '_move' : '');
+      const extSprite = (pose && SpriteManager.get('sprites', spriteKey + pose)) || SpriteManager.get('sprites', spriteKey);
       const extSize = Math.max(46, hexSize * 1.95);
       if (extSprite) {
         const size = extSize;
@@ -2755,6 +2986,7 @@
         drawUnit(u);
       }
 
+      if (AI_DEBUG) drawAiDebug();
       drawFx(frozen ? 0 : dt);
       drawForecasts();
 
@@ -2820,6 +3052,7 @@
       } else selectedInfo.textContent = '유닛을 탭해 능력치와 이동/공격 범위를 확인하세요.';
       if (state.skillTargeting) selectedInfo.textContent = `보라색 범위에서 ${SKILL_REGISTRY[state.skillTargeting].name} 대상을 탭하세요.`;
       updateCommandMenu(); updateGoals();
+      if (AI_DEBUG && aiTrace) selectedInfo.textContent = aiTrace.text;
       undoBtn.classList.toggle('hidden', !state.undo || state.isBusy || state.undo.id !== state.activeId);
       cancelModeBtn.classList.toggle('hidden', !state.summonDefId && !state.skillTargeting);
 
@@ -2907,7 +3140,8 @@
       const weak = Object.values(ELEMENTS).find(x => x.beats === d.element), day = d.element === 'fire' || d.element === 'air';
       const traits = [];
       if (d.isFlying) traits.push('🪽 <b>비행</b>: 높이, 지형, 적의 길막기를 무시하고 이동');
-      if (d.knockback) traits.push('💥 <b>넉백</b>: 때린 적을 한 칸 밀어냄. 벽이나 유닛에 부딪히면 추가 피해');
+      if (d.resonance) traits.push(`💎 <b>마정석 공명</b>: 마정석 위에 있으면 방어 +${RESONANCE_DEF}, 유지비 0`);
+      if (d.knockback) traits.push(d.id === 'gnome' ? '⛏️ <b>바위 곡괭이</b>: 때린 적을 한 칸 밀어냄. 벽이나 유닛에 부딪히면 추가 피해' : '💥 <b>넉백</b>: 때린 적을 한 칸 밀어냄. 벽이나 유닛에 부딪히면 추가 피해');
       if (d.range > 1) traits.push(`🏹 <b>원거리</b>: ${d.range}칸 밖까지 공격. 사거리 1인 적에게 반격받지 않음`);
       if (!traits.length) traits.push('특별한 능력은 없지만 적은 MP로 부를 수 있습니다');
       const foes = rivals('player').map(e => {
@@ -2963,7 +3197,7 @@
       return `<div style="color:${e.color}" class="font-black">${e.icon} ${e.name} 속성 <span class="font-medium text-slate-300">· ${time}에 피해 증가</span></div>
         <div class="text-slate-200">강함 ${ELEMENTS[e.beats].icon}${ELEMENTS[e.beats].name} <span class="text-emerald-300">+30%</span> · 약함 ${weak.icon}${weak.name} <span class="text-rose-300">-20%</span></div>`;
     }
-    const traitLine = d => [d.isFlying ? '🪽 비행: 높이·지형·적의 길막기를 무시하고 이동' : '', d.knockback ? '💥 넉백: 공격한 적을 한 칸 밀어냄' : ''].filter(Boolean).map(x => `<div class="text-amber-200">${x}</div>`).join('');
+    const traitLine = d => [d.isFlying ? '🪽 비행: 높이·지형·적의 길막기를 무시하고 이동' : '', d.resonance ? `💎 마정석 공명: 마정석 위에서 방어 +${RESONANCE_DEF}, 유지비 0` : '', d.knockback ? `${d.id === 'gnome' ? '⛏️ 바위 곡괭이' : '💥 넉백'}: 공격한 적을 한 칸 밀어냄` : ''].filter(Boolean).map(x => `<div class="text-amber-200">${x}</div>`).join('');
 
     function showUnitInfo(u) {
       const mine = u.team === 'player', cls = u.isMaster && MASTER_CLASSES.find(c => c.id === u.classId), d = !u.isMaster && SUMMON_DEFS.find(x => x.id === u.defId);
@@ -3158,7 +3392,7 @@
     const INTRO = [
       { bg: 'plains', art: [], t: '하늘에 떠 있던 대륙은\n하나의 빛으로 이어져 있었다.' },
       { bg: 'eclipse_ruins', art: ['portraits/solaris'], t: '그 빛, 에테르 코어가 부서진 날.\n대륙은 육각의 조각으로 갈라졌다.' },
-      { bg: 'crystal_altar', art: ['sprites/goblin', 'sprites/undine', 'sprites/ifrit', 'sprites/griffin'], t: '남은 것은 희미한 마정석과\n땅, 물, 불, 하늘의 정령들.' },
+      { bg: 'crystal_altar', art: ['sprites/gnome', 'sprites/undine', 'sprites/ifrit', 'sprites/griffin'], t: '남은 것은 희미한 마정석과\n땅, 물, 불, 하늘의 정령들.' },
       { bg: 'sky_spire', art: ['portraits/ella'], t: '정령을 부르는 자여.\n조각난 세계를 다시 이어라.' }
     ];
     const intro = { i: 0, timer: 0 };
@@ -3302,7 +3536,7 @@
 ├─ sprites/ (16종 투명 WebP)
 │  ├─ ella.webp, garen.webp, seraphina.webp, balthazar.webp
 │  ├─ linea.webp, nox.webp, kai.webp, solaris.webp
-│  └─ goblin.webp, golem.webp, nyx.webp, undine.webp,
+│  └─ gnome.webp(+_move, _attack), golem.webp, nyx.webp, undine.webp,
 │     imp.webp, ifrit.webp, harpy.webp, griffin.webp
 ├─ maps/ (7종 배경 WebP)
 │  └─ {plains|twin_bridges|sky_spire|canyon|
