@@ -336,7 +336,7 @@
           <div class="set-row"><div><b>자동 턴 종료</b><small>할 수 있는 행동이 없으면 차례를 넘김</small></div><button id="autoEndBtn" class="game-btn w-16 h-10 rounded-lg border text-[13px] font-black"></button></div>
           <div class="set-row"><div><b>튜토리얼</b><small>기본 조작을 5단계로 배우기</small></div><button id="startTutBtn" class="game-btn w-16 h-10 rounded-lg bg-emerald-700 border border-emerald-400/60 text-white text-[13px] font-black">시작</button></div>
           <div class="set-row"><div><b>인트로</b><small>이야기 다시 보기</small></div><button id="introBtn" class="game-btn w-16 h-10 rounded-lg bg-slate-700 border border-slate-500 text-white text-[13px] font-black">보기</button></div>
-          <div class="set-row"><div><b>그림 파일 상태</b><small>불러온 이미지 <span id="assetCountMini">0/46</span></small></div><button id="openAssetsBtn" class="game-btn w-16 h-10 rounded-lg bg-slate-700 border border-slate-500 text-white text-[13px] font-black">확인</button></div>
+          <div class="set-row"><div><b>그림 파일 상태</b><small>불러온 이미지 <span id="assetCountMini">0/47</span></small></div><button id="openAssetsBtn" class="game-btn w-16 h-10 rounded-lg bg-slate-700 border border-slate-500 text-white text-[13px] font-black">확인</button></div>
         </div>
         <div id="masterPicker"></div>
       </div></div>
@@ -857,6 +857,8 @@
     // ============================================================
     // 2-1. Stage 4: 외부 PNG 에셋 매니페스트 & SpriteManager
     // ============================================================
+    const HIT_SHEETS = ['warlord']; // 피격 3프레임(움찔·넘어짐·쓰러짐)이 있는 캐릭터
+    const HIT_POSE_MS = 420;
     const ATTACK_SHEETS = ['warlord', 'gnome', 'golem', 'imp', 'ifrit', 'griffin', 'nix', 'harpy', 'undine', 'summoner', 'paladin', 'ranger', 'thief', 'mage', 'assassin', 'eclipse'];
     const ATTACK_SCALE = { gnome: 0.885, golem: 0.82, imp: 0.88, ifrit: 0.87, griffin: 0.9, nix: 0.83, harpy: 0.92, undine: 0.98, summoner: 0.98, paladin: 0.7, ranger: 0.599, thief: 0.98, mage: 0.84, assassin: 0.75, eclipse: 0.82 }; // 공격 그림의 머리가 기본 그림보다 크게 그려진 만큼 줄임(머리 폭 기준)
     const PUNCHERS = new Set(['golem', 'ifrit', 'summoner']); // 주먹이나 마법 공격이라 베기 궤적을 그리지 않음
@@ -883,6 +885,7 @@
       },
       // 공격 3프레임(준비·타격·마무리) 띠 그림. 목록에 없는 캐릭터는 기본 그림으로 움직임만 표현
       attacks: Object.fromEntries(ATTACK_SHEETS.map(k => [k, `./assets/sprites/${k}_atk.webp`])),
+      hits: Object.fromEntries(HIT_SHEETS.map(k => [k, `./assets/sprites/${k}_hit.webp`])),
       backgrounds: {
         plains:        './assets/maps/plains_bg.webp',
         twin_bridges:  './assets/maps/twin_bridges_bg.webp',
@@ -922,12 +925,12 @@
     const LEFT_FACING = new Set(['ella', 'nox', 'kai', 'solaris', 'gnome', 'golem', 'nyx', 'undine', 'imp', 'ifrit', 'harpy']);
 
     const SpriteManager = {
-      images: { sprites: {}, attacks: {}, backgrounds: {}, tileSheets: {} },
-      status: { sprites: {}, attacks: {}, backgrounds: {}, tileSheets: {} },
+      images: { sprites: {}, attacks: {}, hits: {}, backgrounds: {}, tileSheets: {} },
+      status: { sprites: {}, attacks: {}, hits: {}, backgrounds: {}, tileSheets: {} },
       counts: { loaded: 0, fallback: 0, total: 0 },
 
       preloadAll() {
-        const groups = ['sprites', 'attacks', 'backgrounds', 'tileSheets'];
+        const groups = ['sprites', 'attacks', 'hits', 'backgrounds', 'tileSheets'];
         this.counts = { loaded: 0, fallback: 0, total: 0 };
         groups.forEach(group => {
           const dict = ASSET_MANIFEST[group];
@@ -1176,8 +1179,11 @@
           }
           ctx.restore();
         } else if (f.k === 'ghost') { // 쓰러진 유닛이 빛나며 사라짐
-          const img = SpriteManager.get('sprites', f.key), vf = viewDir(f.facing);
-          if (img) { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1 - p; drawSprite(img, f.key, f.x, f.y + 4 - p * p * 26, vf === 2 || vf === 3 || vf === 4, 1 - p * 0.25, 1 + p * 0.3, 0.35 + p * 0.65);
+          const img = SpriteManager.get('sprites', f.key), vf = viewDir(f.facing), fall = SpriteManager.get('hits', f.key);
+          if (fall) { // 넘어짐 → 쓰러져 누움 → 사라짐
+            ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, (1 - p) / 0.25);
+            drawAttackFrame(fall, f.key, f.x, f.y + 4, vf === 2 || vf === 3 || vf === 4, p < 0.17 ? 1 : 2, Math.max(0, 0.8 - p * 7), 1);
+          } else if (img) { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1 - p; drawSprite(img, f.key, f.x, f.y + 4 - p * p * 26, vf === 2 || vf === 3 || vf === 4, 1 - p * 0.25, 1 + p * 0.3, 0.35 + p * 0.65);
           }
         }
         return true;
@@ -1757,6 +1763,7 @@
     function hurt(u, amt) {
       if (u.isMaster && u.team === 'player') state.stats.masterDmg += Math.min(u.hp, amt);
       u.hp = Math.max(0, u.hp - amt);
+      u.hitUntil = performance.now() + HIT_POSE_MS; // 움찔하는 자세(연출)
       if (u.hp <= 0 && u.isMaster && u.team === 'player' && meta.equippedRelic === 'shield' && !u.relicUsed) {
         u.relicUsed = true; u.hp = 1;
         addFloat(u.q, u.r, '방패 생존!', '#38bdf8', 18);
@@ -1770,7 +1777,7 @@
           if (state.event && state.event.id === 'guard') state.event = null;
         }
         const c = unitCenter(u);
-        state.fx.push({ k: 'ghost', key: u.isMaster ? u.classId : u.defId, facing: u.facing, x: c.x, y: c.y + hexSize * 0.7, t: 0, dur: 0.75 });
+        state.fx.push({ k: 'ghost', key: u.isMaster ? u.classId : u.defId, facing: u.facing, x: c.x, y: c.y + hexSize * 0.7, t: 0, dur: SpriteManager.get('hits', u.isMaster ? u.classId : u.defId) ? 1.5 : 0.75 });
         fxBurst('spirit', c.x, c.y, 16, 1);
         addFloat(u.q, u.r, 'KO!', '#fef08a', 24, 18);
         Sfx.play('ko');
@@ -2154,6 +2161,7 @@
       }
     }
 
+    const KO_WAIT = 1300;
     function checkVictory() {
       if (state.gameOver) return true;
       const pm = state.units.find(u => u.hp > 0 && u.team === 'player' && u.isMaster);
@@ -2197,12 +2205,13 @@
       again.classList.toggle('hidden', !(following && (meta.goals[state.stageId] || []).length < gs.length));
       again.onclick = () => { resultModal.classList.add('hidden'); startBattle(state.lastBattle); };
       nb.onclick = () => { resultModal.classList.add('hidden'); if (following) openPick(stageBattle(following)); else startBattle(state.lastBattle); };
+      const battle = state.battleId, later = fn => { setTimeout(() => { if (battle === state.battleId) fn(); }, KO_WAIT); }; // 쓰러지는 모습을 보여준 뒤 결과 화면
       const showRes = () => { const open = () => resultModal.classList.remove('hidden'); if (win && state.mode === 'campaign') openBoon(open); else open(); };
       if (win && state.mode === 'campaign' && state.stageId) {
         const st = CAMPAIGN_STAGES.find(s => s.id === state.stageId);
-        if (st && st.clear) return showDialogue(st.clear, showRes);
+        if (st && st.clear) { later(() => showDialogue(st.clear, showRes)); return true; }
       }
-      showRes();
+      later(showRes);
       return true;
     }
 
@@ -3088,8 +3097,8 @@
     }
 
     // 공격 프레임: 한 칸 4px. 두 발의 가운데가 가로 중앙, 바닥에서 14칸 위. 기본 그림(80칸)과 도트 크기를 맞춤
-    function drawAttackFrame(img, key, x, y, faceLeft, frame, white) {
-      const f = fitOf(key), c = spriteHeight(key) / f.h / (f.n || 80) * (ATTACK_SCALE[key] || 1), fw = img.naturalWidth / 3, fh = img.naturalHeight, alpha = ctx.globalAlpha;
+    function drawAttackFrame(img, key, x, y, faceLeft, frame, white, scale = ATTACK_SCALE[key] || 1) {
+      const f = fitOf(key), c = spriteHeight(key) / f.h / (f.n || 80) * scale, fw = img.naturalWidth / 3, fh = img.naturalHeight, alpha = ctx.globalAlpha;
       ctx.save();
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
       ctx.translate(x, y); if (!faceLeft) ctx.scale(-1, 1);
@@ -3144,7 +3153,9 @@
       const pxScale = Math.max(2.4, Math.min(4.0, hexSize * 0.11));
       const extSprite = SpriteManager.get('sprites', spriteKey);
       const sheet = u.atkFrame >= 0 && SpriteManager.get('attacks', spriteKey);
+      const hurtSheet = !sheet && performance.now() < (u.hitUntil || 0) && SpriteManager.get('hits', spriteKey);
       if (sheet) drawAttackFrame(sheet, spriteKey, drawX, drawY + 4, flipX, u.atkFrame, flash);
+      else if (hurtSheet) drawAttackFrame(hurtSheet, spriteKey, drawX, drawY + 4, flipX, 0, flash, 1);
       else if (extSprite) drawSprite(extSprite, spriteKey, drawX, drawY + 4, flipX, 1, 1 + breathe * 0.012, flash);
       else drawPixelSprite(spriteKey, drawX, drawY + 2 - breathe * 0.5, pxScale, flipX, flash, !!u.isFlying, wingFlap);
 

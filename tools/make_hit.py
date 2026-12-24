@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""피격 3프레임(움찔·넘어짐·쓰러짐) 그림 → 띠 그림 assets/sprites/<이름>_hit.webp
+한 칸 4px. 몸의 가운데가 가로 중앙, 바닥에서 14칸 위가 발 위치(공격 그림과 같음). 원본은 수정하지 않음.
+3번은 머리가 적의 반대쪽(오른쪽)을 향해야 함. 왼쪽을 향한 그림은 FLIP에 이름을 넣어 뒤집음.
+사용법: python3 tools/make_hit.py <원본 폴더(<id>.png)> <출력 폴더>
+"""
+import sys
+from pathlib import Path
+import cv2
+import numpy as np
+from PIL import Image
+
+UP = 4
+CELLS = {"warlord": 228}  # 그림 가로의 칸 수(없으면 256)
+FLIP = {"warlord"}
+LIE = 7                   # 누운 몸은 발 위치보다 이만큼(칸) 앞쪽까지 내려옴
+
+src, out = Path(sys.argv[1]), Path(sys.argv[2])
+for f in sorted(src.glob("*.png")):
+    im = np.array(Image.open(f).convert("RGBA"))
+    z = UP / (im.shape[1] / CELLS.get(f.stem, 256))
+    n, lab, st, _ = cv2.connectedComponentsWithStats((im[..., 3] > 100).astype(np.uint8), connectivity=8)
+    big = sorted(sorted(range(1, n), key=lambda i: -st[i, 4])[:3], key=lambda i: st[i, 0])
+    cut = []
+    for k, i in enumerate(big):
+        x, y, w, h = st[i][:4]
+        c = im[y:y + h, x:x + w].astype(np.float32)
+        c[lab[y:y + h, x:x + w] != i] = 0
+        if k == 2 and f.stem in FLIP:
+            c = c[:, ::-1].copy()
+        c[..., :3] *= c[..., 3:] / 255
+        c = cv2.resize(c, (round(w * z), round(h * z)), interpolation=cv2.INTER_AREA)
+        c[..., :3] /= np.maximum(c[..., 3:] / 255, 1e-3)
+        m = c[..., 3] > 127
+        cx = c.shape[1] / 2 if k == 2 else np.where(m)[1].mean()
+        cut.append((c.clip(0, 255).round().astype(np.uint8), int(round(cx)), LIE * UP if k == 2 else 0))
+    half = max(max(cx, c.shape[1] - cx) for c, cx, _ in cut) + 8
+    half += -half % UP
+    up = max(c.shape[0] - d for c, _, d in cut) + 8
+    up += -up % UP
+    strip = np.zeros((up + 14 * UP, half * 6, 4), np.uint8)
+    for k, (c, cx, d) in enumerate(cut):
+        X, Y = k * half * 2 + half - cx, up + d - c.shape[0]
+        strip[Y:Y + c.shape[0], X:X + c.shape[1]] = c
+    Image.fromarray(strip, "RGBA").save(out / f"{f.stem}_hit.webp", quality=94, method=6)
+    print(f.stem, "프레임", half * 2 // UP, "×", strip.shape[0] // UP, "칸")
