@@ -119,17 +119,18 @@
       <canvas id="hexCanvas"></canvas>
 
       <!-- 상단 배너 & 실시간 전투 미리보기 배지 -->
-      <div class="pointer-events-none absolute top-2 left-2 right-[108px] flex flex-wrap items-center justify-between gap-1.5 z-10">
-        <div id="modeBanner" class="bg-slate-950/80 text-amber-200 text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full border border-amber-400/30 backdrop-blur-sm">
+      <div class="pointer-events-none absolute top-2 left-2 right-[70px] flex flex-wrap items-center justify-between gap-1.5 z-10">
+        <div id="modeBanner" class="transition-opacity duration-700 bg-slate-950/80 text-amber-200 text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full border border-amber-400/30 backdrop-blur-sm">
           길게 누르기: 정보 · 핀치: 줌
         </div>
         <div id="previewBadge" class="hidden bg-slate-950/95 text-slate-100 text-[10px] sm:text-xs font-bold px-2.5 py-1 rounded-xl border border-amber-400/70 shadow-lg"></div>
       </div>
 
       <!-- 상시 노출 4속성 상성표 UI -->
-      <div id="elementChart" class="pointer-events-none absolute top-2 right-2 z-10 panel-glass border border-amber-400/40 rounded-xl p-0.5 shadow-lg">
+      <button id="elementBtn" class="game-btn absolute top-2 right-2 z-10 h-9 px-2.5 rounded-full bg-slate-950/80 border border-amber-400/40 text-amber-200 text-[11px] font-black" title="속성 상성표">상성</button>
+      <div id="elementChart" class="hidden absolute top-[50px] right-2 z-20 panel-glass border border-amber-400/40 rounded-xl p-0.5 shadow-lg">
         <!-- 화살표 방향으로 강함: 땅 → 물 → 불 → 하늘 → 땅 -->
-        <svg viewBox="0 0 92 92" class="block w-[92px] h-[92px]" text-anchor="middle" role="img" aria-label="속성 상성: 땅은 물에, 물은 불에, 불은 하늘에, 하늘은 땅에 강함. 유리하면 피해 30% 증가, 불리하면 20% 감소">
+        <svg viewBox="0 0 92 92" class="block w-[92px] h-[92px]" text-anchor="middle" role="img" aria-label="속성 상성(탭하면 닫힘): 땅은 물에, 물은 불에, 불은 하늘에, 하늘은 땅에 강함. 유리하면 피해 30% 증가, 불리하면 20% 감소">
           <defs><marker id="elArrow" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="3.6" markerHeight="3.6" orient="auto"><path d="M0 0L6 3L0 6z" fill="#fde68a"/></marker></defs>
           <line x1="57.2" y1="26.2" x2="66.5" y2="35.5" stroke="#a3e635" stroke-width="2" marker-end="url(#elArrow)"/>
           <line x1="65.8" y1="57.2" x2="56.5" y2="66.5" stroke="#38bdf8" stroke-width="2" marker-end="url(#elArrow)"/>
@@ -158,7 +159,7 @@
       </div>
 
       <!-- 6방향 시선(Facing) 수동 선택 바 -->
-      <div id="facingBar" class="hidden absolute bottom-[116px] sm:bottom-2 left-1/2 -translate-x-1/2 z-20 panel-glass border border-amber-400/70 rounded-2xl px-3 py-2 flex flex-col items-center gap-1.5 shadow-2xl fade-up">
+      <div id="facingBar" class="hidden absolute bottom-[82px] sm:bottom-2 left-1/2 -translate-x-1/2 z-20 panel-glass border border-amber-400/70 rounded-2xl px-3 py-2 flex flex-col items-center gap-1.5 shadow-2xl fade-up">
         <span class="text-[11px] font-black text-amber-300">바라볼 방향(시선) 선택</span>
         <div class="flex items-center gap-1.5">
           <button data-dir="2" class="facing-btn game-btn bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-xs font-bold px-2.5 py-1 rounded-lg border border-slate-600">↖</button>
@@ -178,11 +179,11 @@
       </div>
 
       <!-- 타일/유닛 정보 카드 -->
-      <div id="infoCard" class="hidden absolute bottom-2 left-2 z-20 w-[262px] max-w-[calc(100%-126px)] sm:max-w-none sm:w-[300px] panel-glass border border-amber-400/50 rounded-xl p-2.5 text-[11px] leading-snug shadow-2xl"></div>
+      <div id="infoCard" class="hidden absolute bottom-2 left-2 z-20 w-[262px] max-w-[calc(100%-96px)] sm:max-w-none sm:w-[300px] panel-glass border border-amber-400/50 rounded-xl p-2.5 text-[11px] leading-snug shadow-2xl"></div>
 
       <!-- 우측 하단 인터랙티브 미니맵 -->
       <div id="minimapWrap" class="absolute bottom-2 right-2 z-10 rounded-xl border border-amber-400/40 bg-slate-950/85 p-1 shadow-xl">
-        <canvas id="minimapCanvas" width="96" height="86" class="block rounded-lg sm:w-[120px] sm:h-[106px] cursor-pointer"></canvas>
+        <canvas id="minimapCanvas" width="96" height="86" class="block rounded-lg w-[62px] h-[56px] sm:w-[120px] sm:h-[106px] cursor-pointer"></canvas>
       </div>
     </main>
 
@@ -440,7 +441,7 @@
       { title: '이동하기', desc: '노란 화살표가 뜬 유닛 차례입니다. 파란색 타일을 탭해 이동하고 [턴 종료]를 누르세요. 주황색 타일은 적 바로 옆이라 들어서면 멈춥니다.' },
       { title: '마정석 점령', desc: '속도가 빠른 유닛부터 차례가 옵니다(상단 순서 참고). 마정석 위로 이동해 점령하세요.' },
       { title: '정령 소환', desc: '마스터 옆의 [소환]을 눌러 정령을 고르고 초록색 타일에 소환하세요. 소환수는 라운드마다 유지비를 쓰니 MP 옆 괄호의 증감을 살피세요.' },
-      { title: '전투와 시선', desc: '적을 공격하면 측면/후면 보너스를 얻습니다. 행동 후 시선을 지정해 보세요.' },
+      { title: '전투와 시선', desc: '적을 공격하면 측면/후면 보너스를 얻습니다. 행동 후 시선을 지정해 보세요. 적 옆의 초록 화살표는 상성이 유리, 빨간 화살표는 불리하다는 뜻입니다.' },
       { title: '고유 스킬', desc: '마스터를 탭하면 옆에 메뉴가 나옵니다. 보라색 스킬을 써 보세요!' }
     ];
 
@@ -2208,6 +2209,9 @@
       closeHubBtn.classList.remove('hidden');
       resultModal.classList.add('hidden');
       summonMenu.classList.add('hidden'); state.menuId = null; state.summonView = null;
+      document.getElementById('elementChart').classList.add('hidden');
+      const hint = document.getElementById('modeBanner'); // 조작 안내는 잠깐만 표시
+      hint.style.opacity = 1; clearTimeout(state.hintTimer); state.hintTimer = setTimeout(() => { hint.style.opacity = 0; }, 6000);
       facingBar.classList.add('hidden');
       resizeCanvas();
       focusOnTile(pm.q, pm.r);
@@ -2483,6 +2487,13 @@
       ctx.fillStyle = 'rgba(15,23,42,0.9)'; ctx.fillRect(barX - 1, barY - 1, barW + 2, barH + 2);
       ctx.fillStyle = r > 0.5 ? (isAlly ? '#38bdf8' : '#f87171') : (r > 0.25 ? '#fbbf24' : '#ef4444');
       ctx.fillRect(barX, barY, barW * r, barH);
+      const mu = matchupOf(u);
+      if (mu) { // 체력 바 옆 화살표: 초록 위=유리, 빨강 아래=불리
+        const mx = barX + barW + 9, my = barY + 2, k = -mu;
+        ctx.beginPath(); ctx.arc(mx, my, 7.5, 0, Math.PI * 2); ctx.fillStyle = mu > 0 ? '#15803d' : '#b91c1c'; ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(mx, my + 4 * k); ctx.lineTo(mx - 4, my - 2.5 * k); ctx.lineTo(mx + 4, my - 2.5 * k); ctx.closePath(); ctx.fill();
+      }
       if (u.id === state.activeId) {
         const ay = barY - (u.isMaster ? 17 : 6) + Math.sin(state.animTime * 5) * 2;
         ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#1c1206'; ctx.lineWidth = 1.5;
@@ -2633,6 +2644,15 @@
       } else tutorialCard.classList.add('hidden');
 
       armAutoEnd();
+    }
+
+    // 지금 차례인 내 유닛(또는 소환하려는 정령) 기준의 상성: 1=유리, -1=불리, 0=보통
+    function matchupOf(foe) {
+      if (state.currentTeam !== 'player' || state.gameOver || foe.team === 'player') return 0;
+      const a = getUnitById(state.activeId), d = state.summonDefId && SUMMON_DEFS.find(x => x.id === state.summonDefId);
+      const el = d ? d.element : (a && a.team === 'player' ? a.element : null);
+      if (!el || el === 'none' || !foe.element || foe.element === 'none') return 0;
+      return ELEMENTS[el].beats === foe.element ? 1 : (ELEMENTS[foe.element].beats === el ? -1 : 0);
     }
 
     // ---- 캐릭터 옆 행동 메뉴 ----
@@ -3116,6 +3136,9 @@
     document.getElementById('openAssetsBtn').onclick = () => { renderAssetModal(); document.getElementById('assetModal').classList.remove('hidden'); };
     document.getElementById('closeAssetBtn').onclick = () => document.getElementById('assetModal').classList.add('hidden');
     document.getElementById('endTurnBtn').onclick = endTurn;
+    const elementChart = document.getElementById('elementChart');
+    document.getElementById('elementBtn').onclick = () => elementChart.classList.toggle('hidden');
+    elementChart.onclick = () => elementChart.classList.add('hidden');
     const soundBtn = document.getElementById('soundBtn');
     const drawSound = () => { soundBtn.textContent = Sfx.on ? '🔊' : '🔇'; };
     Sfx.init(); drawSound();
