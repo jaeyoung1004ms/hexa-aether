@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image
 
 HOVER = {"imp", "ifrit", "harpy", "griffin", "nix", "undine", "eclipse"}
-W, H, AX, AY, UP = 128, 104, 64, 90, 4
+W, H, AX, AY, UP = 128, 108, 64, 94, 4
 
 
 def grid(profile, size):  # 경계가 가장 잘 맞는 (칸 크기, 시작점)
@@ -27,9 +27,9 @@ def grid(profile, size):  # 경계가 가장 잘 맞는 (칸 크기, 시작점)
 
 
 # 그림 가로의 칸 수(없으면 384)
-CELLS = {"golem": 256, "undine": 256, "thief": 256, "harpy": 288}
+CELLS = {"golem": 256, "undine": 256, "thief": 256, "mage": 256, "assassin": 256, "eclipse": 256, "harpy": 288}
 # 도트 격자가 일정하지 않은 그림: 칸에 맞추지 않고 매끄럽게 줄여 사용. 프레임 크기는 그림에 맞게 커질 수 있음
-SMOOTH = {"summoner", "paladin", "mage", "ranger"}
+SMOOTH = {"summoner", "paladin", "ranger"}
 
 
 def smooth(f, im, big, lab, st, size):

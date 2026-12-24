@@ -147,7 +147,7 @@ hexa-aether/
 - 드라이브 `헥사 에테르 스프라이트/도트 작업`: 기본 도트 16종(워로드·노움은 `도트기준_*.png`). `도트 작업/공격 모션`: `<id>_atk.png`.
 - 기본 그림: `python3 tools/make_dots.py <원본 폴더> assets/sprites` → 출력된 x, y, h를 `SPRITE_FIT`에 넣음. 80칸 기준, 골렘만 64칸(`n: 64`).
 - 공격 그림: `python3 tools/make_attack.py <원본 폴더(<id>.png)> assets/sprites` → `<id>_atk.webp`(3프레임 띠). `ATTACK_SHEETS`에 id를 추가하면 재생됨. 없는 캐릭터는 기본 그림으로 움직임만 표현.
-- 공격 그림의 머리 폭이 기본 그림과 다르면 `ATTACK_SCALE`로 맞춤. 주먹 공격은 `PUNCHERS`에 넣어 베기 궤적 생략. 떠 있는 캐릭터는 도구의 `HOVER`가 무게중심으로 정렬. 완료: warlord, gnome, golem, imp, ifrit, griffin, nix, harpy, undine, summoner, paladin, ranger, thief. 격자가 일정하지 않은 그림은 도구의 `SMOOTH`에 넣음. harpy는 `공격 모션` 폴더의 처음 그림(팔 있음)이 기본 그림과 맞아 그것을 사용. ranger는 재영이 금발 엘프를 선택해 공격 그림 3번 프레임을 기본 그림(`ranger.webp`)으로 씀(make_dots로 다시 만들지 말 것). mage는 비율·머리색이 다르고 마크가 신발에 겹쳐 다시 요청. assassin, eclipse는 아직 없음.
+- 공격 그림의 머리 폭이 기본 그림과 다르면 `ATTACK_SCALE`로 맞춤. 주먹 공격은 `PUNCHERS`에 넣어 베기 궤적 생략. 떠 있는 캐릭터는 도구의 `HOVER`가 무게중심으로 정렬. 완료: warlord, gnome, golem, imp, ifrit, griffin, nix, harpy, undine, summoner, paladin, ranger, thief, mage, assassin, eclipse(16종 모두 완료). 격자가 일정하지 않은 그림은 도구의 `SMOOTH`에 넣음. harpy는 `공격 모션` 폴더의 처음 그림(팔 있음)이 기본 그림과 맞아 그것을 사용. ranger는 재영이 금발 엘프를 선택해 공격 그림 3번 프레임을 기본 그림(`ranger.webp`)으로 씀(make_dots로 다시 만들지 말 것).
 - 제미나이 프롬프트에는 항상 파일 이름과 저장할 드라이브 폴더를 명시한 저장 지시를 넣을 것(재영 요청).
 - `strike`의 `ARCHERS`(리네아)는 시위를 당겨 겨눈 뒤 화살(fx 'arrow')을 쏘고, `CASTERS`(엘라)는 사거리 1이어도 마법을 쏘는 연출. 촬영은 실제 사거리로 할 것(사거리 1로 찍으면 돌진으로 보임).
 - 공격 프레임은 항상 왼쪽을 보게 그림. 베기 궤적은 코드(`fx` 'arc')가 속성 색으로 그림.

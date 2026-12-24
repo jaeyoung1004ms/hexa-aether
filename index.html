@@ -336,7 +336,7 @@
           <div class="set-row"><div><b>자동 턴 종료</b><small>할 수 있는 행동이 없으면 차례를 넘김</small></div><button id="autoEndBtn" class="game-btn w-16 h-10 rounded-lg border text-[13px] font-black"></button></div>
           <div class="set-row"><div><b>튜토리얼</b><small>기본 조작을 5단계로 배우기</small></div><button id="startTutBtn" class="game-btn w-16 h-10 rounded-lg bg-emerald-700 border border-emerald-400/60 text-white text-[13px] font-black">시작</button></div>
           <div class="set-row"><div><b>인트로</b><small>이야기 다시 보기</small></div><button id="introBtn" class="game-btn w-16 h-10 rounded-lg bg-slate-700 border border-slate-500 text-white text-[13px] font-black">보기</button></div>
-          <div class="set-row"><div><b>그림 파일 상태</b><small>불러온 이미지 <span id="assetCountMini">0/43</span></small></div><button id="openAssetsBtn" class="game-btn w-16 h-10 rounded-lg bg-slate-700 border border-slate-500 text-white text-[13px] font-black">확인</button></div>
+          <div class="set-row"><div><b>그림 파일 상태</b><small>불러온 이미지 <span id="assetCountMini">0/46</span></small></div><button id="openAssetsBtn" class="game-btn w-16 h-10 rounded-lg bg-slate-700 border border-slate-500 text-white text-[13px] font-black">확인</button></div>
         </div>
         <div id="masterPicker"></div>
       </div></div>
@@ -857,8 +857,8 @@
     // ============================================================
     // 2-1. Stage 4: 외부 PNG 에셋 매니페스트 & SpriteManager
     // ============================================================
-    const ATTACK_SHEETS = ['warlord', 'gnome', 'golem', 'imp', 'ifrit', 'griffin', 'nix', 'harpy', 'undine', 'summoner', 'paladin', 'ranger', 'thief'];
-    const ATTACK_SCALE = { gnome: 0.885, golem: 0.82, imp: 0.88, ifrit: 0.87, griffin: 0.9, nix: 0.83, harpy: 0.92, undine: 0.98, summoner: 0.98, paladin: 0.7, ranger: 0.599, thief: 0.98 }; // 공격 그림의 머리가 기본 그림보다 크게 그려진 만큼 줄임(머리 폭 기준)
+    const ATTACK_SHEETS = ['warlord', 'gnome', 'golem', 'imp', 'ifrit', 'griffin', 'nix', 'harpy', 'undine', 'summoner', 'paladin', 'ranger', 'thief', 'mage', 'assassin', 'eclipse'];
+    const ATTACK_SCALE = { gnome: 0.885, golem: 0.82, imp: 0.88, ifrit: 0.87, griffin: 0.9, nix: 0.83, harpy: 0.92, undine: 0.98, summoner: 0.98, paladin: 0.7, ranger: 0.599, thief: 0.98, mage: 0.84, assassin: 0.75, eclipse: 0.82 }; // 공격 그림의 머리가 기본 그림보다 크게 그려진 만큼 줄임(머리 폭 기준)
     const PUNCHERS = new Set(['golem', 'ifrit', 'summoner']); // 주먹이나 마법 공격이라 베기 궤적을 그리지 않음
     const ASSET_MANIFEST = {
       sprites: {
