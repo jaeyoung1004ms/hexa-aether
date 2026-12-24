@@ -87,6 +87,11 @@
     @keyframes blink { 50% { opacity: .35; } }
     .blink { animation: blink 1.8s ease-in-out infinite; text-shadow: 0 2px 8px #000; }
     @media (prefers-reduced-motion: reduce) { .ken, .blink { animation: none; } }
+    .bust { position: absolute; top: -4%; height: 192%; width: auto; max-width: none; aspect-ratio: 1; transition: filter .25s, transform .25s; animation: bustIn .3s ease-out; }
+    .bust-left { left: 27%; transform: translateX(-50%) scaleX(var(--flip)); }
+    .bust-right { left: 73%; transform: translateX(-50%) scaleX(var(--flip)); }
+    .bust.talking { transform: translateX(-50%) translateY(0) scale(1.05) scaleX(var(--flip)); transform-origin: 50% 40%; }
+    @keyframes bustIn { from { opacity: 0; } to { opacity: 1; } }
     .fade-up { animation: fadeUp 0.22s ease-out; }
   </style>
   <!-- tools/build_css.sh로 생성 -->
@@ -336,16 +341,18 @@
   </div>
 
   <!-- 5. 컷신 대사 오버레이 -->
-  <div id="dialogueOverlay" class="hidden fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-[2px] flex items-end justify-center p-3 sm:p-5">
-    <div class="panel-glass border-2 border-amber-400/70 rounded-2xl w-full max-w-2xl p-4 shadow-2xl fade-up">
-      <div class="flex items-center justify-between mb-1.5">
-        <span id="dlgSpeaker" class="text-xs sm:text-sm font-black text-amber-300">내레이션</span>
-        <span id="dlgProgress" class="text-[11px] text-slate-400">1 / 3</span>
-      </div>
-      <p id="dlgText" class="text-xs sm:text-sm text-slate-100 leading-relaxed min-h-[42px]"></p>
-      <div class="mt-3 flex items-center justify-end gap-2">
-        <button id="dlgSkipBtn" class="game-btn text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-700 text-slate-200">건너뛰기</button>
-        <button id="dlgNextBtn" class="game-btn text-xs font-black px-4 py-1.5 rounded-lg bg-amber-500 text-slate-950">다음 ▶</button>
+  <div id="dialogueOverlay" class="hidden fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-[2px] flex flex-col justify-end items-center cursor-pointer select-none" style="padding-bottom:env(safe-area-inset-bottom,0px)">
+    <!-- 반신 그림: 왼쪽=나, 오른쪽=상대 -->
+    <div id="dlgStage" class="relative w-full max-w-2xl overflow-hidden pointer-events-none" style="height:min(48dvh,440px)"></div>
+    <div class="relative z-10 w-full max-w-2xl px-3 pb-3 sm:pb-5">
+      <div id="dlgBox" class="relative rounded-2xl border-2 bg-slate-900 px-4 pt-5 pb-3 shadow-2xl">
+        <span id="dlgSpeaker" class="absolute -top-4 left-4 px-3 py-1 rounded-lg text-[14px] font-black text-white border"></span>
+        <p id="dlgText" class="text-[16px] sm:text-[17px] font-medium text-slate-50 leading-relaxed min-h-[78px]"></p>
+        <div class="mt-2 flex items-center justify-between">
+          <button id="dlgSkipBtn" class="game-btn h-10 px-4 rounded-lg bg-slate-700 text-slate-200 text-[13px] font-bold">건너뛰기</button>
+          <span id="dlgProgress" class="text-[12px] text-slate-400"></span>
+          <button id="dlgNextBtn" class="game-btn h-10 px-5 rounded-lg bg-amber-500 text-slate-950 text-[14px] font-black">다음 ▶</button>
+        </div>
       </div>
     </div>
   </div>
@@ -371,7 +378,8 @@
     <div class="panel-glass border-2 border-amber-400/70 rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl fade-up">
       <div id="resIcon" class="text-5xl mb-2">🏆</div>
       <h2 id="resTitle" class="text-2xl font-black text-amber-300 mb-1">승리!</h2>
-      <p id="resDesc" class="text-xs sm:text-sm text-slate-200 mb-4"></p>
+      <p id="resDesc" class="text-xs sm:text-sm text-slate-200 mb-3"></p>
+      <div id="resLesson" class="hidden rounded-xl border border-sky-400/50 bg-sky-950 px-3 py-2.5 mb-4 text-left"><div id="resLessonT" class="text-[14px] font-black text-sky-200"></div><div id="resLessonTip" class="mt-0.5 text-[13px] leading-relaxed text-slate-100"></div></div>
       <button id="resNextBtn" class="game-btn w-full bg-amber-500 text-slate-950 font-black py-3 rounded-xl text-[15px] mb-2"></button>
       <button id="resHubBtn" class="game-btn w-full bg-slate-700 border border-slate-500 text-slate-100 font-black py-2.5 rounded-xl text-sm">메뉴로</button>
     </div>
@@ -720,42 +728,42 @@
     }
 
     const CAMPAIGN_STAGES = [
-      { id: 'stage_1', title: '1장. 사라지는 고향 섬', mapId: 'plains', bossId: 'warlord', reward: 40, size: 'S', shapes: ['corridor', 'bend'], foe: { lv: 0, hp: -8, mp: -3, units: 0 },
+      { id: 'stage_1', lesson: { t: '마정석이 곧 힘', tip: '라운드마다 MP가 기본 3, 가진 마정석 하나당 2씩 더 들어옵니다. 첫 차례부터 가까운 마정석을 밟아 두세요.', say: '먼저 마정석부터 차지하자. 빛이 모여야 정령도 부를 수 있어.' }, title: '1장. 사라지는 고향 섬', mapId: 'plains', bossId: 'warlord', reward: 40, size: 'S', shapes: ['corridor', 'bend'], foe: { lv: 0, hp: -8, mp: -3, units: 0 },
         opening: [{ s: '내레이션', t: '부서진 에테르 코어. 남은 마정석의 빛마저 흐려지기 시작했다.' }, { s: '가렌 (워로드)', t: '거기 멈춰라! 이 섬의 마정석은 단 한 칸도 내어주지 않는다!' }],
         clear: [{ s: '가렌 (워로드)', t: '…젠장. 정말 이 세계를 다시 이을 수 있다면, 네 길을 지켜보지.' }] },
-      { id: 'stage_2', title: '2장. 은빛 강을 건너서', mapId: 'twin_bridges', bossId: 'paladin', reward: 60, size: 'M', shapes: ['hourglass', 'corridor', 'zigzag'], foe: { lv: 0.2, hp: -5, mp: -2, units: 0 },
+      { id: 'stage_2', lesson: { t: '길목 막기', tip: '걷는 유닛은 적 바로 옆 칸에 들어서면 멈춥니다. 다리 위는 방어도 15% 높으니, 단단한 정령을 세워 길을 막으세요.', say: '다리가 좁아. 길목만 막으면 쉽게 넘어오지 못할 거야.' }, title: '2장. 은빛 강을 건너서', mapId: 'twin_bridges', bossId: 'paladin', reward: 60, size: 'M', shapes: ['hourglass', 'corridor', 'zigzag'], foe: { lv: 0.2, hp: -5, mp: -2, units: 0 },
         opening: [{ s: '세라피나 (팔라딘)', t: '더 이상의 진출은 불허합니다. 빛이 닿는 한 물러서지 않겠습니다.' }],
         clear: [{ s: '세라피나 (팔라딘)', t: '당신의 정령들에게서 파괴가 아닌 공명의 기운이 느껴집니다.' }] },
-      { id: 'stage_3', title: '3장. 바람골의 첨탑', mapId: 'sky_spire', bossId: 'ranger', reward: 80, size: 'M', shapes: ['ring', 'wild', 'horseshoe'], foe: { lv: 0.4, hp: -1, mp: 0, units: 0 },
+      { id: 'stage_3', lesson: { t: '높은 곳에서 싸우기', tip: '이 맵은 높이 차 1마다 피해가 15% 늘어납니다. 언덕을 먼저 차지하고, 적을 낮은 곳으로 밀어 떨어뜨리세요.', say: '아래에서 올려다보면 불리해. 높은 자리를 먼저 잡자.' }, title: '3장. 바람골의 첨탑', mapId: 'sky_spire', bossId: 'ranger', reward: 80, size: 'M', shapes: ['ring', 'wild', 'horseshoe'], foe: { lv: 0.4, hp: -1, mp: 0, units: 0 },
         opening: [{ s: '리네아 (레인저)', t: '바람의 방향과 고저차… 그 모든 게 내 화살을 돕고 있어.' }],
         clear: [{ s: '리네아 (레인저)', t: '정상까지 오르다니 인정할게. 제단의 불꽃이 너를 기다릴 거야.' }] },
-      { id: 'stage_4', title: '4장. 금기된 제단의 불꽃', mapId: 'crystal_altar', bossId: 'mage', reward: 100, size: 'L', shapes: ['isles', 'bend', 'ring'], foe: { lv: 0.55, hp: -1, mp: 0, units: 0 },
+      { id: 'stage_4', lesson: { t: '뭉치지 않기', tip: '발타자르의 마법은 한 지점과 주변 1칸을 한꺼번에 태웁니다. 정령끼리 2칸 이상 떨어뜨려 다가가세요.', say: '한데 모여 있으면 한 번에 당해. 넓게 흩어져서 다가가자.' }, title: '4장. 금기된 제단의 불꽃', mapId: 'crystal_altar', bossId: 'mage', reward: 100, size: 'L', shapes: ['isles', 'bend', 'ring'], foe: { lv: 0.55, hp: -1, mp: 0, units: 0 },
         opening: [{ s: '발타자르 (메이지)', t: '원소의 균형 따윈 파괴할 때 가장 아름다운 법이다!' }],
         clear: [{ s: '발타자르 (메이지)', t: '서둘러라… 솔라리스가 낮과 밤을 통째로 멈추려 하고 있다.' }] },
-      { id: 'stage_5', title: '5장. 멈춰버린 황혼', mapId: 'eclipse_ruins', bossId: 'eclipse', reward: 150, size: 'L', shapes: ['zigzag', 'horseshoe', 'hourglass', 'isles'], foe: { lv: 0.4, hp: -2, mp: -1, units: 0 },
+      { id: 'stage_5', lesson: { t: '낮과 밤 읽기', tip: '낮에는 불과 하늘, 밤에는 물과 땅의 피해가 늘고, 이 맵은 그 차이가 더 큽니다. 상단의 낮/밤 숫자를 보고 정령을 고르세요.', say: '낮과 밤에 따라 정령의 힘이 달라져. 다음에 올 시간까지 생각하자.' }, title: '5장. 멈춰버린 황혼', mapId: 'eclipse_ruins', bossId: 'eclipse', reward: 150, size: 'L', shapes: ['zigzag', 'horseshoe', 'hourglass', 'isles'], foe: { lv: 0.4, hp: -2, mp: -1, units: 0 },
         opening: [{ s: '솔라리스 (이클립스)', t: '낮도 밤도, 이 끔찍한 순환은 내가 끝내겠다. 일식이 시작된다.' }],
         clear: [{ s: '내레이션', t: '에테르 코어가 다시 맑은 빛을 내며 조각난 대륙이 하나로 이어진다.' }, { s: '내레이션', t: '그러나 코어의 한가운데, 손톱만 한 조각 하나가 비어 있었다.' }] },
       // ---- 2부 ----
       // 스테이지 추가 방법: 아래 형식으로 한 줄 더 넣으면 목록에 자동으로 나옴 (id는 겹치지 않게, 이미 쓴 id는 바꾸지 말 것)
-      { id: 'stage_6', part: 2, title: '6장. 도둑맞은 조각', mapId: 'canyon', bossId: 'thief', reward: 110, size: 'M', shapes: ['zigzag', 'horseshoe'], foe: { lv: 0.5, hp: 0, mp: 0, units: 0 },
+      { id: 'stage_6', lesson: { t: '상성으로 고르기', tip: '상성이 유리하면 피해 +30%, 불리하면 -20%입니다. 소환 화면의 "지금 전장의 적과 상성"을 보고 유리한 정령을 부르세요.', say: '저쪽이 어떤 정령을 부르는지 보고, 그걸 이기는 속성으로 맞서자.' }, part: 2, title: '6장. 도둑맞은 조각', mapId: 'canyon', bossId: 'thief', reward: 110, size: 'M', shapes: ['zigzag', 'horseshoe'], foe: { lv: 0.5, hp: 0, mp: 0, units: 0 },
         opening: [{ s: '카이 (시프)', t: '이 조각 말이야? 주운 사람이 임자지. 억울하면 잡아 보든가!' }],
         clear: [{ s: '카이 (시프)', t: '항복, 항복! 그런데 난 심부름꾼이야. 부탁한 녀석은 달이 없는 밤에만 나타나.' }] },
-      { id: 'stage_7', part: 2, title: '7장. 달 없는 밤의 추격', mapId: 'eclipse_ruins', bossId: 'assassin', reward: 120, size: 'M', shapes: ['wild', 'ring', 'bend'], foe: { lv: 0.5, hp: 0, mp: 0, units: 0 },
+      { id: 'stage_7', lesson: { t: '등 뒤 지키기', tip: '후면 공격은 피해가 30% 늘고, 녹스는 55%나 늘어납니다. 행동 뒤 방향을 꼭 고르고, 등은 기둥이나 아군으로 가리세요.', say: '등을 보이면 끝장이야. 차례를 마칠 때마다 어디를 볼지 정하자.' }, part: 2, title: '7장. 달 없는 밤의 추격', mapId: 'eclipse_ruins', bossId: 'assassin', reward: 120, size: 'M', shapes: ['wild', 'ring', 'bend'], foe: { lv: 0.5, hp: 0, mp: 0, units: 0 },
         opening: [{ s: '녹스 (어쌔신)', t: '뒤를 조심하라는 말, 들어 본 적 있겠지.' }],
         clear: [{ s: '녹스 (어쌔신)', t: '…조각은 이미 북쪽의 얼음 아래로 갔다. 내 의뢰인은 너와 같은 얼굴을 하고 있더군.' }] },
-      { id: 'stage_8', part: 2, title: '8장. 얼어붙은 맹세', mapId: 'glacial_cave', bossId: 'paladin', reward: 130, size: 'M', shapes: ['hourglass', 'isles', 'corridor'], foe: { lv: 0.45, hp: -5, mp: -2, units: 0 },
+      { id: 'stage_8', lesson: { t: '밀어서 부딪치기', tip: '골렘, 이프리트의 공격은 적을 한 칸 밀어냅니다. 이 맵은 벽이나 유닛에 부딪힐 때 피해가 4로 두 배입니다.', say: '회복이 빠른 상대야. 밀쳐서 부딪치게 하면 방어도 소용없어.' }, part: 2, title: '8장. 얼어붙은 맹세', mapId: 'glacial_cave', bossId: 'paladin', reward: 130, size: 'M', shapes: ['hourglass', 'isles', 'corridor'], foe: { lv: 0.45, hp: -5, mp: -2, units: 0 },
         opening: [{ s: '세라피나 (팔라딘)', t: '이 동굴에 잠든 힘을 깨우면 대륙이 다시 갈라집니다. 이번에는 정말로 막겠습니다.' }],
         clear: [{ s: '세라피나 (팔라딘)', t: '당신의 뜻이 그렇게 굳다면, 제 빛을 등불로 가져가세요.' }] },
-      { id: 'stage_9', part: 2, title: '9장. 고향을 지키는 벽', mapId: 'plains', bossId: 'warlord', reward: 140, size: 'L', shapes: ['bend', 'corridor', 'hourglass'], foe: { lv: 0.5, hp: -3, mp: -1, units: 0 },
+      { id: 'stage_9', lesson: { t: '유지비 관리', tip: '소환수는 라운드마다 MP를 씁니다. 상단 MP 옆 괄호가 음수면 곧 마나가 고갈되니, 마정석 수에 맞춰 부르세요.', say: '무작정 많이 부르면 내가 먼저 지쳐. 감당할 만큼만 부르자.' }, part: 2, title: '9장. 고향을 지키는 벽', mapId: 'plains', bossId: 'warlord', reward: 140, size: 'L', shapes: ['bend', 'corridor', 'hourglass'], foe: { lv: 0.5, hp: -3, mp: -1, units: 0 },
         opening: [{ s: '가렌 (워로드)', t: '오랜만이다. 그때는 혼자였지만, 이제 이 섬에는 지켜야 할 이들이 있다.' }],
         clear: [{ s: '가렌 (워로드)', t: '하하, 여전히 못 당하겠군. 가라. 돌아올 자리는 내가 지키겠다.' }] },
-      { id: 'stage_10', part: 2, title: '10장. 폭풍의 눈', mapId: 'sky_spire', bossId: 'ranger', reward: 150, size: 'L', shapes: ['ring', 'isles', 'wild'], foe: { lv: 0.45, hp: -2, mp: -1, units: 0 },
+      { id: 'stage_10', lesson: { t: '원거리 적 다루기', tip: '두 칸 밖에서 쏘는 적에게는 사거리 1인 유닛이 반격할 수 없습니다. 하피와 그리핀으로 빠르게 다가가 먼저 때리세요.', say: '멀리서 맞기만 하면 져. 날개 달린 정령으로 단숨에 거리를 좁히자.' }, part: 2, title: '10장. 폭풍의 눈', mapId: 'sky_spire', bossId: 'ranger', reward: 150, size: 'L', shapes: ['ring', 'isles', 'wild'], foe: { lv: 0.45, hp: -2, mp: -1, units: 0 },
         opening: [{ s: '리네아 (레인저)', t: '폭풍이 다가와. 그 안에 네 그림자가 서 있어. 넘어가려면 내 화살부터 피해 봐.' }],
         clear: [{ s: '리네아 (레인저)', t: '바람이 길을 열었어. 조심해, 저건 네가 버린 두려움이야.' }] },
-      { id: 'stage_11', part: 2, title: '11장. 타오르는 서고', mapId: 'crystal_altar', bossId: 'mage', reward: 170, size: 'L', shapes: ['ring', 'horseshoe', 'zigzag'], foe: { lv: 0.55, hp: 0, mp: 0, units: 0 },
+      { id: 'stage_11', lesson: { t: '한 명씩 확실히', tip: '쓰러진 적은 반격하지 못합니다. 적 머리 위 예상 피해를 보고, 여럿이 힘을 모아 KO가 뜨는 적부터 끝내세요.', say: '여기저기 건드리지 말자. 한 명을 정해서 확실하게 쓰러뜨리는 거야.' }, part: 2, title: '11장. 타오르는 서고', mapId: 'crystal_altar', bossId: 'mage', reward: 170, size: 'L', shapes: ['ring', 'horseshoe', 'zigzag'], foe: { lv: 0.55, hp: 0, mp: 0, units: 0 },
         opening: [{ s: '발타자르 (메이지)', t: '코어가 부서진 진짜 이유를 알고 싶나? 이 불길을 뚫고 와서 직접 읽어라!' }],
         clear: [{ s: '발타자르 (메이지)', t: '기록에 이렇게 적혀 있지. 코어를 부순 자는 적이 아니라, 코어를 지키던 서머너였다고.' }] },
-      { id: 'stage_12', part: 2, title: '최종장. 거울 속의 서머너', mapId: 'glacial_cave', bossId: 'summoner', reward: 250, size: 'XL', shapes: ['hourglass', 'isles', 'zigzag'], foe: { lv: 0.45, hp: -1, mp: 0, units: 0 },
+      { id: 'stage_12', lesson: { t: '배운 것 모두 쓰기', tip: '마정석, 길목, 높이, 상성, 방향, 유지비를 모두 살펴야 하는 넓은 전장입니다. 서두르지 말고 마정석을 늘리며 전진하세요.', say: '지금까지 배운 걸 전부 보여 줄게. 하나씩, 침착하게.' }, part: 2, title: '최종장. 거울 속의 서머너', mapId: 'glacial_cave', bossId: 'summoner', reward: 250, size: 'XL', shapes: ['hourglass', 'isles', 'zigzag'], foe: { lv: 0.45, hp: -1, mp: 0, units: 0 },
         opening: [{ s: '그림자 엘라', t: '하나로 이어진 세계는 언젠가 다시 부서져. 그럴 바엔 처음부터 조각으로 두는 게 나아.' }, { s: '그림자 엘라', t: '네가 옳다고 믿는다면, 네 정령들로 증명해 봐.' }],
         clear: [{ s: '그림자 엘라', t: '부서져도… 다시 이을 수 있다는 거구나.' }, { s: '내레이션', t: '마지막 조각이 제자리를 찾았다. 에테르 코어는 이제 한 사람이 아니라, 모두의 손으로 지켜진다.' }] }
     ];
@@ -1966,6 +1974,12 @@
       document.getElementById('resIcon').textContent = win ? '🏆' : '💔';
       document.getElementById('resTitle').textContent = win ? '승리!' : '패배…';
       document.getElementById('resDesc').textContent = win ? `전투에서 승리했습니다! (+${reward} 마정석 조각)` : `마스터가 쓰러졌습니다. 위로 보상 +${reward} 마정석 조각`;
+      const ls = state.mode === 'campaign' && (CAMPAIGN_STAGES.find(x => x.id === state.stageId) || {}).lesson;
+      document.getElementById('resLesson').classList.toggle('hidden', !ls);
+      if (ls) {
+        document.getElementById('resLessonT').textContent = `${win ? '익힌 전략' : '다시 해 볼 전략'}: ${ls.t}`;
+        document.getElementById('resLessonTip').textContent = ls.tip;
+      }
       const following = win && state.mode === 'campaign' ? CAMPAIGN_STAGES[CAMPAIGN_STAGES.findIndex(x => x.id === state.stageId) + 1] : null;
       const nb = document.getElementById('resNextBtn');
       nb.textContent = following ? `다음: ${following.title}` : (win ? '한 번 더' : '다시 도전');
@@ -2320,7 +2334,7 @@
 
       if (mode === 'campaign' && stageId) {
         const st = CAMPAIGN_STAGES.find(s => s.id === stageId);
-        if (st && st.opening) { showDialogue(st.opening, nextTurn); return; }
+        if (st && st.opening) { showDialogue([...st.opening, ...(st.lesson ? [{ s: '나', t: st.lesson.say }] : [])], nextTurn); return; }
       }
       nextTurn();
     }
@@ -2933,17 +2947,52 @@
       if (u) showUnitInfo(u); else showTileInfo(tile);
     }
 
+    // 말하는 사람 → 반신 그림. '나'는 지금 출전한 캐릭터(왼쪽), 나머지는 상대(오른쪽), 내레이션은 그림 없음
+    function speakerOf(name) {
+      if (name === '나') { const c = MASTER_CLASSES.find(x => x.id === state.playerMasterId); return { id: c.id, name: c.charName, me: true }; }
+      if (name === '그림자 엘라') return { id: 'summoner', name, shadow: true };
+      const c = MASTER_CLASSES.find(x => name.startsWith(x.charName));
+      return c ? { id: c.id, name } : null;
+    }
+    const dlgCast = { me: null, foe: null };
     function showDialogue(lines, after = null) {
       state.dlgQueue = [...lines]; state.dlgAfter = after;
+      dlgCast.me = dlgCast.foe = null;
+      document.getElementById('dlgStage').innerHTML = '';
       dialogueOverlay.classList.remove('hidden');
       renderDlgLine();
+    }
+    function drawBust(who, talking) {
+      const side = who.me ? 'left' : 'right', key = CLASS_TO_SPRITE_KEY[who.id], stage = document.getElementById('dlgStage');
+      let el = stage.querySelector(`[data-side=${side}]`);
+      if (!el || el.dataset.who !== who.id) {
+        if (el) el.remove();
+        el = document.createElement('img');
+        el.dataset.side = side; el.dataset.who = who.id; el.alt = ''; el.draggable = false;
+        el.className = `bust bust-${side}`;
+        el.src = `./assets/portraits/${key}.webp`;
+        el.style.setProperty('--flip', LEFT_FACING.has(key) === (side === 'left') ? -1 : 1); // 서로 마주 보게
+        stage.appendChild(el);
+      }
+      el.style.filter = `${who.shadow ? 'grayscale(.75) brightness(.62) contrast(1.25) hue-rotate(40deg) ' : ''}${talking ? '' : 'brightness(.42) '}drop-shadow(0 10px 18px rgba(0,0,0,.6))`;
+      el.style.zIndex = talking ? 2 : 1;
+      el.classList.toggle('talking', talking);
     }
     function renderDlgLine() {
       const l = state.dlgQueue[0];
       if (!l) { dialogueOverlay.classList.add('hidden'); if (state.dlgAfter) state.dlgAfter(); return; }
-      document.getElementById('dlgSpeaker').textContent = l.s;
-      document.getElementById('dlgText').textContent = l.t;
-      document.getElementById('dlgProgress').textContent = `남음 ${state.dlgQueue.length}`;
+      const who = speakerOf(l.s), col = who ? (who.shadow ? '#64748b' : MASTER_INFO[who.id].color) : '#b45309';
+      if (who) dlgCast[who.me ? 'me' : 'foe'] = who;
+      if (dlgCast.me) drawBust(dlgCast.me, who === dlgCast.me);
+      if (dlgCast.foe) drawBust(dlgCast.foe, who === dlgCast.foe);
+      const tag = document.getElementById('dlgSpeaker');
+      tag.textContent = who ? who.name : l.s;
+      tag.style.cssText = `background:linear-gradient(rgba(2,6,23,.45),rgba(2,6,23,.45)),${col};border-color:${col}`;
+      document.getElementById('dlgBox').style.borderColor = col;
+      const text = document.getElementById('dlgText');
+      text.textContent = l.t; text.classList.remove('fade-up'); void text.offsetWidth; text.classList.add('fade-up');
+      document.getElementById('dlgNextBtn').textContent = state.dlgQueue.length > 1 ? '다음 ▶' : (state.gameOver ? '확인' : '전투 시작');
+      document.getElementById('dlgProgress').textContent = state.dlgQueue.length > 1 ? `남은 대화 ${state.dlgQueue.length - 1}` : '';
     }
 
     function renderMasterPicker() {
@@ -3021,7 +3070,7 @@
       document.getElementById('pickSummary').innerHTML = `<div class="relative overflow-hidden rounded-xl border border-amber-400/50 flex items-center gap-3 p-3">
         <div class="absolute inset-0 bg-cover bg-center" style="background-image:linear-gradient(90deg, rgba(2,6,23,.92) 45%, rgba(2,6,23,.4)), url(./assets/maps/${pick.mapId}_bg.webp)"></div>
         <div class="relative flex-1 min-w-0"><div class="text-[16px] font-black text-white">${st ? st.title : '프리 배틀'}</div><div class="text-[12px] text-slate-200">${map.name} · ${MAP_SIZES[pick.size].name}</div><div class="text-[11px] text-amber-200">${map.traitTitle}: ${map.traitDesc}</div></div>
-        <div class="relative text-center shrink-0"><img src="./assets/sprites/${CLASS_TO_SPRITE_KEY[foe.id]}.webp" alt="" class="w-16 h-16 object-contain"><div class="text-[11px] font-bold text-rose-300">상대 ${foe.charName}</div></div></div>`;
+        <div class="relative text-center shrink-0"><img src="./assets/sprites/${CLASS_TO_SPRITE_KEY[foe.id]}.webp" alt="" class="w-16 h-16 object-contain"><div class="text-[11px] font-bold text-rose-300">상대 ${foe.charName}</div></div></div>${st && st.lesson ? `<div class="mt-2 rounded-xl border border-sky-400/50 bg-sky-950 px-3 py-2.5"><div class="text-[14px] font-black text-sky-200">이번 장의 전략: ${st.lesson.t}</div><div class="mt-0.5 text-[13px] leading-relaxed text-slate-100">${st.lesson.tip}</div></div>` : ""}`;
       go.textContent = `${MASTER_CLASSES.find(c => c.id === chosenMaster()).charName} 출전하기`;
     }
     function renderSettings() {
@@ -3078,7 +3127,7 @@
         b.dataset.stage = st.id;
         b.innerHTML = `<div class="absolute inset-0 bg-cover bg-center" style="background-image:linear-gradient(90deg, rgba(2,6,23,.93) 35%, rgba(2,6,23,.45)), url(./assets/maps/${st.mapId}_bg.webp)"></div>
           <img src="./assets/sprites/${CLASS_TO_SPRITE_KEY[st.bossId]}.webp" alt="" class="relative w-14 h-14 object-contain shrink-0">
-          <div class="relative min-w-0 flex-1"><div class="text-[14px] font-black text-white">${st.title}</div><div class="text-[11px] text-slate-300">상대 ${MASTER_CLASSES.find(c => c.id === st.bossId).charName} · ${MAP_PRESETS[st.mapId].name} · ${MAP_SIZES[st.size].name}</div><div class="text-[11px] font-bold text-amber-300">${done ? '클리어' : `첫 클리어 보상 ${st.reward}✨`}</div></div>
+          <div class="relative min-w-0 flex-1"><div class="text-[14px] font-black text-white">${st.title}</div><div class="text-[11px] text-slate-300">상대 ${MASTER_CLASSES.find(c => c.id === st.bossId).charName} · ${MAP_PRESETS[st.mapId].name} · ${MAP_SIZES[st.size].name}</div><div class="text-[11px] font-bold text-sky-200">전략: ${st.lesson ? st.lesson.t : "자유"}</div><div class="text-[11px] font-bold text-amber-300">${done ? '클리어' : `첫 클리어 보상 ${st.reward}✨`}</div></div>
           <span class="relative shrink-0 text-[12px] font-black ${next ? 'text-amber-200' : done ? 'text-emerald-300' : 'text-slate-300'}">${next ? '다음 ▶' : done ? '✔' : '▶'}</span>`;
         b.onclick = () => openPick(stageBattle(st));
         sList.appendChild(b);
@@ -3394,8 +3443,10 @@
       };
     });
     document.getElementById('tutSkipBtn').onclick = () => { state.tutStep = 0; updateHUD(); };
-    document.getElementById('dlgNextBtn').onclick = () => { state.dlgQueue.shift(); renderDlgLine(); };
-    document.getElementById('dlgSkipBtn').onclick = () => { state.dlgQueue = []; renderDlgLine(); };
+    const nextLine = () => { state.dlgQueue.shift(); renderDlgLine(); };
+    document.getElementById('dlgNextBtn').onclick = e => { e.stopPropagation(); nextLine(); };
+    dialogueOverlay.onclick = nextLine; // 화면 아무 곳이나 탭해도 다음
+    document.getElementById('dlgSkipBtn').onclick = e => { e.stopPropagation(); state.dlgQueue = []; renderDlgLine(); };
     const freeBattle = () => ({
       mode: 'free', mapId: document.getElementById('freeMapSelect').value, size: document.getElementById('freeSizeSelect').value,
       shapeId: document.getElementById('freeShapeSelect').value, foe: FOE_LEVELS[document.getElementById('freeLevelSelect').value],
