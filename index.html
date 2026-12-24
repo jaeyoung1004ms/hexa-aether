@@ -88,8 +88,8 @@
     .blink { animation: blink 1.8s ease-in-out infinite; text-shadow: 0 2px 8px #000; }
     @media (prefers-reduced-motion: reduce) { .ken, .blink { animation: none; } }
     .bust { position: absolute; top: -4%; height: 192%; width: auto; max-width: none; aspect-ratio: 1; transition: filter .25s, transform .25s; animation: bustIn .3s ease-out; }
-    .bust-left { left: 27%; transform: translateX(-50%) scaleX(var(--flip)); }
-    .bust-right { left: 73%; transform: translateX(-50%) scaleX(var(--flip)); }
+    .bust-left { left: 23%; transform: translateX(-50%) scaleX(var(--flip)); }
+    .bust-right { left: 77%; transform: translateX(-50%) scaleX(var(--flip)); }
     .bust.talking { transform: translateX(-50%) translateY(0) scale(1.05) scaleX(var(--flip)); transform-origin: 50% 40%; }
     @keyframes bustIn { from { opacity: 0; } to { opacity: 1; } }
     .fade-up { animation: fadeUp 0.22s ease-out; }
@@ -345,7 +345,7 @@
   <!-- 5. 컷신 대사 오버레이 -->
   <div id="dialogueOverlay" class="hidden fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-[2px] flex flex-col justify-end items-center cursor-pointer select-none" style="padding-bottom:env(safe-area-inset-bottom,0px)">
     <!-- 반신 그림: 왼쪽=나, 오른쪽=상대 -->
-    <div id="dlgStage" class="relative w-full max-w-2xl overflow-hidden pointer-events-none" style="height:min(48dvh,440px)"></div>
+    <div id="dlgStage" class="relative w-full max-w-2xl overflow-hidden pointer-events-none" style="height:min(24dvh,220px)"></div>
     <div class="relative z-10 w-full max-w-2xl px-3 pb-3 sm:pb-5">
       <div id="dlgBox" class="relative rounded-2xl border-2 bg-slate-900 px-4 pt-5 pb-3 shadow-2xl">
         <span id="dlgSpeaker" class="absolute -top-4 left-4 px-3 py-1 rounded-lg text-[14px] font-black text-white border"></span>
