@@ -144,6 +144,8 @@
 
       <!-- 상시 노출 4속성 상성표 UI -->
       <button id="goalBtn" class="hidden game-btn absolute top-2 left-2 z-10 h-9 px-3 rounded-full bg-slate-950/80 border border-sky-400/50 text-sky-200 text-[12px] font-black" title="이번 장의 전략 목표"></button>
+      <button id="eventPill" class="hidden game-btn absolute top-2 left-1/2 -translate-x-1/2 z-10 h-9 px-3 rounded-full bg-slate-950/80 border border-amber-300/60 text-amber-200 text-[12px] font-black whitespace-nowrap"></button>
+      <div id="eventBanner" class="absolute top-[56px] left-1/2 -translate-x-1/2 z-30 w-[290px] max-w-[88%] rounded-2xl border-2 border-amber-300/80 bg-slate-950/95 px-4 py-2.5 text-center pointer-events-none transition-opacity duration-500" style="opacity:0"></div>
       <div id="goalPanel" class="hidden absolute top-[50px] left-2 z-20 w-[250px] rounded-xl border border-sky-400/50 bg-slate-950 px-3 py-1.5 text-[13px] leading-snug text-slate-100 shadow-xl"></div>
       <button id="elementBtn" class="game-btn absolute top-2 right-2 z-10 h-9 px-2.5 rounded-full bg-slate-950/80 border border-amber-400/40 text-amber-200 text-[11px] font-black" title="속성 상성표">상성</button>
       <div id="elementChart" class="hidden absolute top-[50px] right-2 z-20 panel-glass border border-amber-400/40 rounded-xl p-0.5 shadow-lg">
@@ -279,7 +281,7 @@
       <div id="pageScroll" class="flex-1 min-h-0 overflow-y-auto custom-scroll"><div class="max-w-2xl mx-auto p-3">
         <div id="page-chars" class="hub-page hidden"><p class="text-[12px] text-slate-300 mb-2">여기서 고른 캐릭터가 출전 화면에 먼저 선택됩니다.</p></div>
         <div id="page-campaign" class="hub-page hidden"><div id="stageList" class="space-y-2"></div></div>
-        <div id="page-pick" class="hub-page hidden space-y-3"><div id="pickSummary"></div><div class="text-[13px] font-black text-amber-200">출전할 캐릭터를 고르세요</div></div>
+        <div id="page-pick" class="hub-page hidden space-y-3"><div id="pickSummary"></div><div id="deckBox"></div><div class="text-[13px] font-black text-amber-200">출전할 캐릭터를 고르세요</div></div>
         <div id="page-free" class="hub-page hidden space-y-3">
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 bg-slate-900/60 p-3 rounded-xl border border-slate-700">
             <div>
@@ -368,7 +370,7 @@
         <div class="flex items-center gap-1"><span id="summonMp" class="text-[13px] font-black text-sky-200"></span>
           <button id="summonClose" aria-label="닫기" class="game-btn w-11 h-11 text-slate-200 text-lg font-black">✕</button></div>
       </div>
-      <div id="summonGrid" class="grid grid-cols-4 gap-1.5 p-2 shrink-0"></div>
+      <div id="summonGrid" class="grid grid-cols-5 gap-1.5 p-2 shrink-0"></div>
       <div id="summonDetail" class="flex-1 min-h-0 overflow-y-auto px-2 pb-2"></div>
       <div class="p-2.5 border-t border-slate-700 shrink-0">
         <button id="summonGo" class="game-btn w-full min-h-[48px] rounded-xl bg-emerald-600 border border-emerald-300/70 text-white text-[15px] font-black"></button>
@@ -386,6 +388,14 @@
       <button id="resNextBtn" class="game-btn w-full bg-amber-500 text-slate-950 font-black py-3 rounded-xl text-[15px] mb-2"></button>
       <button id="resAgainBtn" class="hidden game-btn w-full bg-sky-700 border border-sky-300/60 text-white font-black py-2.5 rounded-xl text-sm mb-2">별 3개에 다시 도전</button>
       <button id="resHubBtn" class="game-btn w-full bg-slate-700 border border-slate-500 text-slate-100 font-black py-2.5 rounded-xl text-sm">메뉴로</button>
+    </div>
+  </div>
+
+  <!-- 캠페인 강화 고르기 -->
+  <div id="boonModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm fade-up">
+      <div class="text-center mb-3"><h2 class="text-[22px] font-black text-amber-300">강화를 하나 고르세요</h2><p id="boonLeft" class="text-[13px] text-slate-200"></p></div>
+      <div id="boonCards" class="space-y-2"></div>
     </div>
   </div>
 
@@ -434,23 +444,61 @@
     };
 
     const MASTER_CLASSES = [
-      { id: 'warlord',  name: '워로드',  charName: '가렌',   emoji: '🛡️', hp: 24, mp: 20, atk: 8, def: 8, range: 1, move: 3, spd: 6, skillId: 'iron_cry',         skillName: '철벽의 함성', passive: '인접 아군 받는 피해 -1' },
-      { id: 'summoner', name: '서머너',  charName: '엘라',   emoji: '🧙‍♀️', hp: 18, mp: 34, atk: 5,  def: 5, range: 1, move: 3, spd: 7, skillId: 'aether_resonance', skillName: '에테르 공명', passive: '소환 MP -1' },
-      { id: 'thief',    name: '시프',    charName: '카이',   emoji: '🗡️', hp: 22, mp: 24, atk: 9,  def: 6, range: 1, move: 4, spd: 9, skillId: 'shadow_leap',      skillName: '그림자 도약', passive: '점령 시 HP+3 MP+2' },
-      { id: 'paladin',  name: '팔라딘',  charName: '세라피나', emoji: '⚜️', hp: 22, mp: 26, atk: 7, def: 9, range: 1, move: 3, spd: 5, skillId: 'healing_light',    skillName: '치유의 빛',   passive: '턴 시작 인접 치유 +2' },
-      { id: 'mage',     name: '메이지',  charName: '발타자르', emoji: '🔮', hp: 21, mp: 32, atk: 6, def: 6, range: 2, move: 3, spd: 6, skillId: 'arcane_nova',      skillName: '아케인 노바', passive: '상성 배율 +0.1' },
-      { id: 'ranger',   name: '레인저',  charName: '리네아', emoji: '🏹', hp: 19, mp: 24, atk: 9,  def: 5, range: 2, move: 3, spd: 8, skillId: 'piercing_arrow',   skillName: '관통 화살',   passive: '고지대 사거리+1' },
-      { id: 'assassin', name: '어쌔신',  charName: '녹스',   emoji: '🥷', hp: 21, mp: 22, atk: 11, def: 5, range: 1, move: 4, spd: 10, skillId: 'backstab_ambush', skillName: '배후 강습',   passive: '후면 배율 1.55x' },
-      { id: 'eclipse',  name: '이클립스', charName: '솔라리스', emoji: '🌒', hp: 21, mp: 30, atk: 7, def: 6, range: 2, move: 3, spd: 7, skillId: 'eclipse_shift',    skillName: '일식/월식',   passive: '교대 시 MP+3' }
+      { id: 'warlord',  name: '워로드',  charName: '가렌',   emoji: '🛡️', element: 'fire', hp: 26, mp: 20, atk: 8, def: 8, range: 1, move: 3, spd: 6, skillId: 'iron_cry',         skillName: '철벽의 함성', passive: '인접 아군 받는 피해 -1' },
+      { id: 'summoner', name: '서머너',  charName: '엘라',   emoji: '🧙‍♀️', element: 'water', hp: 18, mp: 34, atk: 5,  def: 4, range: 1, move: 3, spd: 7, skillId: 'aether_resonance', skillName: '에테르 공명', passive: '소환 MP -1' },
+      { id: 'thief',    name: '시프',    charName: '카이',   emoji: '🗡️', element: 'air', hp: 20, mp: 24, atk: 8,  def: 6, range: 1, move: 4, spd: 9, skillId: 'shadow_leap',      skillName: '그림자 도약', passive: '점령 시 HP+2 MP+1' },
+      { id: 'paladin',  name: '팔라딘',  charName: '세라피나', emoji: '⚜️', element: 'earth', hp: 25, mp: 26, atk: 8, def: 9, range: 1, move: 3, spd: 5, skillId: 'healing_light',    skillName: '치유의 빛',   passive: '턴 시작 인접 치유 +2' },
+      { id: 'mage',     name: '메이지',  charName: '발타자르', emoji: '🔮', element: 'fire', hp: 24, mp: 32, atk: 6, def: 6, range: 2, move: 3, spd: 6, skillId: 'arcane_nova',      skillName: '아케인 노바', passive: '상성 배율 +0.1' },
+      { id: 'ranger',   name: '레인저',  charName: '리네아', emoji: '🏹', element: 'air', hp: 21, mp: 24, atk: 9,  def: 5, range: 2, move: 3, spd: 8, skillId: 'piercing_arrow',   skillName: '관통 화살',   passive: '고지대 사거리+1' },
+      { id: 'assassin', name: '어쌔신',  charName: '녹스',   emoji: '🥷', element: 'earth', hp: 26, mp: 22, atk: 11, def: 6, range: 1, move: 4, spd: 10, skillId: 'backstab_ambush', skillName: '배후 강습',   passive: '후면 배율 1.55x' },
+      { id: 'eclipse',  name: '이클립스', charName: '솔라리스', emoji: '🌒', element: 'water', hp: 23, mp: 30, atk: 7, def: 6, range: 2, move: 3, spd: 7, skillId: 'eclipse_shift',    skillName: '일식/월식',   passive: '교대 시 MP+3' }
     ];
+
+    // 캐릭터별 속성기(기본 공격과 피해를 주는 단일 스킬에 붙음, 반격에는 안 붙음), 시작 동료, 기본 덱.
+    // eff=맞은 적, self=나에게 붙는 효과 / pierce=방어 무시 비율 / steal=훔치는 MP
+    const MASTER_KIT = {
+      warlord:  { name: '달군 대검',   text: '때린 적에게 화상: 라운드마다 피해 1 (3라운드)', eff: { id: 'burn', name: '화상', icon: '🔥', dot: 1, turns: 3 }, mate: 'imp', deck: ['gnome', 'golem', 'imp', 'ifrit', 'harpy'] },
+      mage:     { name: '금기의 불씨', text: '때린 적에게 강한 화상: 라운드마다 피해 2 (2라운드)', eff: { id: 'burn', name: '강한 화상', icon: '🔥', dot: 2, turns: 2 }, mate: 'imp', deck: ['gnome', 'undine', 'imp', 'ifrit', 'harpy'] },
+      summoner: { name: '얼어붙는 물결', text: '때린 적의 이동 -1 (2라운드)', eff: { id: 'chill', name: '한기', icon: '❄️', stat: 'move', value: -1, turns: 2 }, mate: 'nix', deck: ['gnome', 'nix', 'undine', 'harpy', 'griffin'] },
+      eclipse:  { name: '달의 밀물',   text: '때린 적의 속도 -2 (2라운드): 차례가 늦게 옴', eff: { id: 'tide', name: '밀물', icon: '🌙', stat: 'spd', value: -2, turns: 2 }, mate: 'nix', deck: ['gnome', 'nix', 'undine', 'harpy', 'ifrit'] },
+      thief:    { name: '훔치는 바람', text: '때릴 때마다 상대의 MP 1을 빼앗음', steal: 1, mate: 'harpy', deck: ['gnome', 'nix', 'imp', 'harpy', 'griffin'] },
+      ranger:   { name: '꿰뚫는 바람', text: '공격이 적 방어의 20%를 무시', pierce: 0.2, mate: 'harpy', deck: ['golem', 'undine', 'imp', 'harpy', 'griffin'] },
+      paladin:  { name: '대지의 갑주', text: '때리면 내 방어 +1 (2라운드)', self: { id: 'armor', name: '대지의 갑주', icon: '🛡️', stat: 'def', value: 1, turns: 2 }, mate: 'gnome', deck: ['gnome', 'golem', 'undine', 'harpy', 'griffin'] },
+      assassin: { name: '독 가시',     text: '때린 적의 방어 -3 (2라운드)', eff: { id: 'poison', name: '중독', icon: '☠️', stat: 'def', value: -3, turns: 2 }, mate: 'gnome', deck: ['gnome', 'golem', 'imp', 'ifrit', 'harpy'] }
+    };
+    const DECK_SIZE = 5;
+    // 캠페인 강화: 장을 처음 이길 때마다 3개 중 1개. max=겹칠 수 있는 횟수. 효과는 boonOf()로 찾아 쓰는 곳에 있음
+    const BOONS = [
+      { id: 'earth', icon: '🌿', name: '단단한 땅', text: '땅 정령(노움·골렘) 방어 +1', max: 2 },
+      { id: 'water', icon: '💧', name: '깊은 물', text: '물 정령(닉스·운디네) 체력 +3', max: 2 },
+      { id: 'fire', icon: '🔥', name: '거센 불', text: '불 정령(임프·이프리트) 공격 +1', max: 2 },
+      { id: 'air', icon: '🌪️', name: '빠른 바람', text: '하늘 정령(하피·그리핀) 속도 +1', max: 2 },
+      { id: 'half', icon: '✨', name: '첫 부름', text: '전투마다 첫 소환 비용 -3', max: 1 },
+      { id: 'mp', icon: '🔵', name: '넘치는 마나', text: '시작 MP +4', max: 2 },
+      { id: 'income', icon: '💎', name: '에테르 샘물', text: '라운드마다 MP +1', max: 1 },
+      { id: 'heal', icon: '💚', name: '마정석의 축복', text: '마정석을 점령한 유닛 HP +3', max: 1 },
+      { id: 'mhp', icon: '❤️', name: '굳은 의지', text: '마스터 체력 +3', max: 2 },
+      { id: 'matk', icon: '⚔️', name: '벼린 무기', text: '마스터 공격 +1', max: 1 },
+      { id: 'mate', icon: '🤝', name: '오랜 동료', text: '시작 동료의 공격 +1, 체력 +3', max: 1 },
+      { id: 'twin', icon: '👥', name: '동료의 동료', text: '시작 동료가 한 명 더 나옴', max: 1 },
+      { id: 'back', icon: '🗡️', name: '급소 찌르기', text: '후면 공격 피해 10% 추가', max: 1 },
+      { id: 'knock', icon: '💥', name: '무거운 일격', text: '충돌·추락 피해 +1', max: 1 }
+    ];
+    // 전장 이벤트: 3라운드에 처음, 그 뒤 4라운드마다
+    const EVENTS = {
+      spring: { icon: '⛲', name: '정령의 샘', text: '먼저 밟은 유닛 HP +6, 그 진영 MP +4' },
+      guard:  { icon: '👁️', name: '떠도는 정령', text: '가까이 온 유닛을 공격. 쓰러뜨린 진영은 MP +6, 마스터 HP +4' },
+      surge:  { icon: '💎', name: '에테르 범람', text: '다음 라운드의 마정석 수입이 두 배' }
+    };
+    const EVENT_FIRST = 3, EVENT_EVERY = 4;
 
     // 캐릭터 선택창 소개
     const MASTER_INFO = {
       warlord:  { color: '#ef4444', epithet: '섬의 철벽', role: '방어 · 근접', diff: 1, desc: '두꺼운 갑옷으로 전선을 지키는 기사. 공격이 적중하면 적을 한 칸 밀어내 절벽이나 기둥에 부딪히게 합니다.', skill: '2칸 안의 모든 아군 방어 +2 (2라운드)', passive: '바로 옆 아군이 받는 피해 -1', tip: '소환수를 옆에 붙여 두고 천천히 전진하세요.' },
-      summoner: { color: '#38bdf8', epithet: '에테르의 노래', role: '소환 · 지원', diff: 1, desc: '정령과 교감하는 소녀. 본인은 약하지만 누구보다 빨리 군단을 불러냅니다.', skill: 'MP를 6 즉시 회복 (소모 없음)', passive: '모든 소환 비용 -1', tip: '초반부터 스킬로 MP를 모아 큰 정령을 먼저 꺼내세요.' },
-      thief:    { color: '#f59e0b', epithet: '바람을 훔친 자', role: '기동 · 점령', diff: 2, desc: '전장을 누비며 마정석을 먼저 차지하는 도적. 빠른 속도로 차례가 자주 옵니다.', skill: '3칸 안의 빈칸으로 순간 이동 (높이 무시)', passive: '마정석을 점령하면 HP +3, MP +2', tip: '마정석을 돌며 점령하고, 위험하면 도약으로 빠지세요.' },
+      summoner: { color: '#38bdf8', epithet: '에테르의 노래', role: '소환 · 지원', diff: 1, desc: '정령과 교감하는 소녀. 본인은 약하지만 누구보다 빨리 군단을 불러냅니다.', skill: 'MP를 3 즉시 회복 (소모 없음)', passive: '모든 소환 비용 -1', tip: '초반부터 스킬로 MP를 모아 큰 정령을 먼저 꺼내세요.' },
+      thief:    { color: '#f59e0b', epithet: '바람을 훔친 자', role: '기동 · 점령', diff: 2, desc: '전장을 누비며 마정석을 먼저 차지하는 도적. 빠른 속도로 차례가 자주 옵니다.', skill: '3칸 안의 빈칸으로 순간 이동 (높이 무시)', passive: '마정석을 점령하면 HP +2, MP +1', tip: '마정석을 돌며 점령하고, 위험하면 도약으로 빠지세요.' },
       paladin:  { color: '#fde047', epithet: '꺼지지 않는 빛', role: '회복 · 방어', diff: 1, desc: '가장 단단한 방어력의 성기사. 오래 버틸수록 강해지는 지구전의 주인입니다.', skill: '2칸 안의 아군 하나의 HP를 7 회복', passive: '라운드마다 바로 옆 아군 HP +2', tip: '골렘과 나란히 서서 버티면 무너지지 않습니다.' },
-      mage:     { color: '#a855f7', epithet: '금기의 불꽃', role: '광역 마법', diff: 3, desc: '원소를 지배하는 대마법사. 뭉친 적을 한 번에 태우고 상성 공격을 더 아프게 만듭니다.', skill: '3칸 안 한 지점과 주변 1칸의 적 모두에게 피해 5 (방어 무시)', passive: '아군 소환수의 상성 피해 1.3배 → 1.4배', tip: '적이 모이길 기다렸다가 노바로 마무리하세요.' },
+      mage:     { color: '#a855f7', epithet: '금기의 불꽃', role: '광역 마법', diff: 3, desc: '원소를 지배하는 대마법사. 뭉친 적을 한 번에 태우고 상성 공격을 더 아프게 만듭니다.', skill: '3칸 안 한 지점과 주변 1칸의 적 모두에게 피해 5 (방어 무시)', passive: '나와 소환수의 상성 피해 1.3배 → 1.4배', tip: '적이 모이길 기다렸다가 노바로 마무리하세요.' },
       ranger:   { color: '#84cc16', epithet: '바람골의 화살', role: '원거리 저격', diff: 2, desc: '높은 곳에서 더 강해지는 엘프 궁수. 반격이 닿지 않는 거리에서 싸웁니다.', skill: '3칸 안의 적을 방어 절반 무시로 공격, 반격 없음', passive: '높이 2 이상에서 사거리 +1', tip: '언덕을 먼저 차지하고 다가오는 적을 하나씩 쏘세요.' },
       assassin: { color: '#64748b', epithet: '그림자의 칼날', role: '암살 · 폭딜', diff: 3, desc: '가장 빠르고 가장 날카로운 암살자. 등 뒤를 잡으면 적 마스터도 순식간에 쓰러집니다.', skill: '2칸 안의 적 뒤로 이동해 후면 공격', passive: '후면 피해 1.3배 → 1.55배', tip: '방어가 약하니 확실히 끝낼 수 있을 때만 뛰어드세요.' },
       eclipse:  { color: '#818cf8', epithet: '멈춘 황혼의 주인', role: '시간 조작', diff: 3, desc: '낮과 밤을 뒤집는 예언자. 낮엔 불과 하늘, 밤엔 물과 땅의 정령이 강해집니다.', skill: '낮/밤을 즉시 바꾸고 MP +3', passive: '낮/밤이 바뀔 때마다 MP +3', tip: '밤 군단(물·땅)이나 낮 군단(불·하늘) 중 하나로 맞추세요.' }
@@ -458,13 +506,13 @@
 
     const SUMMON_DEFS = [
       { id: 'gnome',   name: '노움',     element: 'earth', cost: 4,  upkeep: 1, hp: 10, atk: 5,  def: 7,  range: 1, move: 3, spd: 7, isFlying: false, knockback: true,  resonance: true, emoji: '⛏️' },
-      { id: 'golem',   name: '골렘',     element: 'earth', cost: 10, upkeep: 2, hp: 18, atk: 9,  def: 10, range: 1, move: 2, spd: 4, isFlying: false, knockback: true,  emoji: '🗿' },
+      { id: 'golem',   name: '골렘',     element: 'earth', cost: 9, upkeep: 2, hp: 20, atk: 9,  def: 10, range: 1, move: 2, spd: 4, isFlying: false, knockback: true,  emoji: '🗿' },
       { id: 'nix',     name: '닉스',     element: 'water', cost: 5,  upkeep: 1, hp: 9,  atk: 5,  def: 4,  range: 2, move: 3, spd: 6, isFlying: false, knockback: false, emoji: '🧜' },
       { id: 'undine',  name: '운디네',   element: 'water', cost: 11, upkeep: 2, hp: 15, atk: 8,  def: 6,  range: 2, move: 3, spd: 6, isFlying: false, knockback: false, emoji: '🌊' },
       { id: 'imp',     name: '임프',     element: 'fire',  cost: 5,  upkeep: 1, hp: 8,  atk: 7,  def: 3,  range: 1, move: 3, spd: 8, isFlying: false, knockback: false, emoji: '😈' },
       { id: 'ifrit',   name: '이프리트', element: 'fire',  cost: 12, upkeep: 3, hp: 16, atk: 12, def: 5,  range: 1, move: 3, spd: 7, isFlying: false, knockback: true,  emoji: '🔥' },
       { id: 'harpy',   name: '하피',     element: 'air',   cost: 6,  upkeep: 1, hp: 9,  atk: 6,  def: 4,  range: 1, move: 4, spd: 9, isFlying: true,  knockback: false, emoji: '🦅' },
-      { id: 'griffin', name: '그리핀',   element: 'air',   cost: 11, upkeep: 2, hp: 15, atk: 10, def: 6,  range: 1, move: 4, spd: 8, isFlying: true,  knockback: false, emoji: '🪽' }
+      { id: 'griffin', name: '그리핀',   element: 'air',   cost: 12, upkeep: 2, hp: 15, atk: 10, def: 6,  range: 1, move: 4, spd: 8, isFlying: true,  knockback: false, emoji: '🪽' }
     ];
 
     // 소환 메뉴 소개
@@ -572,8 +620,8 @@
     // ============================================================
     // n: 칸 수, dist: 두 마스터 사이 거리, crystals: 마정석 수
     const MAP_SIZES = {
-      S: { name: '소형', n: 100, dist: 10, crystals: 5 }, M: { name: '중형', n: 170, dist: 14, crystals: 7 },
-      L: { name: '대형', n: 260, dist: 17, crystals: 11 }, XL: { name: '초대형', n: 360, dist: 21, crystals: 15 }
+      S: { name: '소형', n: 100, dist: 13, crystals: 5 }, M: { name: '중형', n: 170, dist: 18, crystals: 7 },
+      L: { name: '대형', n: 260, dist: 22, crystals: 11 }, XL: { name: '초대형', n: 360, dist: 27, crystals: 15 }
     };
     // pts: 뼈대 선(단위: 맵 한 변), sym: rot=180도 회전 대칭 / mir=좌우 대칭
     const MAP_SHAPES = {
@@ -744,30 +792,30 @@
       { id: 'stage_4', goals: [{ t: '마법 한 번에 2명 이상 맞지 않고 이기기', k: 'novaMax', max: 1 }, { t: '소환수 4명 이상 살아서 이기기', k: 'alive', min: 4, end: true }], lesson: { t: '뭉치지 않기', tip: '발타자르의 마법은 한 지점과 주변 1칸을 한꺼번에 태웁니다. 정령끼리 2칸 이상 떨어뜨려 다가가세요.', say: '한데 모여 있으면 한 번에 당해. 넓게 흩어져서 다가가자.' }, title: '4장. 금기된 제단의 불꽃', mapId: 'crystal_altar', bossId: 'mage', reward: 100, size: 'L', shapes: ['isles', 'bend', 'ring'], foe: { lv: 0.55, hp: -1, mp: 0, units: 0 },
         opening: [{ s: '발타자르 (메이지)', t: '원소의 균형 따윈 파괴할 때 가장 아름다운 법이다!' }],
         clear: [{ s: '발타자르 (메이지)', t: '서둘러라… 솔라리스가 낮과 밤을 통째로 멈추려 하고 있다.' }] },
-      { id: 'stage_5', goals: [{ t: '낮/밤에 강해진 정령으로 5번 공격하기', k: 'timed', min: 5 }, { t: '마정석 4개를 동시에 차지하기', k: 'crystals', min: 4 }], lesson: { t: '낮과 밤 읽기', tip: '낮에는 불과 하늘, 밤에는 물과 땅의 피해가 늘고, 이 맵은 그 차이가 더 큽니다. 상단의 낮/밤 숫자를 보고 정령을 고르세요.', say: '낮과 밤에 따라 정령의 힘이 달라져. 다음에 올 시간까지 생각하자.' }, title: '5장. 멈춰버린 황혼', mapId: 'eclipse_ruins', bossId: 'eclipse', reward: 150, size: 'L', shapes: ['zigzag', 'horseshoe', 'hourglass', 'isles'], foe: { lv: 0.4, hp: -2, mp: -1, units: 0 },
+      { id: 'stage_5', goals: [{ t: '낮/밤에 강해진 정령으로 5번 공격하기', k: 'timed', min: 5 }, { t: '마정석 4개를 동시에 차지하기', k: 'crystals', min: 4 }], lesson: { t: '낮과 밤 읽기', tip: '낮에는 불과 하늘, 밤에는 물과 땅의 피해가 늘고, 이 맵은 그 차이가 더 큽니다. 상단의 낮/밤 숫자를 보고 정령을 고르세요.', say: '낮과 밤에 따라 정령의 힘이 달라져. 다음에 올 시간까지 생각하자.' }, title: '5장. 멈춰버린 황혼', mapId: 'eclipse_ruins', bossId: 'eclipse', reward: 150, size: 'L', shapes: ['zigzag', 'horseshoe', 'hourglass', 'isles'], foe: { lv: 0.5, hp: -1, mp: 0, units: 0 },
         opening: [{ s: '솔라리스 (이클립스)', t: '낮도 밤도, 이 끔찍한 순환은 내가 끝내겠다. 일식이 시작된다.' }],
         clear: [{ s: '내레이션', t: '에테르 코어가 다시 맑은 빛을 내며 조각난 대륙이 하나로 이어진다.' }, { s: '내레이션', t: '그러나 코어의 한가운데, 손톱만 한 조각 하나가 비어 있었다.' }] },
       // ---- 2부 ----
       // 스테이지 추가 방법: 아래 형식으로 한 줄 더 넣으면 목록에 자동으로 나옴 (id는 겹치지 않게, 이미 쓴 id는 바꾸지 말 것)
-      { id: 'stage_6', goals: [{ t: '상성이 유리한 공격 4번 하기', k: 'good', min: 4 }, { t: '불리한 공격 없이 이기기', k: 'bad', max: 0 }], lesson: { t: '상성으로 고르기', tip: '상성이 유리하면 피해 +30%, 불리하면 -20%입니다. 소환 화면의 "지금 전장의 적과 상성"을 보고 유리한 정령을 부르세요.', say: '저쪽이 어떤 정령을 부르는지 보고, 그걸 이기는 속성으로 맞서자.' }, part: 2, title: '6장. 도둑맞은 조각', mapId: 'canyon', bossId: 'thief', reward: 110, size: 'M', shapes: ['zigzag', 'horseshoe'], foe: { lv: 0.5, hp: 0, mp: 0, units: 0 },
+      { id: 'stage_6', goals: [{ t: '상성이 유리한 공격 4번 하기', k: 'good', min: 4 }, { t: '불리한 공격 없이 이기기', k: 'bad', max: 0 }], lesson: { t: '상성으로 고르기', tip: '상성이 유리하면 피해 +30%, 불리하면 -20%입니다. 소환 화면의 "지금 전장의 적과 상성"을 보고 유리한 정령을 부르세요.', say: '저쪽이 어떤 정령을 부르는지 보고, 그걸 이기는 속성으로 맞서자.' }, part: 2, title: '6장. 도둑맞은 조각', mapId: 'canyon', bossId: 'thief', reward: 110, size: 'M', shapes: ['zigzag', 'horseshoe'], foe: { lv: 0.6, hp: 1, mp: 0, units: 0 },
         opening: [{ s: '카이 (시프)', t: '이 조각 말이야? 주운 사람이 임자지. 억울하면 잡아 보든가!' }],
         clear: [{ s: '카이 (시프)', t: '항복, 항복! 그런데 난 심부름꾼이야. 부탁한 녀석은 달이 없는 밤에만 나타나.' }] },
-      { id: 'stage_7', goals: [{ t: '후면 공격 3번 성공하기', k: 'back', min: 3 }, { t: '등 뒤를 한 번도 맞지 않고 이기기', k: 'backTaken', max: 0 }], lesson: { t: '등 뒤 지키기', tip: '후면 공격은 피해가 30% 늘고, 녹스는 55%나 늘어납니다. 행동 뒤 방향을 꼭 고르고, 등은 기둥이나 아군으로 가리세요.', say: '등을 보이면 끝장이야. 차례를 마칠 때마다 어디를 볼지 정하자.' }, part: 2, title: '7장. 달 없는 밤의 추격', mapId: 'eclipse_ruins', bossId: 'assassin', reward: 120, size: 'M', shapes: ['wild', 'ring', 'bend'], foe: { lv: 0.5, hp: 0, mp: 0, units: 0 },
+      { id: 'stage_7', goals: [{ t: '후면 공격 3번 성공하기', k: 'back', min: 3 }, { t: '등 뒤를 한 번도 맞지 않고 이기기', k: 'backTaken', max: 0 }], lesson: { t: '등 뒤 지키기', tip: '후면 공격은 피해가 30% 늘고, 녹스는 55%나 늘어납니다. 행동 뒤 방향을 꼭 고르고, 등은 기둥이나 아군으로 가리세요.', say: '등을 보이면 끝장이야. 차례를 마칠 때마다 어디를 볼지 정하자.' }, part: 2, title: '7장. 달 없는 밤의 추격', mapId: 'eclipse_ruins', bossId: 'assassin', reward: 120, size: 'M', shapes: ['wild', 'ring', 'bend'], foe: { lv: 0.65, hp: 2, mp: 0, units: 0 },
         opening: [{ s: '녹스 (어쌔신)', t: '뒤를 조심하라는 말, 들어 본 적 있겠지.' }],
         clear: [{ s: '녹스 (어쌔신)', t: '…조각은 이미 북쪽의 얼음 아래로 갔다. 내 의뢰인은 너와 같은 얼굴을 하고 있더군.' }] },
-      { id: 'stage_8', goals: [{ t: '적을 3번 부딪치거나 떨어뜨리기', k: 'bump', min: 3 }, { t: '15라운드 안에 이기기', k: 'rounds', max: 15 }], lesson: { t: '밀어서 부딪치기', tip: '골렘, 이프리트, 노움의 공격은 적을 한 칸 밀어냅니다. 이 맵은 벽이나 유닛에 부딪힐 때 피해가 4로 두 배입니다.', say: '회복이 빠른 상대야. 밀쳐서 부딪치게 하면 방어도 소용없어.' }, part: 2, title: '8장. 얼어붙은 맹세', mapId: 'glacial_cave', bossId: 'paladin', reward: 130, size: 'M', shapes: ['hourglass', 'isles', 'corridor'], foe: { lv: 0.45, hp: -5, mp: -2, units: 0 },
+      { id: 'stage_8', goals: [{ t: '적을 3번 부딪치거나 떨어뜨리기', k: 'bump', min: 3 }, { t: '15라운드 안에 이기기', k: 'rounds', max: 15 }], lesson: { t: '밀어서 부딪치기', tip: '골렘, 이프리트, 노움의 공격은 적을 한 칸 밀어냅니다. 이 맵은 벽이나 유닛에 부딪힐 때 피해가 4로 두 배입니다.', say: '회복이 빠른 상대야. 밀쳐서 부딪치게 하면 방어도 소용없어.' }, part: 2, title: '8장. 얼어붙은 맹세', mapId: 'glacial_cave', bossId: 'paladin', reward: 130, size: 'M', shapes: ['hourglass', 'isles', 'corridor'], foe: { lv: 0.6, hp: -4, mp: 0, units: 0 },
         opening: [{ s: '세라피나 (팔라딘)', t: '이 동굴에 잠든 힘을 깨우면 대륙이 다시 갈라집니다. 이번에는 정말로 막겠습니다.' }],
         clear: [{ s: '세라피나 (팔라딘)', t: '당신의 뜻이 그렇게 굳다면, 제 빛을 등불로 가져가세요.' }] },
-      { id: 'stage_9', goals: [{ t: '마나 고갈 없이 이기기', k: 'starved', max: 0 }, { t: '마정석 5개를 동시에 차지하기', k: 'crystals', min: 5 }], lesson: { t: '유지비 관리', tip: '소환수는 라운드마다 MP를 씁니다. 상단 MP 옆 괄호가 음수면 곧 마나가 고갈되니, 마정석 수에 맞춰 부르세요.', say: '무작정 많이 부르면 내가 먼저 지쳐. 감당할 만큼만 부르자.' }, part: 2, title: '9장. 고향을 지키는 벽', mapId: 'plains', bossId: 'warlord', reward: 140, size: 'L', shapes: ['bend', 'corridor', 'hourglass'], foe: { lv: 0.5, hp: -3, mp: -1, units: 0 },
+      { id: 'stage_9', goals: [{ t: '마나 고갈 없이 이기기', k: 'starved', max: 0 }, { t: '마정석 5개를 동시에 차지하기', k: 'crystals', min: 5 }], lesson: { t: '유지비 관리', tip: '소환수는 라운드마다 MP를 씁니다. 상단 MP 옆 괄호가 음수면 곧 마나가 고갈되니, 마정석 수에 맞춰 부르세요.', say: '무작정 많이 부르면 내가 먼저 지쳐. 감당할 만큼만 부르자.' }, part: 2, title: '9장. 고향을 지키는 벽', mapId: 'plains', bossId: 'warlord', reward: 140, size: 'L', shapes: ['bend', 'corridor', 'hourglass'], foe: { lv: 0.65, hp: 1, mp: 0, units: 0 },
         opening: [{ s: '가렌 (워로드)', t: '오랜만이다. 그때는 혼자였지만, 이제 이 섬에는 지켜야 할 이들이 있다.' }],
         clear: [{ s: '가렌 (워로드)', t: '하하, 여전히 못 당하겠군. 가라. 돌아올 자리는 내가 지키겠다.' }] },
-      { id: 'stage_10', goals: [{ t: '비행 정령으로 4번 공격하기', k: 'fly', min: 4 }, { t: '마스터가 받는 피해 12 이하로 이기기', k: 'masterDmg', max: 12 }], lesson: { t: '원거리 적 다루기', tip: '두 칸 밖에서 쏘는 적에게는 사거리 1인 유닛이 반격할 수 없습니다. 하피와 그리핀으로 빠르게 다가가 먼저 때리세요.', say: '멀리서 맞기만 하면 져. 날개 달린 정령으로 단숨에 거리를 좁히자.' }, part: 2, title: '10장. 폭풍의 눈', mapId: 'sky_spire', bossId: 'ranger', reward: 150, size: 'L', shapes: ['ring', 'isles', 'wild'], foe: { lv: 0.45, hp: -2, mp: -1, units: 0 },
+      { id: 'stage_10', goals: [{ t: '비행 정령으로 4번 공격하기', k: 'fly', min: 4 }, { t: '마스터가 받는 피해 12 이하로 이기기', k: 'masterDmg', max: 12 }], lesson: { t: '원거리 적 다루기', tip: '두 칸 밖에서 쏘는 적에게는 사거리 1인 유닛이 반격할 수 없습니다. 하피와 그리핀으로 빠르게 다가가 먼저 때리세요.', say: '멀리서 맞기만 하면 져. 날개 달린 정령으로 단숨에 거리를 좁히자.' }, part: 2, title: '10장. 폭풍의 눈', mapId: 'sky_spire', bossId: 'ranger', reward: 150, size: 'L', shapes: ['ring', 'isles', 'wild'], foe: { lv: 0.6, hp: 1, mp: 1, units: 0 },
         opening: [{ s: '리네아 (레인저)', t: '폭풍이 다가와. 그 안에 네 그림자가 서 있어. 넘어가려면 내 화살부터 피해 봐.' }],
         clear: [{ s: '리네아 (레인저)', t: '바람이 길을 열었어. 조심해, 저건 네가 버린 두려움이야.' }] },
-      { id: 'stage_11', goals: [{ t: '적 5명 쓰러뜨리기', k: 'kos', min: 5 }, { t: '반격을 4번 이하로 맞고 이기기', k: 'countered', max: 4 }], lesson: { t: '한 명씩 확실히', tip: '쓰러진 적은 반격하지 못합니다. 적 머리 위 예상 피해를 보고, 여럿이 힘을 모아 KO가 뜨는 적부터 끝내세요.', say: '여기저기 건드리지 말자. 한 명을 정해서 확실하게 쓰러뜨리는 거야.' }, part: 2, title: '11장. 타오르는 서고', mapId: 'crystal_altar', bossId: 'mage', reward: 170, size: 'L', shapes: ['ring', 'horseshoe', 'zigzag'], foe: { lv: 0.55, hp: 0, mp: 0, units: 0 },
+      { id: 'stage_11', goals: [{ t: '적 5명 쓰러뜨리기', k: 'kos', min: 5 }, { t: '반격을 4번 이하로 맞고 이기기', k: 'countered', max: 4 }], lesson: { t: '한 명씩 확실히', tip: '쓰러진 적은 반격하지 못합니다. 적 머리 위 예상 피해를 보고, 여럿이 힘을 모아 KO가 뜨는 적부터 끝내세요.', say: '여기저기 건드리지 말자. 한 명을 정해서 확실하게 쓰러뜨리는 거야.' }, part: 2, title: '11장. 타오르는 서고', mapId: 'crystal_altar', bossId: 'mage', reward: 170, size: 'L', shapes: ['ring', 'horseshoe', 'zigzag'], foe: { lv: 0.65, hp: 2, mp: 1, units: 0 },
         opening: [{ s: '발타자르 (메이지)', t: '코어가 부서진 진짜 이유를 알고 싶나? 이 불길을 뚫고 와서 직접 읽어라!' }],
         clear: [{ s: '발타자르 (메이지)', t: '기록에 이렇게 적혀 있지. 코어를 부순 자는 적이 아니라, 코어를 지키던 서머너였다고.' }] },
-      { id: 'stage_12', goals: [{ t: '상성이 유리한 공격 5번 하기', k: 'good', min: 5 }, { t: '마정석 6개를 동시에 차지하기', k: 'crystals', min: 6 }], lesson: { t: '배운 것 모두 쓰기', tip: '마정석, 길목, 높이, 상성, 방향, 유지비를 모두 살펴야 하는 넓은 전장입니다. 서두르지 말고 마정석을 늘리며 전진하세요.', say: '지금까지 배운 걸 전부 보여 줄게. 하나씩, 침착하게.' }, part: 2, title: '최종장. 거울 속의 서머너', mapId: 'glacial_cave', bossId: 'summoner', reward: 250, size: 'XL', shapes: ['hourglass', 'isles', 'zigzag'], foe: { lv: 0.35, hp: -4, mp: 0, units: 0 },
+      { id: 'stage_12', goals: [{ t: '상성이 유리한 공격 5번 하기', k: 'good', min: 5 }, { t: '마정석 6개를 동시에 차지하기', k: 'crystals', min: 6 }], lesson: { t: '배운 것 모두 쓰기', tip: '마정석, 길목, 높이, 상성, 방향, 유지비를 모두 살펴야 하는 넓은 전장입니다. 서두르지 말고 마정석을 늘리며 전진하세요.', say: '지금까지 배운 걸 전부 보여 줄게. 하나씩, 침착하게.' }, part: 2, title: '최종장. 거울 속의 서머너', mapId: 'glacial_cave', bossId: 'summoner', reward: 250, size: 'XL', shapes: ['hourglass', 'isles', 'zigzag'], foe: { lv: 0.4, hp: -4, mp: 0, units: 0 },
         opening: [{ s: '그림자 엘라', t: '하나로 이어진 세계는 언젠가 다시 부서져. 그럴 바엔 처음부터 조각으로 두는 게 나아.' }, { s: '그림자 엘라', t: '네가 옳다고 믿는다면, 네 정령들로 증명해 봐.' }],
         clear: [{ s: '그림자 엘라', t: '부서져도… 다시 이을 수 있다는 거구나.' }, { s: '내레이션', t: '마지막 조각이 제자리를 찾았다. 에테르 코어는 이제 한 사람이 아니라, 모두의 손으로 지켜진다.' }] }
     ];
@@ -1117,11 +1165,11 @@
         }
       },
       aether_resonance: {
-        id: 'aether_resonance', name: '에테르 공명', mpCost: 0, cooldown: 3, targetType: 'self', range: 0,
+        id: 'aether_resonance', name: '에테르 공명', mpCost: 0, cooldown: 4, targetType: 'self', range: 0,
         execute(caster, _tile, sctx) {
-          sctx.gainMp(caster.team, 6);
+          sctx.gainMp(caster.team, 3);
           sctx.fx('mana', caster.q, caster.r);
-          sctx.floatText(caster.q, caster.r, 'MP +6', '#38bdf8');
+          sctx.floatText(caster.q, caster.r, 'MP +3', '#38bdf8');
           return true;
         }
       },
@@ -1137,7 +1185,7 @@
         }
       },
       healing_light: {
-        id: 'healing_light', name: '치유의 빛', mpCost: 5, cooldown: 2, targetType: 'ally', range: 2,
+        id: 'healing_light', name: '치유의 빛', mpCost: 4, cooldown: 2, targetType: 'ally', range: 2,
         execute(caster, tile, sctx) {
           const t = tile && sctx.getUnitAt(tile.q, tile.r);
           if (!t || t.team !== caster.team) return false;
@@ -1148,7 +1196,7 @@
         }
       },
       arcane_nova: {
-        id: 'arcane_nova', name: '아케인 노바', mpCost: 7, cooldown: 3, targetType: 'tile', range: 3,
+        id: 'arcane_nova', name: '아케인 노바', mpCost: 6, cooldown: 3, targetType: 'tile', range: 3,
         execute(caster, tile, sctx) {
           if (!tile) return false;
           sctx.fx('nova', tile.q, tile.r);
@@ -1173,7 +1221,7 @@
         }
       },
       backstab_ambush: {
-        id: 'backstab_ambush', name: '배후 강습', mpCost: 5, cooldown: 2, targetType: 'enemy', range: 2,
+        id: 'backstab_ambush', name: '배후 강습', mpCost: 4, cooldown: 2, targetType: 'enemy', range: 2,
         execute(caster, tile, sctx) {
           const target = tile && sctx.getUnitAt(tile.q, tile.r);
           if (!target || target.team === caster.team) return false;
@@ -1188,7 +1236,7 @@
         }
       },
       eclipse_shift: {
-        id: 'eclipse_shift', name: '일식/월식', mpCost: 6, cooldown: 4, targetType: 'self', range: 0,
+        id: 'eclipse_shift', name: '일식/월식', mpCost: 4, cooldown: 4, targetType: 'self', range: 0,
         execute(caster, _tile, sctx) {
           sctx.toggleTime();
           sctx.fx('eclipse', caster.q, caster.r);
@@ -1207,6 +1255,7 @@
       version: 1,
       shards: 0,
       cleared: [],
+      boons: {}, boonOffer: null, // 캠페인 강화 { id: 횟수 }, 지금 제시된 3개
       goals: {}, // 장별 전략 목표 달성: { stage_1: [0, 1] }
       master: { hp: 0, mp: 0, spd: 0 },
       elements: { earth: 0, water: 0, fire: 0, air: 0 },
@@ -1223,13 +1272,14 @@
           ...structuredClone(META_DEFAULT),
           ...parsed,
           master: { ...META_DEFAULT.master, ...(parsed.master || {}) },
-          elements: { ...META_DEFAULT.elements, ...(parsed.elements || {}) }
+          elements: { ...META_DEFAULT.elements, ...(parsed.elements || {}) },
+          boons: { ...(parsed.boons || {}) }
         };
       } catch {
         return structuredClone(META_DEFAULT);
       }
     }
-    const settings = { autoEnd: true, volume: 70, introSeen: false, master: null };
+    const settings = { autoEnd: true, volume: 70, introSeen: false, master: null, decks: {} };
     try { Object.assign(settings, JSON.parse(localStorage.getItem('hexa_aether_settings') || '{}')); } catch {}
     const saveSettings = () => { try { localStorage.setItem('hexa_aether_settings', JSON.stringify(settings)); } catch {} };
     let meta = loadMeta();
@@ -1247,9 +1297,15 @@
       isBusy: false, gameOver: false, nextUid: 1, battleId: 0, undo: null, inspect: null,
       activeId: null, roundTimer: 0, stats: {},
       starved: { player: false, ai: false }, fx: [], freezeUntil: 0, freezeId: null,
+      decks: { player: [], ai: [] }, boons: {}, event: null, nextEvent: 0, surge: false, hitter: null,
       floatingTexts: [], animTime: 0, tutStep: 0,
       dlgQueue: [], dlgAfter: null, menuId: null, summonView: null
     };
+
+    const boonOf = (team, id) => (team === 'player' ? state.boons[id] || 0 : 0);
+    const deckOf = team => SUMMON_DEFS.filter(d => state.decks[team].includes(d.id));
+    const deckFor = id => { const d = (settings.decks || {})[id]; return Array.isArray(d) && d.length === DECK_SIZE && d.every(x => SUMMON_DEFS.some(y => y.id === x)) ? d : MASTER_KIT[id].deck; };
+    const boonsOwed = () => Math.max(0, meta.cleared.filter(id => CAMPAIGN_STAGES.some(x => x.id === id)).length - Object.values(meta.boons).reduce((a, b) => a + b, 0));
 
     const camera = { x: 0, y: 0, targetX: 0, targetY: 0, zoom: 1, shake: 0 };
     let viewW = 800, viewH = 600, hexSize = 30;
@@ -1321,6 +1377,8 @@
     // 마정석 공명(노움): 마정석 위에 있으면 방어 +2, 유지비 0
     const RESONANCE_DEF = 2;
     const onResonance = u => { if (!SUMMON_DEFS.some(d => d.id === u.defId && d.resonance)) return false; const t = state.map.get(hexKey(u.q, u.r)); return !!(t && t.isCrystal); };
+    const moveOf = u => (u.move ? Math.max(1, getEffectiveStat(u, 'move')) : 0);
+    const spdOf = u => Math.max(1, getEffectiveStat(u, 'spd'));
     function getEffectiveStat(u, stat) {
       let v = u[stat] || 0;
       for (const e of (u.effects || [])) if (e.stat === stat) v += e.value;
@@ -1471,7 +1529,7 @@
       if (!start) return costSoFar;
       const frontier = [{ tile: start, cost: 0 }];
       costSoFar.set(hexKey(start.q, start.r), 0);
-      const zoc = getZoc(unit);
+      const zoc = getZoc(unit), reach = moveOf(unit);
       while (frontier.length > 0) {
         frontier.sort((a, b) => a.cost - b.cost);
         const { tile: cur, cost } = frontier.shift();
@@ -1483,7 +1541,7 @@
           if (mc === Infinity) continue;
           const nc = cost + mc;
           const nk = hexKey(next.q, next.r);
-          if (nc <= unit.move && (!costSoFar.has(nk) || nc < costSoFar.get(nk))) {
+          if (nc <= reach && (!costSoFar.has(nk) || nc < costSoFar.get(nk))) {
             costSoFar.set(nk, nc);
             frontier.push({ tile: next, cost: nc });
           }
@@ -1575,16 +1633,17 @@
         if (diff > 0) hMult = 1 + diff * step;
         else if (diff < 0) hMult = Math.max(0.75, 1 + diff * 0.08);
       }
+      const backMult = (atk.classId === 'assassin' ? 1.55 : 1.3) + boonOf(atk.team, 'back') * 0.1;
       let angLabel = '정면', angMult = 1;
       if (opts.forceBackstab) {
         angLabel = '후면!';
-        angMult = atk.classId === 'assassin' ? 1.55 : 1.3;
+        angMult = backMult;
       } else {
         const dFromDef = getDirIndex(def, atk);
         let diff = Math.abs(dFromDef - def.facing);
         if (diff > 3) diff = 6 - diff;
         if (diff === 2) { angLabel = '측면'; angMult = 1.15; }
-        else if (diff === 3) { angLabel = '후면!'; angMult = atk.classId === 'assassin' ? 1.55 : 1.3; }
+        else if (diff === 3) { angLabel = '후면!'; angMult = backMult; }
       }
 
       let defVal = getEffectiveStat(def, 'def');
@@ -1601,7 +1660,7 @@
           defVal += 1;
         }
       }
-      defVal *= (1 - (opts.defIgnore || 0));
+      defVal *= (1 - (opts.defIgnore || 0)) * (1 - ((atk.isMaster && MASTER_KIT[atk.classId].pierce) || 0));
 
       let dmg = Math.max(1, Math.round((getEffectiveStat(atk, 'atk') - defVal * 0.45) * elemMult * hMult * angMult));
       const dnBonus = state.mapId === 'eclipse_ruins' ? 1.15 : 1.1;
@@ -1621,6 +1680,7 @@
     const stageGoals = () => (state.mode === 'campaign' && (CAMPAIGN_STAGES.find(x => x.id === state.stageId) || {}).goals) || [];
     function trackAttack(from, to, res, isCounter) {
       const S = state.stats, mine = from.team === 'player';
+      if (from.team === 'wild' || to.team === 'wild') return;
       if (isCounter) { if (!mine) S.countered++; return; }
       if (!mine) { if (res.angLabel === '후면!') S.backTaken++; return; }
       if (res.angLabel === '후면!') S.back++;
@@ -1669,6 +1729,12 @@
       }
       if (u.hp <= 0) {
         if (u.team === 'ai') state.stats.kos++;
+        if (u.team === 'wild') { // 떠도는 정령을 쓰러뜨린 진영에 보상
+          const by = state.currentTeam === 'wild' ? state.hitter : state.currentTeam, m = masterUnit(by);
+          skillCtx.gainMp(by, 6);
+          if (m) { m.hp = Math.min(m.maxHp, m.hp + 4); addFloat(m.q, m.r, 'MP +6 · HP +4', '#fde047', 30, 16); }
+          if (state.event && state.event.id === 'guard') state.event = null;
+        }
         const c = unitCenter(u);
         state.fx.push({ k: 'ghost', key: u.isMaster ? u.classId : u.defId, facing: u.facing, x: c.x, y: c.y + hexSize * 0.7, t: 0, dur: 0.75 });
         fxBurst('spirit', c.x, c.y, 16, 1);
@@ -1678,11 +1744,17 @@
     }
     function captureCrystal(u) {
       const t = state.map.get(hexKey(u.q, u.r));
+      if (t && t.spring && u.hp > 0) {
+        t.spring = false; u.hp = Math.min(u.maxHp, u.hp + 6); skillCtx.gainMp(u.team, 4);
+        skillFx('heal', t.q, t.r); addFloat(t.q, t.r, '샘: HP +6 · MP +4', '#67e8f9', 24, 16);
+        state.event = null;
+      }
       if (!t || !t.isCrystal || t.owner === u.team || u.hp <= 0) return;
       t.owner = u.team;
       skillFx('capture', t.q, t.r, u.team);
       addFloat(t.q, t.r, '점령!', u.team === 'player' ? '#38bdf8' : '#f87171');
-      if (u.classId === 'thief') { u.hp = Math.min(u.maxHp, u.hp + 3); skillCtx.gainMp(u.team, 2); }
+      if (u.classId === 'thief') { u.hp = Math.min(u.maxHp, u.hp + 2); skillCtx.gainMp(u.team, 1); }
+      if (boonOf(u.team, 'heal')) u.hp = Math.min(u.maxHp, u.hp + 3);
       if (u.team === 'player') { state.stats.crystals = Math.max(state.stats.crystals, countCrystals('player')); advanceTut(2); }
     }
     function masterUnit(team) { return state.units.find(u => u.hp > 0 && u.isMaster && u.team === team) || null; }
@@ -1692,7 +1764,7 @@
 
     // 넉백 결과 계산(상태는 바꾸지 않음) → 실제 적용과 피해 예측이 함께 사용
     function knockbackResult(atk, def) {
-      const bump = state.mapId === 'glacial_cave' ? 4 : 2; // 빙하: 충돌/추락 피해 +2
+      const bump = (state.mapId === 'glacial_cave' ? 4 : 2) + boonOf(atk.team, 'knock'); // 빙하: 충돌/추락 피해 +2
       const d = HEX_DIRS[getDirIndex(atk, def)];
       const next = state.map.get(hexKey(def.q + d.q, def.r + d.r));
       if (!next || next.terrain === 'pillar') return { type: 'wall', dmg: bump, dir: d };
@@ -1700,7 +1772,7 @@
       if (blk) return { type: 'unit', dmg: bump, blk, dir: d };
       const cur = state.map.get(hexKey(def.q, def.r));
       const fall = (cur ? cur.height : 0) - next.height >= 2 && !def.isFlying;
-      return { type: 'push', dmg: fall ? (state.mapId === 'sky_spire' ? 5 : bump) : 0, next, dir: d };
+      return { type: 'push', dmg: fall ? (state.mapId === 'sky_spire' ? 5 + boonOf(atk.team, 'knock') : bump) : 0, next, dir: d };
     }
     async function applyKnockback(atk, def) {
       const k = knockbackResult(atk, def);
@@ -1806,8 +1878,7 @@
     }
 
     // 공격 동작(연출만, 규칙과 무관). 원거리·마법 유닛=반동 후 속성 투사체, 근접 유닛=뒤로 4px 뺐다가 돌진. onHit은 닿는 순간 실행
-    const FX_KIND = { mage: 'nova', summoner: 'spirit', eclipse: 'nova' }; // 속성이 없는 마스터의 마법 색
-    const fxKind = u => (u.element && u.element !== 'none' ? u.element : (FX_KIND[u.classId] || 'none'));
+    const fxKind = u => u.element || 'none';
     const HIT_STOP = 50;
     async function strike(atk, def, onHit) {
       const a = unitCenter(atk), d = unitCenter(def);
@@ -1847,7 +1918,7 @@
     async function performMove(u, targetTile) {
       const bid = state.battleId;
       // 플레이어 이동은 공격·스킬·소환·턴 종료 전까지 취소 가능
-      state.undo = u.team === 'player' ? { id: u.id, q: u.q, r: u.r, facing: u.facing, hp: u.hp, mp: state.playerMp, tile: targetTile, owner: targetTile.owner, tut: state.tutStep, stats: { ...state.stats } } : null;
+      state.undo = u.team === 'player' ? { id: u.id, q: u.q, r: u.r, facing: u.facing, hp: u.hp, mp: state.playerMp, tile: targetTile, owner: targetTile.owner, spring: targetTile.spring, event: state.event, tut: state.tutStep, stats: { ...state.stats } } : null;
       hideInfo();
       state.isBusy = true;
       const startTile = state.map.get(hexKey(u.q, u.r));
@@ -1870,12 +1941,24 @@
       const b = state.undo, u = b && getUnitById(b.id);
       if (!u || u.id !== state.activeId || state.isBusy || state.gameOver) return;
       u.q = b.q; u.r = b.r; u.facing = b.facing; u.hp = b.hp; u.hasMoved = false;
-      state.playerMp = b.mp; b.tile.owner = b.owner; state.tutStep = b.tut; state.stats = b.stats; // 점령 보상도 함께 되돌림
+      state.playerMp = b.mp; b.tile.owner = b.owner; b.tile.spring = b.spring; state.event = b.event; state.tutStep = b.tut; state.stats = b.stats; // 점령 보상도 함께 되돌림
       state.undo = null; state.facingUnitId = null; facingBar.classList.add('hidden'); autoEnd.heldFor = null;
       state.summonDefId = null; state.skillTargeting = null;
       focusOnTile(u.q, u.r);
       hideInfo(); selectActive();
     }
+
+    function applyTrait(atk, def) {
+      const k = MASTER_KIT[atk.classId];
+      if (atk.hp <= 0) return;
+      if (k.eff && def.hp > 0) { skillCtx.applyEffect(def, k.eff); addFloat(def.q, def.r, `${k.eff.icon} ${k.eff.name}`, '#fde68a', 46, 14); }
+      if (k.self) { skillCtx.applyEffect(atk, k.self); addFloat(atk.q, atk.r, `${k.self.icon} ${k.self.name}`, '#bef264', 34, 14); }
+      if (k.steal && def.team !== 'wild') {
+        const n = Math.min(k.steal, mpOf(def.team));
+        if (n) { skillCtx.gainMp(def.team, -n); skillCtx.gainMp(atk.team, n); addFloat(atk.q, atk.r, `MP +${n} 훔침`, '#c4b5fd', 34, 14); }
+      }
+    }
+    const effectText = e => (e.dot ? `라운드마다 피해 ${e.dot}` : `${{ def: '방어', move: '이동', spd: '속도', atk: '공격' }[e.stat]} ${e.value > 0 ? '+' : ''}${e.value}`);
 
     async function performAttack(atk, def, opts = {}) {
       state.undo = null; hideInfo();
@@ -1885,7 +1968,7 @@
       previewBadge.classList.add('hidden');
       atk.facing = getDirIndex(atk, def);
       const land = (from, to, res, dmg, isCounter) => hit => {
-        trackAttack(from, to, res, isCounter);
+        trackAttack(from, to, res, isCounter); state.hitter = from.team;
         hurt(to, dmg);
         const ko = to.hp <= 0, back = res.angLabel === '후면!', good = res.elemLabel === '상성!';
         const strong = !isCounter && (ko || back || good || !!from.knockback);
@@ -1912,6 +1995,7 @@
         if (bid !== state.battleId) return;
       }
 
+      if (atk.isMaster) applyTrait(atk, def); // 반격까지 끝난 뒤 적용해 예상 피해와 어긋나지 않게 함
       atk.hasActed = true;
       state.isBusy = false;
       state.attackable.clear();
@@ -1931,7 +2015,7 @@
       },
       applyEffect(u, eff) {
         const ex = (u.effects || []).find(e => e.id === eff.id);
-        if (ex) { ex.turns = eff.turns; ex.value = eff.value; } else u.effects.push({ ...eff });
+        if (ex) { if (!eff.dot || eff.dot >= ex.dot) Object.assign(ex, eff); } else u.effects.push({ ...eff });
       },
       gainMp(team, amt) { if (team === 'player') state.playerMp += amt; else state.aiMp += amt; },
       floatText: addFloat, shake, hurt, fx: skillFx,
@@ -1941,13 +2025,13 @@
 
     function spawnMaster(classId, team, q, r, facing) {
       const cls = MASTER_CLASSES.find(c => c.id === classId) || MASTER_CLASSES[0];
-      const hpBonus = team === 'player' ? (meta.master.hp || 0) * 2 : 0;
+      const hpBonus = (team === 'player' ? (meta.master.hp || 0) * 2 : 0) + boonOf(team, 'mhp') * 3;
       const spdBonus = team === 'player' ? (meta.master.spd || 0) : 0;
       const u = {
         id: state.nextUid++, isMaster: true, classId: cls.id, name: `${cls.charName} (${cls.name})`,
-        emoji: cls.emoji, team, element: 'none', q, r, facing,
+        emoji: cls.emoji, team, element: cls.element, q, r, facing,
         hp: cls.hp + hpBonus, maxHp: cls.hp + hpBonus,
-        atk: cls.atk, def: cls.def, range: cls.range, move: cls.move, spd: cls.spd + spdBonus,
+        atk: cls.atk + boonOf(team, 'matk'), def: cls.def, range: cls.range, move: cls.move, spd: cls.spd + spdBonus,
         isFlying: false, knockback: cls.id === 'warlord', skillId: cls.skillId,
         cooldowns: {}, effects: [], hasMoved: false, hasActed: false,
         oaTimer: 500 / (10 + cls.spd + spdBonus),
@@ -1958,16 +2042,17 @@
     }
 
     function spawnSummon(def, team, q, r, facing) {
-      const elLv = team === 'player' ? (meta.elements[def.element] || 0) : 0;
+      const elLv = team === 'player' ? (meta.elements[def.element] || 0) : 0, bn = boonOf(team, def.element);
+      const up = { hp: def.element === 'water' ? bn * 3 : 0, atk: def.element === 'fire' ? bn : 0, def: def.element === 'earth' ? bn : 0, spd: def.element === 'air' ? bn : 0 };
       const u = {
         id: state.nextUid++, isMaster: false, defId: def.id, name: def.name,
         emoji: def.emoji, team, element: def.element, q, r, facing,
-        hp: def.hp + elLv, maxHp: def.hp + elLv,
-        atk: def.atk + (elLv >= 2 ? 1 : 0), def: def.def + (elLv >= 3 ? 1 : 0),
-        range: def.range, move: def.move, spd: def.spd || 6,
+        hp: def.hp + elLv + up.hp, maxHp: def.hp + elLv + up.hp,
+        atk: def.atk + (elLv >= 2 ? 1 : 0) + up.atk, def: def.def + (elLv >= 3 ? 1 : 0) + up.def,
+        range: def.range, move: def.move, spd: def.spd + up.spd,
         isFlying: !!def.isFlying, knockback: !!def.knockback,
         cooldowns: {}, effects: [], hasMoved: false, hasActed: false,
-        oaTimer: 500 / (10 + (def.spd || 6)),
+        oaTimer: 500 / (10 + def.spd + up.spd),
         hitFlash: 0, lx: 0, ly: 0, hopZ: 0, animActive: false, animX: 0, animY: 0
       };
       state.units.push(u);
@@ -2059,7 +2144,7 @@
       again.classList.toggle('hidden', !(following && (meta.goals[state.stageId] || []).length < gs.length));
       again.onclick = () => { resultModal.classList.add('hidden'); startBattle(state.lastBattle); };
       nb.onclick = () => { resultModal.classList.add('hidden'); if (following) openPick(stageBattle(following)); else startBattle(state.lastBattle); };
-      const showRes = () => resultModal.classList.remove('hidden');
+      const showRes = () => { const open = () => resultModal.classList.remove('hidden'); if (win && state.mode === 'campaign') openBoon(open); else open(); };
       if (win && state.mode === 'campaign' && state.stageId) {
         const st = CAMPAIGN_STAGES.find(s => s.id === state.stageId);
         if (st && st.clear) return showDialogue(st.clear, showRes);
@@ -2081,7 +2166,7 @@
     // 각 유닛의 oaTimer가 가장 먼저 0이 되는 순서로 행동. 속도가 높을수록 대기 시간이 짧아 더 자주 행동함.
     // 라운드(ROUND_TICKS마다)에는 양 팀 MP 수급·유지비, 낮/밤, 쿨다운, 버프가 함께 진행됨.
     const ROUND_TICKS = 60;
-    function turnDelay(u, factor = 1) { return (1000 / (10 + Math.max(1, u.spd || 6))) * factor; }
+    function turnDelay(u, factor = 1) { return (1000 / (10 + spdOf(u))) * factor; }
     function byTurnOrder(a, b) { return a.oaTimer - b.oaTimer || b.spd - a.spd || a.id - b.id; }
 
     function unitIcon(key, emoji, px) {
@@ -2091,7 +2176,7 @@
 
     // 앞으로의 행동 순서 예측(상단 타임라인용)
     function previewTurnOrder(count) {
-      const q = state.units.filter(u => u.hp > 0).map(u => ({ id: u.id, spd: u.spd, oaTimer: u.id === state.activeId ? -1 : u.oaTimer, u }));
+      const q = state.units.filter(u => u.hp > 0).map(u => ({ id: u.id, spd: spdOf(u), oaTimer: u.id === state.activeId ? -1 : u.oaTimer, u }));
       const out = [];
       let round = state.roundTimer;
       while (q.length && out.length < count) {
@@ -2116,12 +2201,64 @@
       }
       processCrystalsAndUpkeep('player');
       processCrystalsAndUpkeep('ai');
+      if (state.surge) { state.surge = false; state.event = null; }
       for (const u of state.units) {
         if (u.hp <= 0) continue;
+        const burn = Math.min(u.hp - 1, (u.effects || []).reduce((n, e) => n + (e.dot || 0), 0)); // 화상으로는 쓰러지지 않음
+        if (burn > 0) { hurt(u, burn); u.hitFlash = 0.6; addFloat(u.q, u.r, `🔥-${burn}`, '#fb923c', 10, 15); }
         for (const k of Object.keys(u.cooldowns || {})) if (u.cooldowns[k] > 0) u.cooldowns[k]--;
         u.effects = (u.effects || []).map(e => ({ ...e, turns: e.turns - 1 })).filter(e => e.turns > 0);
       }
     }
+
+    // ---- 전장 이벤트 ----
+    function startEvent() {
+      if (!state.nextEvent || state.turn < state.nextEvent) return;
+      state.nextEvent = state.turn + EVENT_EVERY;
+      const pm = masterUnit('player'), am = masterUnit('ai');
+      if (!pm || !am) return;
+      state.tiles.forEach(t => { t.spring = false; }); // 지난 이벤트는 사라짐(길을 계속 막지 않게)
+      state.units.forEach(u => { if (u.team === 'wild' && u.hp > 0) { u.hp = 0; skillFx('leap', u.q, u.r); } });
+      // 두 마스터에게서 거리가 비슷하고 걸어서 갈 수 있는 빈칸
+      const gap = t => Math.abs(hexDist(t, pm) - hexDist(t, am));
+      const walkIn = t => getNeighbors(t.q, t.r).filter(n => n.terrain !== 'pillar' && moveCost(n, t, {}) < Infinity).length;
+      const free = state.tiles.filter(t => t.terrain !== 'pillar' && !t.isCrystal && !t.isBridge && !getUnitAt(t.q, t.r) && Math.min(hexDist(t, pm), hexDist(t, am)) >= 3 && walkIn(t) >= 3 && gap(t) <= 2)
+        .sort((a, b) => gap(a) - gap(b) || (a.q * 7 + a.r) - (b.q * 7 + b.r)).filter((t, i, l) => gap(t) <= gap(l[0]) + 1);
+      const pool = Object.keys(EVENTS).filter(k => k !== state.lastEvent && (k === 'surge' || free.length));
+      const id = pool[Math.floor(Math.random() * pool.length)] || 'surge', t = free[Math.floor(Math.random() * free.length)];
+      state.lastEvent = id; state.event = { id };
+      if (id === 'surge') state.surge = true;
+      else {
+        state.event.q = t.q; state.event.r = t.r;
+        if (id === 'spring') { t.spring = true; skillFx('heal', t.q, t.r); }
+        else {
+          const big = SUMMON_DEFS.filter(d => d.upkeep > 1), def = big[Math.floor(Math.random() * big.length)]; // 비용을 바꿔도 안전하게 유지비로 구분
+          const w = spawnSummon(def, 'wild', t.q, t.r, Math.floor(Math.random() * 6));
+          Object.assign(w, { name: `떠도는 ${def.name}`, hp: 14, maxHp: 14, atk: 8, def: 5, range: 1, move: 0, spd: 5, knockback: false, isFlying: false });
+          skillFx('summon', t.q, t.r, def.element);
+        }
+      }
+      Sfx.play('time', true);
+      showBanner(EVENTS[id].icon, EVENTS[id].name, EVENTS[id].text);
+    }
+    // 코어 붕괴: 판이 너무 길어지면 마정석이 적은 진영의 마스터가 라운드마다 피해(같으면 양쪽, 체력이 적은 쪽부터)
+    const COLLAPSE_AT = 30, COLLAPSE_DMG = 2;
+    function collapse() {
+      if (state.turn < COLLAPSE_AT || state.gameOver) return;
+      const a = countCrystals('player'), b = countCrystals('ai');
+      const hit = [masterUnit('ai'), masterUnit('player')].filter(m => m && (a === b || (m.team === 'player') === (a < b))).sort((x, y) => x.hp - y.hp);
+      for (const m of hit) {
+        if (state.gameOver) return;
+        hurt(m, COLLAPSE_DMG); m.hitFlash = 1; addFloat(m.q, m.r, `코어 붕괴 -${COLLAPSE_DMG}`, '#fb7185', 20, 16); checkVictory();
+      }
+      if (state.turn === COLLAPSE_AT && !state.gameOver) showBanner('⚠️', '코어 붕괴 시작', `라운드마다 마정석이 적은 쪽 마스터가 피해 ${COLLAPSE_DMG}`);
+    }
+    function showBanner(icon, name, text) {
+      const b = document.getElementById('eventBanner');
+      b.innerHTML = `<div class="text-[17px] font-black text-amber-200">${icon} ${name}</div><div class="text-[13px] text-slate-100">${text}</div>`;
+      b.style.opacity = 1; clearTimeout(state.eventTimer); state.eventTimer = setTimeout(() => { b.style.opacity = 0; }, 3200);
+    }
+    const wildTarget = u => state.units.filter(e => e.hp > 0 && e.team !== 'wild' && hexDist(u, e) <= 1).sort((a, b) => a.hp - b.hp)[0];
 
     function nextTurn() {
       if (state.gameOver) return;
@@ -2132,7 +2269,8 @@
         const step = Math.min(u.oaTimer, state.roundTimer);
         alive.forEach(x => { x.oaTimer -= step; });
         state.roundTimer -= step;
-        if (state.roundTimer <= 0) { state.roundTimer = ROUND_TICKS; startRound(); continue; }
+        if (state.roundTimer <= 0) { state.roundTimer = ROUND_TICKS; startRound(); startEvent(); collapse(); if (state.gameOver) return; continue; }
+        if (u.team === 'wild' && !wildTarget(u)) { u.oaTimer = turnDelay(u, 0.6); continue; } // 옆에 아무도 없으면 가만히 있음
         state.activeId = u.id; autoEnd.heldFor = null; stopAutoEnd();
         state.menuId = u.team === 'player' && u.isMaster ? u.id : null; // 마스터 차례에는 행동 메뉴를 바로 표시
         state.currentTeam = u.team;
@@ -2172,11 +2310,14 @@
     const upkeepOf = d => Math.max(0, (d ? d.upkeep : 1) - (state.mapId === 'crystal_altar' ? 1 : 0));
     // 다음 라운드에 늘거나 줄어들 MP
     function mpIncome(team) {
-      return 3 + countCrystals(team) * 2 - state.units.reduce((n, u) => n + (u.hp > 0 && u.team === team && !u.isMaster && !onResonance(u) ? upkeepOf(SUMMON_DEFS.find(x => x.id === u.defId)) : 0), 0);
+      return 3 + boonOf(team, 'income') + countCrystals(team) * (state.surge ? 4 : 2) - state.units.reduce((n, u) => n + (u.hp > 0 && u.team === team && !u.isMaster && !onResonance(u) ? upkeepOf(SUMMON_DEFS.find(x => x.id === u.defId)) : 0), 0);
     }
     const mpOf = team => (team === 'player' ? state.playerMp : state.aiMp);
     const rivals = team => state.units.filter(e => e.hp > 0 && e.team !== team);
-    const summonCost = (team, d) => Math.max(1, d.cost - ((team === 'player' ? state.playerMasterId : state.aiMasterId) === 'summoner' ? 1 : 0));
+    function summonCost(team, d) {
+      const c = Math.max(1, d.cost - ((team === 'player' ? state.playerMasterId : state.aiMasterId) === 'summoner' ? 1 : 0));
+      return boonOf(team, 'half') && !state.stats.summons ? Math.max(1, c - 3) : c;
+    }
 
     // 유닛을 잠시 다른 칸에 놓고 계산
     function asIfAt(u, t, fn) {
@@ -2200,6 +2341,7 @@
       height: 0.8, water: 1, cover: 0.6,                           // 고지대, 물, 등 뒤가 막힌 자리
       approach: 1.15, guard: 1, guardTank: 2.2,                     // 적 마스터로 전진, 길목 막기
       knockCrystal: 3, knockAway: 1.5, wait: 0.6,                  // 마정석에서 밀어내기, 아군 마스터에게서 떼어내기, 대기
+      spring: 9,                                                   // 정령의 샘
       hold: 5,                                                     // 노움이 마정석 위에서 버티기
       sumCost: 0.85, sumTight: 0.4, sumTop: 3.3, sumRest: 2       // 소환: 비싼 정령 선호, 여유 없을 때, 가장 위협적인 적/나머지 적과의 상성
     };
@@ -2299,6 +2441,7 @@
         if (t.isCrystal && t.owner !== u.team) v += (W.capture + (early && !t.owner ? W.opening : 0)) * S.capture;
         if (goals.length) v -= Math.min(9, ...goals.map(c => hexDist(c, t))) * W.toCrystal * S.capture * (early ? 1.6 : 1) * (u.isMaster ? 0.6 : 1);
         if (t.isCrystal && u.defId === 'gnome') v += W.hold;
+        if (t.spring) v += W.spring;
         if (u.isMaster) v -= hexDist(t, boss) * 0.1;
         else {
           v -= hexDist(t, boss) * W.approach * S.approach * Math.min(1.5, bold);
@@ -2384,7 +2527,7 @@
       const ranked = foes.filter(e => e.element && e.element !== 'none').sort((a, b) => menace(b) - menace(a));
       const open = state.tiles.filter(t => t.isCrystal && t.owner !== team), tight = income <= 1;
       let best = null;
-      for (const d of SUMMON_DEFS) {
+      for (const d of deckOf(team)) {
         const left = mp - summonCost(team, d), net = income - upkeepOf(d);
         if (left < 0 || (kids.length >= 2 && left + net * S.horizon < 0)) continue; // 유지비 안전선
         let v = d.cost * (tight ? AI_W.sumTight : AI_W.sumCost) + Math.random() * 1.2;
@@ -2451,7 +2594,7 @@
         const foeT = masterUnit(team === 'ai' ? 'player' : 'ai'), income = mpIncome(team);
         const slots = getSummonableTiles(team).sort((a, b) => hexDist(a, foeT) - hexDist(b, foeT));
         const mine = state.units.filter(a => a.hp > 0 && a.team === team).length;
-        const can = SUMMON_DEFS.filter(d => { const left = mpOf(team) - summonCost(team, d); return left >= 0 && (mine < 3 || left + income - upkeepOf(d) >= 0); });
+        const can = deckOf(team).filter(d => { const left = mpOf(team) - summonCost(team, d); return left >= 0 && (mine < 3 || left + income - upkeepOf(d) >= 0); });
         if (slots.length && can.length && mine <= 6) { await aiSummon(u, can[Math.floor(Math.random() * can.length)], slots[0], col); if (stale()) return; }
       }
       const foes = rivals(team).sort((a, b) => hexDist(u, a) - hexDist(u, b));
@@ -2531,7 +2674,8 @@
       state.isBusy = true;
       await sleep(260);
       if (stale() || state.gameOver) return;
-      await playUnit(u, Math.random() < state.foe.lv, stale);
+      if (u.team === 'wild') { const e = wildTarget(u); if (e) await performAttack(u, e); }
+      else await playUnit(u, Math.random() < state.foe.lv, stale);
       if (stale()) return;
       state.isBusy = true;
       await sleep(160);
@@ -2559,7 +2703,7 @@
       if (!u || u.hp <= 0 || u.team !== 'player' || u.id !== state.activeId) return false;
       if (!u.hasMoved && [...getReachable(u).keys()].some(k => k !== hexKey(u.q, u.r))) return false;
       if (!u.hasActed && (canUseSkill(u) || rivals(u.team).some(e => hexDist(u, e) <= getAttackRange(u)))) return false;
-      return !(u.isMaster && SUMMON_DEFS.some(d => state.playerMp >= summonCost('player', d)) && getSummonableTiles('player').length > 0);
+      return !(u.isMaster && deckOf('player').some(d => state.playerMp >= summonCost('player', d)) && getSummonableTiles('player').length > 0);
     }
     const autoEnd = { timer: 0, heldFor: null }; // heldFor: 화면을 만져 이번 차례의 자동 종료를 멈춘 유닛
     function stopAutoEnd() {
@@ -2582,7 +2726,7 @@
     }
     window.addEventListener('pointerdown', () => { if (autoEnd.timer) { autoEnd.heldFor = state.activeId; stopAutoEnd(); } }, true);
 
-    function startBattle({ mode, stageId = null, mapId = 'plains', size = 'M', shapeId = 'random', seed = Math.floor(Math.random() * 1e9), foe = FOE_LEVELS.normal, playerMasterId = 'summoner', aiMasterId = 'warlord', tutorial = false }) {
+    function startBattle({ mode, stageId = null, mapId = 'plains', size = 'M', shapeId = 'random', seed = Math.floor(Math.random() * 1e9), foe = FOE_LEVELS.normal, playerMasterId = 'summoner', aiMasterId = 'warlord', tutorial = false, deck = null, boons = null }) {
       state.lastBattle = { ...arguments[0] };
       state.battleId += 1; state.undo = null; hideInfo(); state.hoverPath = []; state.dlgQueue = []; state.dlgAfter = null;
       state.mode = mode; state.stageId = stageId; state.mapId = mapId; state.size = size; state.foe = foe;
@@ -2591,7 +2735,11 @@
       state.starved = { player: false, ai: false }; state.stats = newStats(); goalsDone = []; state.fx = []; state.freezeUntil = 0;
       state.turn = 1; state.timeOfDay = 'day'; state.timeCycle = MAP_PRESETS[mapId].cycle; state.timeCounter = state.timeCycle;
       state.currentTeam = 'player'; state.activeId = null; state.roundTimer = ROUND_TICKS; state.gameOver = false; state.isBusy = false;
-      state.playerMp = 10 + (meta.master.mp || 0) * 2;
+      state.decks = { player: [...(deck || deckFor(playerMasterId))], ai: [...MASTER_KIT[aiMasterId].deck] };
+      state.boons = boons || (mode === 'campaign' ? { ...meta.boons } : {}); // 프리 배틀은 강화 없이 공평하게
+      state.event = null; state.lastEvent = null; state.surge = false; state.nextEvent = tutorial ? 0 : EVENT_FIRST;
+      document.getElementById('eventBanner').style.opacity = 0;
+      state.playerMp = 10 + (meta.master.mp || 0) * 2 + boonOf('player', 'mp') * 4;
       state.aiMp = 10 + (foe.mp || 0);
       state.selectedId = null; state.reachable.clear(); state.attackable.clear();
       state.summonDefId = null; state.skillTargeting = null; state.facingUnitId = null;
@@ -2610,8 +2758,13 @@
       const am = spawnMaster(aiMasterId, 'ai', A.q, A.r, getDirIndex(A, P));
       am.hp += foe.hp || 0; am.maxHp += foe.hp || 0;
       const beside = (me, foeT) => getSummonableTiles(me.team).sort((a, b) => hexDist(a, foeT) - hexDist(b, foeT))[0];
-      const p1 = beside(pm, A); if (p1) spawnSummon(SUMMON_DEFS[0], 'player', p1.q, p1.r, pm.facing);
-      for (let i = 0; i < 1 + (foe.units || 0); i++) { const a1 = beside(am, P); if (a1) spawnSummon(SUMMON_DEFS[[2, 4, 0][i % 3]], 'ai', a1.q, a1.r, am.facing); }
+      const defOf = id => SUMMON_DEFS.find(d => d.id === id);
+      for (let i = 0; i <= boonOf('player', 'twin'); i++) { // 시작 동료는 캐릭터마다 다름
+        const t = beside(pm, A), m = t && spawnSummon(defOf(MASTER_KIT[playerMasterId].mate), 'player', t.q, t.r, pm.facing);
+        if (m && boonOf('player', 'mate')) { m.atk += 1; m.hp += 3; m.maxHp += 3; }
+      }
+      const extra = deckOf('ai').filter(d => d.cost <= 6 && d.id !== MASTER_KIT[aiMasterId].mate);
+      for (let i = 0; i < 1 + (foe.units || 0); i++) { const t = beside(am, P); if (t) spawnSummon(i ? extra[(i - 1) % extra.length] : defOf(MASTER_KIT[aiMasterId].mate), 'ai', t.q, t.r, am.facing); }
 
       if (meta.equippedRelic === 'charm') {
         const nearC = state.tiles.filter(t => t.isCrystal).sort((a, b) => hexDist(a, pm) - hexDist(b, pm))[0];
@@ -2794,6 +2947,14 @@
         ctx.fillStyle = '#cbd5e1'; ctx.fillRect(Math.floor(p.x - pw / 2 - 2), Math.floor(p.y - ph - 3), pw + 4, 4);
       }
 
+      if (t.spring) {
+        const k = 0.5 + Math.sin(state.animTime * 3) * 0.5;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.scale(1, ISO_Y);
+        ctx.fillStyle = `rgba(34,211,238,${0.3 + k * 0.2})`; ctx.beginPath(); ctx.arc(0, 0, hexSize * 0.62, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#a5f3fc'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, hexSize * (0.3 + k * 0.35), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        ctx.font = `${Math.round(hexSize * 0.7)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText('⛲', p.x, p.y + hexSize * 0.1 - k * 2);
+      }
+
       if (t.isCrystal) {
         const col = t.owner === 'player' ? '#38bdf8' : (t.owner === 'ai' ? '#f87171' : '#2dd4bf');
         const bob = Math.round(Math.sin(state.animTime * 3.1 + t.q + t.r) * 3);
@@ -2877,14 +3038,14 @@
       const t = state.map.get(hexKey(u.q, u.r));
       const base = u.animActive ? { x: u.animX, y: u.animY } : hexToPixel(u.q, u.r, t ? t.height : 0);
       const isSelected = state.selectedId === u.id;
-      const isAlly = u.team === 'player';
+      const teamCol = u.team === 'player' ? '#38bdf8' : u.team === 'wild' ? '#e879f9' : '#f87171';
       const aura = AURA_COLORS[u.element || 'none'] || AURA_COLORS.none;
       const phase = u.id * 1.37;
       const spriteKey = u.isMaster ? (u.classId || 'warlord') : (u.defId || 'gnome');
       const hover = HOVER.has(spriteKey), busy = u.animActive || u.striking;
-      const wave = Math.sin(state.animTime * (hover ? 2.6 : 3.2) + phase);
-      const lift = hover ? 8 + wave * 4 : 0;                       // 부유: 위아래 4px
-      const breathe = hover || busy ? 0 : wave;                    // 숨쉬기: 발은 고정, 몸만 늘었다 줄었다
+      const wave = Math.sin(state.animTime * (hover ? 2.0 : 2.2) + phase);
+      const lift = hover ? 7 + wave * 2 : 0;                       // 부유: 위아래 2px
+      const breathe = hover || busy ? 0 : wave;                    // 숨쉬기: 발과 폭은 고정, 키만 1.2% 안에서
       const wingFlap = u.isFlying ? Math.sin(state.animTime * 11 + phase) : 0;
       const flash = u.hitFlash || 0, stopped = u.id === state.freezeId && performance.now() < state.freezeUntil;
       const jit = stopped || flash > 0 ? Math.sin(performance.now() * 0.09) * 3 * (stopped ? 1 : flash) : 0; // 맞은 뒤 미세한 흔들림
@@ -2904,7 +3065,7 @@
       ctx.scale(1, ISO_Y);
       ctx.fillStyle = aura.glow;
       ctx.beginPath(); ctx.arc(0, 0, hexSize * 0.58, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = isSelected ? '#fef08a' : (isAlly ? '#38bdf8' : '#f87171');
+      ctx.strokeStyle = isSelected ? '#fef08a' : teamCol;
       ctx.lineWidth = isSelected ? 3 : 2;
       ctx.stroke();
       // 바라보는 방향 표시(측면/후면 판정용)
@@ -2917,15 +3078,15 @@
       const vf = viewDir(u.facing), flipX = vf === 2 || vf === 3 || vf === 4;
       const pxScale = Math.max(2.4, Math.min(4.0, hexSize * 0.11));
       const extSprite = SpriteManager.get('sprites', spriteKey);
-      if (extSprite) drawSprite(extSprite, spriteKey, drawX, drawY + 4, flipX, 1 - breathe * 0.02, 1 + breathe * 0.04, flash);
-      else drawPixelSprite(spriteKey, drawX, drawY + 2 - breathe, pxScale, flipX, flash, !!u.isFlying, wingFlap);
+      if (extSprite) drawSprite(extSprite, spriteKey, drawX, drawY + 4, flipX, 1, 1 + breathe * 0.012, flash);
+      else drawPixelSprite(spriteKey, drawX, drawY + 2 - breathe * 0.5, pxScale, flipX, flash, !!u.isFlying, wingFlap);
 
       // HP 바 & 왕관
       const barW = Math.max(24, hexSize * 0.9), barH = 4;
       const barX = drawX - barW / 2, barY = extSprite ? footY - (hover ? 12 : 0) - spriteHeight(spriteKey) - 3 : drawY - 34 * (pxScale / 3.2);
       const r = Math.max(0, Math.min(1, u.hp / u.maxHp));
       ctx.fillStyle = 'rgba(15,23,42,0.9)'; ctx.fillRect(barX - 1, barY - 1, barW + 2, barH + 2);
-      ctx.fillStyle = r > 0.5 ? (isAlly ? '#38bdf8' : '#f87171') : (r > 0.25 ? '#fbbf24' : '#ef4444');
+      ctx.fillStyle = r > 0.5 ? teamCol : (r > 0.25 ? '#fbbf24' : '#ef4444');
       ctx.fillRect(barX, barY, barW * r, barH);
       const mu = matchupOf(u);
       if (mu) { // 체력 바 옆 화살표: 초록 위=유리, 빨강 아래=불리
@@ -2933,6 +3094,10 @@
         ctx.beginPath(); ctx.arc(mx, my, 7.5, 0, Math.PI * 2); ctx.fillStyle = mu > 0 ? '#15803d' : '#b91c1c'; ctx.fill();
         ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.stroke();
         ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(mx, my + 4 * k); ctx.lineTo(mx - 4, my - 2.5 * k); ctx.lineTo(mx + 4, my - 2.5 * k); ctx.closePath(); ctx.fill();
+      }
+      if ((u.effects || []).length) { // 걸려 있는 효과
+        ctx.font = '11px sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = '#fff';
+        ctx.fillText(u.effects.map(e => e.icon || '✨').join(''), barX - 3, barY + 7);
       }
       if (u.id === state.activeId) {
         const ay = barY - (u.isMaster ? 17 : 6) + Math.sin(state.animTime * 5) * 2;
@@ -2956,10 +3121,11 @@
         mctx.fillStyle = t.isCrystal ? (t.owner === 'player' ? '#38bdf8' : (t.owner === 'ai' ? '#f87171' : '#2dd4bf')) : (t.terrain === 'water' ? '#1e40af' : '#475569');
         mctx.fillRect(mx - dot / 2, my - dot / 2, dot, dot);
       }
+      for (const t of state.tiles) if (t.spring) { const p = hexToPixel(t.q, t.r, 0); mctx.fillStyle = '#fef08a'; mctx.beginPath(); mctx.arc(ox + p.x * scale, oy + p.y / ISO_Y * scale, 3, 0, Math.PI * 2); mctx.fill(); }
       for (const u of state.units) {
         if (u.hp <= 0) continue;
         const p = hexToPixel(u.q, u.r, 0);
-        mctx.fillStyle = u.team === 'player' ? '#7dd3fc' : '#fca5a5';
+        mctx.fillStyle = u.team === 'player' ? '#7dd3fc' : u.team === 'wild' ? '#e879f9' : '#fca5a5';
         mctx.beginPath(); mctx.arc(ox + p.x * scale, oy + p.y / ISO_Y * scale, u.isMaster ? 3 : 2, 0, Math.PI * 2); mctx.fill();
       }
     }
@@ -3035,7 +3201,9 @@
       const pc = countCrystals('player'), ac = countCrystals('ai');
       turnText.textContent = `R${state.turn}`;
       timeBadge.textContent = state.timeOfDay === 'day' ? `☀️ 낮(${state.timeCounter})` : `🌙 밤(${state.timeCounter})`;
-      phaseBadge.textContent = state.currentTeam === 'player' ? '내 턴' : 'AI 턴';
+      phaseBadge.textContent = state.currentTeam === 'player' ? '내 턴' : state.currentTeam === 'wild' ? '중립' : 'AI 턴';
+      const ep = document.getElementById('eventPill'), ev = state.event && EVENTS[state.event.id];
+      ep.classList.toggle('hidden', !ev); if (ev) ep.textContent = `${ev.icon} ${ev.name}`;
       phaseBadge.className = `text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${state.currentTeam === 'player' ? 'bg-sky-600 text-white' : 'bg-red-600 text-white'}`;
       const inc = mpIncome('player'), danger = state.playerMp + inc < 0;
       const pTxt = `${state.starved.player ? '⚠️' : '🔵'} HP ${pm ? pm.hp : 0} · MP ${state.playerMp}(${inc < 0 ? inc : '+' + inc}) · 💎 ${pc}`;
@@ -3068,7 +3236,7 @@
 
       const sel = getUnitById(state.selectedId);
       if (sel) {
-        selectedInfo.textContent = `${sel.emoji} ${sel.name} (HP ${sel.hp}/${sel.maxHp} · 공${getEffectiveStat(sel, 'atk')} 방${getEffectiveStat(sel, 'def')} 사${getAttackRange(sel)} 속${sel.spd})`;
+        selectedInfo.textContent = `${sel.emoji} ${sel.name} (HP ${sel.hp}/${sel.maxHp} · 공${getEffectiveStat(sel, 'atk')} 방${getEffectiveStat(sel, 'def')} 사${getAttackRange(sel)} 속${spdOf(sel)})`;
       } else if (state.summonDefId) {
         selectedInfo.textContent = `초록색 타일을 탭하면 ${SUMMON_DEFS.find(d => d.id === state.summonDefId).name} 소환`;
       } else selectedInfo.textContent = '유닛을 탭해 능력치와 이동/공격 범위를 확인하세요.';
@@ -3130,12 +3298,13 @@
     // ---- 소환 메뉴 ----
     function summonBlock(d) { // 지금 소환할 수 없는 이유 (없으면 '')
       const a = getUnitById(state.activeId), lack = summonCost('player', d) - state.playerMp;
+      if (!state.decks.player.includes(d.id)) return '이번 덱에 없는 정령이에요';
       if (!a || !a.isMaster || a.team !== 'player' || state.isBusy) return '내 마스터 차례에 소환할 수 있어요';
       if (lack > 0) return `MP가 ${lack} 부족해요`;
       return getSummonableTiles('player').length ? '' : '마스터 옆에 빈칸이 없어요';
     }
     function openSummonMenu(id) {
-      state.summonView = id || state.summonView || (SUMMON_DEFS.find(d => !summonBlock(d)) || SUMMON_DEFS[0]).id;
+      state.summonView = id || state.summonView || (deckOf('player').find(d => !summonBlock(d)) || deckOf('player')[0]).id;
       hideInfo(); renderSummonMenu();
       summonMenu.classList.remove('hidden');
       document.getElementById('summonDetail').scrollTop = 0;
@@ -3145,7 +3314,7 @@
       document.getElementById('summonMp').textContent = `MP ${state.playerMp} (라운드 ${sign(inc)})`;
       const grid = document.getElementById('summonGrid');
       grid.innerHTML = '';
-      SUMMON_DEFS.forEach(d => {
+      deckOf('player').forEach(d => {
         const on = d.id === state.summonView, cost = summonCost('player', d), poor = state.playerMp < cost, b = document.createElement('button');
         b.className = 'game-btn rounded-xl border-2 pt-1 pb-1.5 flex flex-col items-center bg-slate-900';
         b.style.borderColor = on ? '#fde047' : ELEMENTS[d.element].color + '55';
@@ -3156,7 +3325,7 @@
       });
 
       const d = SUMMON_DEFS.find(x => x.id === state.summonView), info = SUMMON_INFO[d.id], E = ELEMENTS[d.element], cost = summonCost('player', d);
-      const lv = meta.elements[d.element] || 0, hp = d.hp + lv, atk = d.atk + (lv >= 2 ? 1 : 0), df = d.def + (lv >= 3 ? 1 : 0);
+      const lv = meta.elements[d.element] || 0, bn = boonOf('player', d.element), of = el => (d.element === el ? bn : 0), hp = d.hp + lv + of('water') * 3, atk = d.atk + (lv >= 2 ? 1 : 0) + of('fire'), df = d.def + (lv >= 3 ? 1 : 0) + of('earth');
       const bar = (label, v, max) => `<div class="flex items-center gap-2"><span class="w-9 text-[12px] text-slate-300">${label}</span><div class="flex-1 h-2 rounded-full bg-slate-950/70 overflow-hidden"><div class="h-full rounded-full" style="width:${Math.round(v / max * 100)}%;background:${E.color}"></div></div><span class="w-5 text-right text-[13px] font-black text-white">${v}</span></div>`;
       const box = (title, body, cls = '') => `<div class="rounded-xl bg-slate-900/90 border border-slate-700 px-3 py-2.5 ${cls}"><div class="text-[12px] font-black text-amber-200 mb-1">${title}</div>${body}</div>`;
       const weak = Object.values(ELEMENTS).find(x => x.beats === d.element), day = d.element === 'fire' || d.element === 'air';
@@ -3178,7 +3347,7 @@
             <div class="text-[11px] font-bold" style="color:${E.color}">${info.epithet}</div>
             <div class="text-[26px] font-black text-white leading-tight">${d.name}</div>
             <div class="text-[12px] font-bold text-slate-200 mb-2">${E.icon} ${E.name} 속성 · ${info.role}</div>
-            <div class="space-y-1.5">${bar('체력', hp, 20)}${bar('공격', atk, 13)}${bar('방어', df, 11)}${bar('속도', d.spd, 10)}${bar('이동', d.move, 5)}${bar('사거리', d.range, 3)}</div>
+            <div class="space-y-1.5">${bar('체력', hp, 20)}${bar('공격', atk, 13)}${bar('방어', df, 11)}${bar('속도', d.spd + of('air'), 11)}${bar('이동', d.move, 5)}${bar('사거리', d.range, 3)}</div>
           </div>
         </div>
         <div class="space-y-2 text-[13px] leading-relaxed text-slate-100">
@@ -3222,14 +3391,15 @@
     const traitLine = d => [d.isFlying ? '🪽 비행: 높이·지형·적의 길막기를 무시하고 이동' : '', d.resonance ? `💎 마정석 공명: 마정석 위에서 방어 +${RESONANCE_DEF}, 유지비 0` : '', d.knockback ? `${d.id === 'gnome' ? '⛏️ 바위 곡괭이' : '💥 넉백'}: 공격한 적을 한 칸 밀어냄` : ''].filter(Boolean).map(x => `<div class="text-amber-200">${x}</div>`).join('');
 
     function showUnitInfo(u) {
-      const mine = u.team === 'player', cls = u.isMaster && MASTER_CLASSES.find(c => c.id === u.classId), d = !u.isMaster && SUMMON_DEFS.find(x => x.id === u.defId);
+      const mine = u.team === 'player', cls = u.isMaster && MASTER_CLASSES.find(c => c.id === u.classId), d = !u.isMaster && u.team !== 'wild' && SUMMON_DEFS.find(x => x.id === u.defId);
       const act = getUnitById(state.activeId);
       let extra = '';
       if (cls) {
         const sk = SKILL_REGISTRY[u.skillId], cd = u.cooldowns[sk.id] || 0;
-        extra = `<div class="text-violet-200"><b>${sk.name}</b> ${cd ? `(${cd}라운드 후)` : `(${sk.mpCost}MP)`}: ${MASTER_INFO[cls.id].skill}</div><div class="text-emerald-200"><b>패시브</b>: ${MASTER_INFO[cls.id].passive}</div>`;
-      } else extra = `<div class="text-slate-400">유지비: 라운드마다 ${upkeepOf(d)}MP</div>${state.starved[u.team] ? '<div class="text-rose-300">⚠️ 마나 고갈: 공격 -25%</div>' : ''}`;
-      const eff = (u.effects || []).map(e => `<div class="text-sky-300">✨ ${e.name}: 방어 +${e.value} (${e.turns}라운드)</div>`).join('');
+        extra = `<div class="text-violet-200"><b>${sk.name}</b> ${cd ? `(${cd}라운드 후)` : `(${sk.mpCost}MP)`}: ${MASTER_INFO[cls.id].skill}</div><div class="text-emerald-200"><b>패시브</b>: ${MASTER_INFO[cls.id].passive}</div><div class="text-amber-200"><b>${ELEMENTS[cls.element].icon} ${MASTER_KIT[cls.id].name}</b>: ${MASTER_KIT[cls.id].text}</div>`;
+      } else if (u.team === 'wild') extra = `<div class="text-fuchsia-200">${EVENTS.guard.text}</div>`;
+      else extra = `<div class="text-slate-400">유지비: 라운드마다 ${upkeepOf(d)}MP</div>${state.starved[u.team] ? '<div class="text-rose-300">⚠️ 마나 고갈: 공격 -25%</div>' : ''}`;
+      const eff = (u.effects || []).map(e => `<div class="text-sky-300">${e.icon || '✨'} ${e.name}: ${effectText(e)} (${e.turns}라운드)</div>`).join('');
       let fight = '';
       if (act && act.team === 'player' && !mine) {
         const p = forecast(act, u), dist = hexDist(act, u);
@@ -3237,9 +3407,9 @@
       }
       const hp = Math.round(u.hp / u.maxHp * 100);
       openInfo(`<div class="flex items-center gap-2 pr-7 mb-1.5">${unitIcon(u.isMaster ? u.classId : u.defId, u.emoji, 46)}<div class="min-w-0 flex-1">
-          <div class="font-black text-white text-[13px] leading-tight">${u.name} <span class="text-[10px] ${mine ? 'text-sky-300' : 'text-rose-300'}">${mine ? '아군' : '적군'}</span></div>
+          <div class="font-black text-white text-[13px] leading-tight">${u.name} <span class="text-[10px] ${mine ? 'text-sky-300' : u.team === 'wild' ? 'text-fuchsia-300' : 'text-rose-300'}">${mine ? '아군' : u.team === 'wild' ? '중립' : '적군'}</span></div>
           <div class="h-2 mt-1 rounded-full bg-slate-950/80 overflow-hidden"><div class="h-full ${mine ? 'bg-sky-400' : 'bg-rose-400'}" style="width:${hp}%"></div></div><div class="text-[10px] text-slate-300">HP ${u.hp} / ${u.maxHp}</div></div></div>
-        <div class="grid grid-cols-5 gap-1 mb-1.5">${statCell('공격', getEffectiveStat(u, 'atk'), u.atk)}${statCell('방어', getEffectiveStat(u, 'def'), u.def)}${statCell('사거리', getAttackRange(u), u.range)}${statCell('이동', u.move)}${statCell('속도', u.spd)}</div>
+        <div class="grid grid-cols-5 gap-1 mb-1.5">${statCell('공격', getEffectiveStat(u, 'atk'), u.atk)}${statCell('방어', getEffectiveStat(u, 'def'), u.def)}${statCell('사거리', getAttackRange(u), u.range)}${statCell('이동', moveOf(u), u.move)}${statCell('속도', spdOf(u), u.spd)}</div>
         <div class="space-y-1">${elementLine(u.element)}${traitLine(u)}${eff}${extra}${fight}</div>${d ? '<button id="infoMore" class="game-btn mt-2 w-full h-9 rounded-lg bg-slate-700 border border-slate-500 text-white text-[12px] font-bold">정령 상세 보기</button>' : ''}`, { unit: u.id });
       if (d) document.getElementById('infoMore').onclick = () => openSummonMenu(d.id);
     }
@@ -3263,6 +3433,7 @@
       }
       sp.forEach(([x, good]) => rows.push(`<div class="${good ? 'text-emerald-300' : 'text-rose-300'}">${good ? '▲' : '▼'} ${x}</div>`));
       if (t.isCrystal) rows.push(`<div class="text-cyan-300">💎 마정석 · ${t.owner === 'player' ? '아군 점령' : t.owner === 'ai' ? '적군 점령' : '주인 없음'}<br><span class="text-slate-300">점령하면 라운드마다 MP +2${state.mapId === 'crystal_altar' ? ', 위에 서 있으면 HP +2' : ''}</span></div>`);
+      if (t.spring) rows.push(`<div class="text-cyan-300">⛲ ${EVENTS.spring.name}: ${EVENTS.spring.text}</div>`);
       const act = getUnitById(state.activeId);
       if (act && act.team === 'player' && !act.hasMoved && state.reachable.has(hexKey(t.q, t.r))) rows.push(`<div class="text-sky-300">✅ ${act.name.split(' ')[0]} 이동 가능 (이동력 ${state.reachable.get(hexKey(t.q, t.r))} / ${act.move})</div>`);
       if (act && act.team === 'player' && id !== 'pillar' && getZoc(act).has(hexKey(t.q, t.r))) rows.push('<div class="text-orange-300">🛑 적의 바로 옆: 들어서면 이동이 멈춤 (비행은 무시)</div>');
@@ -3338,6 +3509,7 @@
             <div class="text-[10px] font-bold tracking-widest" style="color:${info.color}">${info.epithet}</div>
             <div class="text-2xl sm:text-3xl font-black text-white leading-tight">${m.charName}</div>
             <div class="text-[11px] font-bold text-slate-200">${m.emoji} ${m.name} · ${info.role}</div>
+            <div class="text-[12px] font-black mt-0.5" style="color:${ELEMENTS[m.element].color}">${ELEMENTS[m.element].icon} ${ELEMENTS[m.element].name} 속성</div>
             <div class="text-[10px] text-amber-300 mt-0.5 mb-2">조작 난이도 ${'★'.repeat(info.diff)}${'☆'.repeat(3 - info.diff)}</div>
             <div class="space-y-1.5">${bar('체력', hpLv, 30)}${bar('공격', m.atk, 12)}${bar('방어', m.def, 10)}${bar('속도', spdLv, 13)}${bar('이동', m.move, 5)}${bar('사거리', m.range, 3)}</div>
           </div>
@@ -3347,16 +3519,18 @@
               <div class="rounded-lg bg-violet-950/70 border border-violet-400/30 px-2.5 py-1.5"><div class="font-black text-violet-200">스킬 · ${m.skillName} <span class="font-medium text-violet-300/80">${SKILL_REGISTRY[m.skillId].mpCost}MP / 재사용 ${SKILL_REGISTRY[m.skillId].cooldown}라운드</span></div><div class="text-slate-200">${info.skill}</div></div>
               <div class="rounded-lg bg-emerald-950/70 border border-emerald-400/30 px-2.5 py-1.5"><div class="font-black text-emerald-200">패시브</div><div class="text-slate-200">${info.passive}</div></div>
             </div>
+            <div class="rounded-lg bg-amber-950 border border-amber-400/40 px-2.5 py-1.5"><div class="font-black text-amber-200">${ELEMENTS[m.element].icon} 속성기 · ${MASTER_KIT[m.id].name}</div><div class="text-slate-200">${MASTER_KIT[m.id].text}</div></div>
+            <div class="flex items-center gap-2 text-slate-200">${unitIcon(MASTER_KIT[m.id].mate, '', 32)}<span>시작 동료 <b class="text-white">${SUMMON_DEFS.find(d => d.id === MASTER_KIT[m.id].mate).name}</b></span></div>
             <div class="text-amber-200">💡 ${info.tip}</div>
           </div>
         </div>`;
       const row = document.getElementById('masterThumbs');
       MASTER_CLASSES.forEach(c => {
         const on = c.id === m.id, col = MASTER_INFO[c.id].color, b = document.createElement('button');
-        b.className = 'game-btn rounded-lg border-2 overflow-hidden flex flex-col items-center pb-0.5';
+        b.className = 'game-btn relative rounded-lg border-2 overflow-hidden flex flex-col items-center pb-0.5';
         b.style.cssText = `border-color:${on ? col : 'rgba(71,85,105,.6)'};background:linear-gradient(180deg, ${col}${on ? '66' : '22'}, #0f172a)`;
         b.setAttribute('aria-label', `${c.charName} 선택`);
-        b.innerHTML = `<img src="./assets/sprites/${c.id}.webp" alt="" draggable="false" class="w-full aspect-square object-contain ${on ? '' : 'opacity-70'}"><span class="text-[9px] font-bold ${on ? 'text-white' : 'text-slate-400'} whitespace-nowrap">${c.charName}</span>`;
+        b.innerHTML = `<img src="./assets/sprites/${c.id}.webp" alt="" draggable="false" class="w-full aspect-square object-contain ${on ? '' : 'opacity-70'}"><span class="absolute top-0 right-0 text-[10px] leading-none p-0.5">${ELEMENTS[c.element].icon}</span><span class="text-[9px] font-bold ${on ? 'text-white' : 'text-slate-400'} whitespace-nowrap">${c.charName}</span>`;
         b.onclick = () => { selectMaster(c.id); };
         row.appendChild(b);
       });
@@ -3398,8 +3572,55 @@
       document.getElementById('pickSummary').innerHTML = `<div class="relative overflow-hidden rounded-xl border border-amber-400/50 flex items-center gap-3 p-3">
         <div class="absolute inset-0 bg-cover bg-center" style="background-image:linear-gradient(90deg, rgba(2,6,23,.92) 45%, rgba(2,6,23,.4)), url(./assets/maps/${pick.mapId}_bg.webp)"></div>
         <div class="relative flex-1 min-w-0"><div class="text-[16px] font-black text-white">${st ? st.title : '프리 배틀'}</div><div class="text-[12px] text-slate-200">${map.name} · ${MAP_SIZES[pick.size].name}</div><div class="text-[11px] text-amber-200">${map.traitTitle}: ${map.traitDesc}</div></div>
-        <div class="relative text-center shrink-0"><img src="./assets/sprites/${foe.id}.webp" alt="" class="w-16 h-16 object-contain"><div class="text-[11px] font-bold text-rose-300">상대 ${foe.charName}</div></div></div>${st && st.lesson ? `<div class="mt-2 rounded-xl border border-sky-400/50 bg-sky-950 px-3 py-2.5"><div class="text-[14px] font-black text-sky-200">이번 장의 전략: ${st.lesson.t}</div><div class="mt-0.5 text-[13px] leading-relaxed text-slate-100">${st.lesson.tip}</div>${(st.goals || []).map((g, i) => { const ok = (meta.goals[st.id] || []).includes(i); return `<div class="mt-1.5 flex items-center gap-2 text-[13px]"><span class="${ok ? "text-amber-300" : "text-slate-500"} text-[16px] leading-none">★</span><span class="flex-1 font-bold text-white">${g.t}</span><span class="text-[12px] font-bold text-amber-300">${ok ? "달성" : `+${GOAL_REWARD}✨`}</span></div>`; }).join("")}</div>` : ""}`;
-      go.textContent = `${MASTER_CLASSES.find(c => c.id === chosenMaster()).charName} 출전하기`;
+        <div class="relative text-center shrink-0"><img src="./assets/sprites/${foe.id}.webp" alt="" class="w-16 h-16 object-contain"><div class="text-[11px] font-bold text-rose-300">상대 ${foe.charName}</div></div></div><div class="mt-2 flex items-center gap-1.5 rounded-xl border border-slate-600 bg-slate-900 px-3 py-1.5 text-[12px] text-slate-200"><span class="flex-1"><b style="color:${ELEMENTS[foe.element].color}">${ELEMENTS[foe.element].icon} ${ELEMENTS[foe.element].name} 속성</b><br>부르는 정령</span>${MASTER_KIT[foe.id].deck.map(x => unitIcon(x, '', 34)).join('')}</div>${st && st.lesson ? `<div class="mt-2 rounded-xl border border-sky-400/50 bg-sky-950 px-3 py-2.5"><div class="text-[14px] font-black text-sky-200">이번 장의 전략: ${st.lesson.t}</div><div class="mt-0.5 text-[13px] leading-relaxed text-slate-100">${st.lesson.tip}</div>${(st.goals || []).map((g, i) => { const ok = (meta.goals[st.id] || []).includes(i); return `<div class="mt-1.5 flex items-center gap-2 text-[13px]"><span class="${ok ? "text-amber-300" : "text-slate-500"} text-[16px] leading-none">★</span><span class="flex-1 font-bold text-white">${g.t}</span><span class="text-[12px] font-bold text-amber-300">${ok ? "달성" : `+${GOAL_REWARD}✨`}</span></div>`; }).join("")}</div>` : ""}`;
+      renderDeck();
+    }
+    // 출전 덱: 정령 8종 중 5종. 캐릭터마다 따로 저장
+    let deckEdit = null;
+    function renderDeck() {
+      const id = chosenMaster(), go = document.getElementById('pageGo');
+      if (!deckEdit || deckEdit.id !== id) deckEdit = { id, list: [...deckFor(id)] };
+      const L = deckEdit.list, st = CAMPAIGN_STAGES.find(x => x.id === (pick && pick.stageId)), full = L.length === DECK_SIZE;
+      const picked = SUMMON_DEFS.filter(d => L.includes(d.id)), needs = k => st && (st.goals || []).some(g => g.k === k);
+      const warn = !full ? '' : needs('fly') && !picked.some(d => d.isFlying) ? '이번 장의 목표에는 비행 정령(하피·그리핀)이 필요해요'
+        : needs('bump') && id !== 'warlord' && !picked.some(d => d.knockback) ? '이번 장의 목표에는 밀어내는 정령(노움·골렘·이프리트)이 필요해요' : '';
+      document.getElementById('deckBox').innerHTML = `<div class="flex items-baseline justify-between mb-1"><span class="text-[13px] font-black text-amber-200">데려갈 정령 ${L.length}/${DECK_SIZE}</span><button id="deckReset" class="text-[12px] font-bold text-sky-300 px-2 py-1">추천 덱</button></div><div class="grid grid-cols-4 gap-1.5">${SUMMON_DEFS.map(d => { const on = L.includes(d.id); return `<button data-deck="${d.id}" aria-pressed="${on}" class="game-btn flex items-center gap-1 rounded-lg border-2 px-1 py-0.5 text-left ${on ? '' : 'opacity-50'}" style="border-color:${on ? ELEMENTS[d.element].color : '#475569'};background:${on ? ELEMENTS[d.element].color + '33' : '#0f172a'}">${unitIcon(d.id, d.emoji, 30)}<span class="min-w-0 whitespace-nowrap tracking-tighter text-[11px] font-bold leading-tight text-white">${d.name}<br><span class="text-slate-300">${ELEMENTS[d.element].icon}${d.cost}</span></span></button>`; }).join('')}</div>${warn ? `<div class="mt-1.5 text-[12px] font-bold text-orange-300">⚠️ ${warn}</div>` : ''}`;
+      document.querySelectorAll('[data-deck]').forEach(b => { b.onclick = () => {
+        const x = b.dataset.deck, i = L.indexOf(x);
+        if (i >= 0) L.splice(i, 1); else if (!full) L.push(x); else return;
+        if (L.length === DECK_SIZE) { settings.decks = { ...settings.decks, [id]: [...L] }; saveSettings(); }
+        renderDeck();
+      }; });
+      document.getElementById('deckReset').onclick = () => { settings.decks = { ...settings.decks }; delete settings.decks[id]; saveSettings(); deckEdit = null; renderDeck(); };
+      go.disabled = !full;
+      go.textContent = full ? `${MASTER_CLASSES.find(c => c.id === id).charName} 출전하기` : `정령을 ${DECK_SIZE - L.length}종 더 고르세요`;
+    }
+
+    // ---- 캠페인 강화 고르기 ----
+    const boonList = () => BOONS.filter(b => meta.boons[b.id]);
+    function openBoon(after) {
+      const left = BOONS.filter(b => (meta.boons[b.id] || 0) < b.max);
+      if (!boonsOwed() || !left.length) { after(); return; }
+      // 제시된 3개는 저장해 두어 껐다 켜도 바뀌지 않음
+      if (!Array.isArray(meta.boonOffer) || !meta.boonOffer.every(id => left.some(b => b.id === id))) {
+        meta.boonOffer = left.map(b => ({ b, v: Math.random() })).sort((x, y) => x.v - y.v).slice(0, 3).map(x => x.b.id); saveMeta();
+      }
+      const n = boonsOwed(), box = document.getElementById('boonCards');
+      document.getElementById('boonLeft').textContent = n > 1 ? `${n}번 고를 수 있어요` : '캠페인 내내 이어집니다';
+      box.innerHTML = '';
+      meta.boonOffer.map(id => BOONS.find(b => b.id === id)).forEach(b => {
+        const have = meta.boons[b.id] || 0, el = document.createElement('button');
+        el.className = 'game-btn w-full flex items-center gap-3 rounded-xl border-2 border-amber-400/60 bg-slate-900 px-3 py-3 text-left';
+        el.dataset.boon = b.id;
+        el.innerHTML = `<span class="text-[30px] leading-none">${b.icon}</span><span class="flex-1"><span class="block text-[16px] font-black text-white">${b.name}${b.max > 1 ? ` <span class="text-[12px] text-amber-300">${have + 1}/${b.max}단계</span>` : ''}</span><span class="block text-[13px] text-slate-200">${b.text}</span></span>`;
+        el.onclick = () => {
+          meta.boons[b.id] = have + 1; meta.boonOffer = null; saveMeta(); Sfx.play('capture');
+          document.getElementById('boonModal').classList.add('hidden');
+          openBoon(after);
+        };
+        box.appendChild(el);
+      });
+      document.getElementById('boonModal').classList.remove('hidden');
     }
     function renderSettings() {
       document.getElementById('soundBtn').textContent = Sfx.on ? '🔊' : '🔇';
@@ -3440,6 +3661,15 @@
 
       const sList = document.getElementById('stageList');
       sList.innerHTML = '';
+      const mine = boonList(), owed = boonsOwed();
+      if (mine.length || owed) {
+        const h = document.createElement('div');
+        h.className = 'rounded-xl border border-amber-400/50 bg-slate-900 px-3 py-2.5';
+        h.innerHTML = `<div class="flex items-center justify-between"><span class="text-[14px] font-black text-amber-200">모은 강화 ${mine.reduce((n, b) => n + meta.boons[b.id], 0)}개</span>${mine.length ? '<button id="boonReset" class="text-[12px] font-bold text-sky-300 px-2 py-1">다시 고르기</button>' : ''}</div>${mine.map(b => `<div class="text-[12px] text-slate-200">${b.icon} <b>${b.name}${meta.boons[b.id] > 1 ? ` ×${meta.boons[b.id]}` : ''}</b> · ${b.text}</div>`).join('')}${owed ? `<button id="boonPick" class="game-btn mt-2 w-full h-11 rounded-lg bg-amber-500 text-slate-950 text-[14px] font-black">강화 ${owed}개 고르기</button>` : ''}`;
+        sList.appendChild(h);
+        if (owed) h.querySelector('#boonPick').onclick = () => openBoon(renderHub);
+        if (mine.length) h.querySelector('#boonReset').onclick = () => { meta.boons = {}; meta.boonOffer = null; saveMeta(); renderHub(); };
+      }
       const nextId = (CAMPAIGN_STAGES.find(x => !meta.cleared.includes(x.id)) || {}).id;
       let part = 0;
       CAMPAIGN_STAGES.forEach(st => {
@@ -3590,7 +3820,7 @@
 
       if (state.summonDefId) {
         const def = SUMMON_DEFS.find(d => d.id === state.summonDefId);
-        const cost = Math.max(1, def.cost - (state.playerMasterId === 'summoner' ? 1 : 0));
+        const cost = summonCost('player', def);
         if (def && getSummonableTiles('player').some(t => t.q === tile.q && t.r === tile.r) && state.playerMp >= cost) {
           state.playerMp -= cost; state.undo = null; hideInfo();
           spawnSummon(def, 'player', tile.q, tile.r, 1);
@@ -3699,6 +3929,12 @@
     document.getElementById('closeAssetBtn').onclick = () => document.getElementById('assetModal').classList.add('hidden');
     document.getElementById('endTurnBtn').onclick = endTurn;
     const elementChart = document.getElementById('elementChart');
+    document.getElementById('eventPill').onclick = () => {
+      const v = state.event, e = v && EVENTS[v.id];
+      if (!e) return;
+      if (v.q !== undefined) focusOnTile(v.q, v.r);
+      openInfo(`<div class="pr-7 text-[14px] font-black text-amber-200">${e.icon} ${e.name}</div><div class="mt-1 text-[13px] text-slate-100">${e.text}</div>`, {});
+    };
     const goalPanel = document.getElementById('goalPanel');
     document.getElementById('goalBtn').onclick = () => goalPanel.classList.toggle('hidden');
     goalPanel.onclick = () => goalPanel.classList.add('hidden');
