@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """공격 3프레임(준비·타격·마무리)이 가로로 놓인 도트 그림 → 게임용 띠 그림 assets/sprites/<이름>_atk.webp
-한 프레임 = 128×96칸, 두 발의 가운데 바닥 = (64, 90). 한 칸 4px, 가로 3프레임(1536×384).
+한 프레임 = 128×104칸, 두 발의 가운데 바닥 = (64, 90). 한 칸 4px, 가로 3프레임(1536×416).
 사용법: python3 tools/make_attack.py <원본 폴더> <출력 폴더>   (원본은 수정하지 않음)
 """
 import sys
@@ -9,7 +9,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
-W, H, AX, AY, UP = 128, 96, 64, 90, 4
+W, H, AX, AY, UP = 128, 104, 64, 90, 4
 
 
 def cell(rgb):  # 그림 전체에서 도트 한 칸의 크기(주파수 분석)
@@ -38,6 +38,7 @@ for f in sorted(src.glob("*.png")):
     n, lab, st, _ = cv2.connectedComponentsWithStats((im[..., 3] > 100).astype(np.uint8), connectivity=8)
     big = sorted(sorted(range(1, n), key=lambda i: -st[i, 4])[:3], key=lambda i: st[i, 0])  # 큰 덩어리 셋 = 세 프레임(마크 등은 버림)
     size = cell(im[..., :3] * (im[..., 3:] > 100))
+    floor = np.median([st[i, 1] + st[i, 3] for i in big])  # 발바닥 높이는 세 프레임이 같음(무기가 더 내려가도 영향 없게 중앙값)
     strip = np.zeros((H, W * 3, 4), np.uint8)
     for k, i in enumerate(big):
         x, y, w, h = st[i][:4]
@@ -55,7 +56,7 @@ for f in sorted(src.glob("*.png")):
                 if len(q) and np.median(q[:, 3]) > 127:
                     g[a, b, :3], g[a, b, 3] = np.median(q[q[:, 3] > 127][:, :3], axis=0), 255
         m = g[..., 3] > 0
-        bottom = np.where(m.any(1))[0][-1]
+        bottom = int(np.argmin(np.abs(ys + py - (floor - max(0, y - 20)))))
         # 발: 바닥 6칸 안의 어두운 붉은색 등 캐릭터 몸. 무기가 바닥에 닿을 수 있어 가장 오른쪽 두 덩어리를 발로 봄
         row = m[bottom - 4:bottom + 1].sum(0) > 1
         seg = np.split(np.where(row)[0], np.where(np.diff(np.where(row)[0]) > 2)[0] + 1)

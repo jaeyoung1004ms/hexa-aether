@@ -3,7 +3,7 @@
 // 이미지/글꼴: 저장본 우선, 뒤에서 조용히 갱신(다음 실행 때 반영).
 // 같은 주소(github.io)의 다른 앱 저장소를 건드리지 않도록 이름은 항상 PREFIX로 시작.
 const PREFIX = 'hexa-aether-';
-const CACHE = PREFIX + 'v3';
+const CACHE = PREFIX + 'v4';
 const CORE = ['./', './tailwind.css', './manifest.json', './icons/icon-180.png', './icons/icon-192.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 

@@ -147,6 +147,8 @@ hexa-aether/
 - 드라이브 `헥사 에테르 스프라이트/도트 작업`: 기본 도트 16종(워로드·노움은 `도트기준_*.png`). `도트 작업/공격 모션`: `<id>_atk.png`.
 - 기본 그림: `python3 tools/make_dots.py <원본 폴더> assets/sprites` → 출력된 x, y, h를 `SPRITE_FIT`에 넣음. 80칸 기준, 골렘만 64칸(`n: 64`).
 - 공격 그림: `python3 tools/make_attack.py <원본 폴더(<id>.png)> assets/sprites` → `<id>_atk.webp`(3프레임 띠). `ATTACK_SHEETS`에 id를 추가하면 재생됨. 없는 캐릭터는 기본 그림으로 움직임만 표현.
+- 공격 그림의 머리 폭이 기본 그림과 다르면 `ATTACK_SCALE`로 맞춤. 주먹 공격은 `PUNCHERS`에 넣어 베기 궤적 생략. 완료: warlord, gnome, golem.
+- 제미나이 프롬프트에는 항상 파일 이름과 저장할 드라이브 폴더를 명시한 저장 지시를 넣을 것(재영 요청).
 - 공격 프레임은 항상 왼쪽을 보게 그림. 베기 궤적은 코드(`fx` 'arc')가 속성 색으로 그림.
 - 검수 기준: 투명 배경, 격자, 프레임 3개가 서로 떨어짐, 왼쪽을 봄, 머리 크기가 기본 그림과 같음, 효과 그림 없음.
 
