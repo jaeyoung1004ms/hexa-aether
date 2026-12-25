@@ -11,7 +11,7 @@ try:
     g.route('**/hexa-aether/',lambda r:r.fulfill(body=src,content_type='text/html; charset=utf-8'));g.goto('http://localhost:8157/hexa-aether/');g.evaluate("localStorage.setItem('hexa_aether_settings','{\"introSeen\":true}')");g.reload();g.wait_for_timeout(1300)
     shot=lambda:(g.screenshot(path='ct_.png'),S.append(cv2.imread('ct_.png')))
     g.evaluate("__g.openPage('menu')");g.wait_for_timeout(300);shot();g.tap('#menuCoach',force=True);chk('잠김',g.is_visible('#page-menu'))
-    g.evaluate("()=>{const g=__g;g.meta.cleared=g.CAMPAIGN_STAGES.map(x=>x.id);g.settings.guardSeen=['block','perch','topple','afloat','assist','pierce','back','split','double','lava','tide','wind'];g.openPage('menu')}");g.tap('#menuCoach');g.wait_for_timeout(500);shot()
+    g.evaluate("()=>{const g=__g;g.meta.cleared=g.CAMPAIGN_STAGES.map(x=>x.id);g.settings.guardSeen=['block','perch','topple','afloat','assist','pierce','back','split','double','lava','tide','wind'];g.openPage('menu')}");g.tap('#menuCoach');g.wait_for_timeout(300);g.tap('[data-ctab=single]');g.wait_for_timeout(300);shot()
     g.tap('[data-plan="stance:attack"]');g.tap('[data-plan="goal:rush"]');chk('작전 고르기',g.evaluate("[__g.planNow().stance,__g.planNow().goal].join()")=='attack,rush')
     g.evaluate("document.getElementById('pageScroll').scrollTop=9999");g.wait_for_timeout(200);shot();g.tap('#pageGo');g.wait_for_timeout(300);chk('출전 준비',g.is_visible('#page-pick'));g.tap('#pageGo');g.wait_for_timeout(1200);shot()
     g.wait_for_timeout(9000);L=g.evaluate("[__g.state.log.length,__g.state.log.filter(e=>e.team==='player').length,__g.state.coach.hands]");chk('저절로 진행',L[1]>=2 and L[2]==0,L)

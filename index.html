@@ -134,6 +134,9 @@
     .plan-card b { font-size: 14px; font-weight: 900; line-height: 1.15; } .plan-card small { font-size: 12px; line-height: 1.3; color: #cbd5e1; word-break: keep-all; }
     .plan-card.on { border-color: #fde047; background: linear-gradient(180deg, #92400e, #451a03); color: #fff; box-shadow: 0 0 14px rgba(253,224,71,.35); } .plan-card.on small { color: #fef3c7; }
     #coachTake.on { background: #b45309; border-color: #fde047; } #coachTake:disabled { opacity: .75; }
+    .run-card { display: flex; flex-direction: column; align-items: center; gap: 7px; min-height: 196px; padding: 14px 6px 10px; border-radius: 14px; border: 2px solid #fbbf24; background: linear-gradient(180deg, #78350f, #0f172a 62%); text-align: center; color: #fff; }
+    .run-card.rare { border-color: #c4b5fd; background: linear-gradient(180deg, #5b21b6, #0f172a 62%); box-shadow: 0 0 16px rgba(167,139,250,.45); }
+    .run-card b { font-size: 15px; font-weight: 900; line-height: 1.15; color: #fef3c7; } .run-card small { font-size: 12.5px; line-height: 1.35; color: #f1f5f9; word-break: keep-all; } .run-card i { margin-top: auto; font-style: normal; font-size: 12px; font-weight: 800; color: #fde68a; } .run-card.rare i { color: #ddd6fe; }
   </style>
   <!-- tools/build_css.sh로 생성 -->
   <link rel="stylesheet" href="./tailwind.css" />
@@ -552,6 +555,19 @@
       { id: 'back', icon: '🗡️', name: '급소 찌르기', text: '후면 공격 피해 10% 추가', max: 1 },
       { id: 'knock', icon: '💥', name: '무거운 일격', text: '충돌·추락 피해 +1', max: 1 }
     ];
+    // 연승 도전에서 이길 때마다 얻는 작전 카드. 위 강화 14종에 아래 전용 카드를 더함(효과는 boonOf로 찾는 곳에 있음)
+    const RUN_ONLY = [
+      { id: 'last', icon: '💢', name: '배수진', text: '내 소환사 체력이 절반 이하면 내 편 모두 공격 +3', max: 1, rare: true },
+      { id: 'glass', icon: '⚡', name: '양날의 검', text: '내 정령 모두 공격 +2, 방어 -2', max: 1, rare: true },
+      { id: 'echo', icon: '🕯️', name: '남은 빛', text: '내 정령이 쓰러질 때마다 MP +3', max: 1, rare: true },
+      { id: 'flank', icon: '🐺', name: '포위망', text: '때리는 적 옆에 다른 내 편이 있으면 피해 +2', max: 2 },
+      { id: 'fort', icon: '🏰', name: '마정석 요새', text: '마정석 위에 선 내 편 방어 +3', max: 1 },
+      { id: 'high', icon: '⛰️', name: '고지 점령', text: '높이 2 이상에 선 내 편 공격 +2', max: 1 },
+      { id: 'swift', icon: '🥾', name: '빠른 행군', text: '첫 3라운드 동안 내 정령 이동 +1', max: 1 },
+      { id: 'hunt', icon: '🎯', name: '상성 사냥꾼', text: '상성이 유리한 공격의 피해 15% 추가', max: 2 },
+      { id: 'thorn', icon: '🌵', name: '되받아치기', text: '내 편의 반격 피해 +2', max: 2 }
+    ];
+    const RUN_CARDS = [...BOONS, ...RUN_ONLY];
     // 전장 이벤트: 3라운드에 처음, 그 뒤 4라운드마다
     const EVENTS = {
       spring: { icon: '⛲', name: '정령의 샘', text: '먼저 밟은 유닛 HP +6, 그 진영 MP +4' },
@@ -1592,6 +1608,7 @@
       shards: 0,
       cleared: [],
       boons: {}, boonOffer: null, // 캠페인 강화 { id: 횟수 }, 지금 제시된 3개
+      run: null, bestRun: 0, // 감독 모드 연승 도전
       goals: {}, // 장별 전략 목표 달성: { stage_1: [0, 1] }
       master: { hp: 0, mp: 0, spd: 0 },
       elements: { earth: 0, water: 0, fire: 0, air: 0 },
@@ -1727,6 +1744,12 @@
       for (const e of (u.effects || [])) if (e.stat === stat) v += e.value;
       if (stat === 'atk' && !u.isMaster && state.starved[u.team]) v = Math.max(1, Math.round(v * STARVE_ATK));
       if (stat === 'def' && onResonance(u)) v += RESONANCE_DEF;
+      if (u.team === 'player' && state.coach) { // 연승 도전 카드
+        const t = state.map.get(hexKey(u.q, u.r)), B = state.boons;
+        if (stat === 'atk') { if (B.last) { const m = masterUnit('player'); if (m && m.hp * 2 <= m.maxHp) v += 3; } if (B.high && t && t.height >= 2) v += 2; if (B.glass && !u.isMaster) v += 2; }
+        else if (stat === 'def') { if (B.fort && t && t.isCrystal) v += 3; if (B.glass && !u.isMaster) v -= 2; }
+        else if (stat === 'move' && B.swift && !u.isMaster && state.turn <= 3) v += 1;
+      }
       return Math.max(0, v);
     }
     function getNeighbors(q, r) {
@@ -1991,7 +2014,7 @@
       let elemMult = 1, elemLabel = '';
       if (atkEl !== 'none' && defEl !== 'none') {
         if (ELEMENTS[atkEl].beats === defEl) {
-          elemMult = masterAlive(atk.team, 'mage') ? 1.4 : 1.3; // 메이지 패시브: 아군 소환수 상성 +0.1
+          elemMult = (masterAlive(atk.team, 'mage') ? 1.4 : 1.3) + boonOf(atk.team, 'hunt') * 0.15; // 메이지 패시브: 아군 소환수 상성 +0.1
           elemLabel = '상성!';
         } else if (ELEMENTS[defEl].beats === atkEl) {
           elemMult = 0.8;
@@ -2042,6 +2065,7 @@
       if (state.timeOfDay === 'night' && (atkEl === 'water' || atkEl === 'earth')) dmg = Math.round(dmg * dnBonus);
       const wl = masterAlive(def.team, 'warlord'); // 워로드 패시브: 인접 아군 받는 피해 -1
       if (wl && wl !== def && hexDist(wl, def) === 1) dmg = Math.max(1, dmg - 1);
+      if (boonOf(atk.team, 'flank') && HEX_DIRS.some(d => { const a = getUnitAt(def.q + d.q, def.r + d.r); return a && a !== atk && a.team === atk.team; })) dmg += boonOf(atk.team, 'flank') * 2;
       return { dmg, elemLabel, angLabel };
     }
 
@@ -2108,6 +2132,7 @@
       }
       if (u.hp <= 0) {
         if (u.team === 'ai') state.stats.kos++;
+        if (u.team === 'player' && !u.isMaster && boonOf('player', 'echo')) { skillCtx.gainMp('player', 3); addFloat(u.q, u.r, 'MP +3', '#fde68a', 40, 15); }
         if (u.team === 'wild') { // 떠도는 정령을 쓰러뜨린 진영에 보상
           const by = state.currentTeam === 'wild' ? state.hitter : state.currentTeam, m = masterUnit(by);
           skillCtx.gainMp(by, 6);
@@ -2237,7 +2262,7 @@
       def.q = keep.q; def.r = keep.r; atk.facing = keep.af; if (g) g.hp = ghp;
       return { ...res, dmg: total, ko, back, backKo: back >= atk.hp, kb, assist, guard: gp, gd, gko: !!g && gd >= ghp };
     }
-    const counterDamage = (def, atk) => Math.max(1, Math.round(calcDamage(def, atk).dmg * 0.7));
+    const counterDamage = (def, atk) => Math.max(1, Math.round(calcDamage(def, atk).dmg * 0.7)) + boonOf(def.team, 'thorn') * 2;
 
     // 스킬 조준 중에 보여 줄 예상 피해 (null=표시 안 함)
     function skillForecast(u, sk, e) {
@@ -2839,12 +2864,18 @@
       const following = win && state.mode === 'campaign' ? CAMPAIGN_STAGES[CAMPAIGN_STAGES.findIndex(x => x.id === state.stageId) + 1] : null;
       const nb = document.getElementById('resNextBtn');
       nb.textContent = following ? `다음: ${following.title}` : (win ? '한 번 더' : '다시 도전');
+      const streak = state.coach && state.coach.streak ? endRunBattle(win) : null;
+      if (streak) {
+        document.getElementById('resTitle').textContent = win ? `${streak.n}연승!` : `${streak.n}연승에서 멈췄어요`;
+        document.getElementById('resDesc').innerHTML += `<br><b class="text-amber-200">${streak.record ? '최고 기록을 새로 썼어요!' : `최고 기록 ${streak.best}연승`}</b>${win ? '' : `<br>모은 카드 ${heldCards(meta.run).map(c => c.icon).join(' ') || '없음'}`}`;
+        nb.textContent = win ? '다음 상대 ▶' : '처음부터 다시 도전';
+      }
       const again = document.getElementById('resAgainBtn');
       again.classList.toggle('hidden', !(following && (meta.goals[state.stageId] || []).length < gs.length));
       again.onclick = () => { resultModal.classList.add('hidden'); startBattle(state.lastBattle); };
-      nb.onclick = () => { resultModal.classList.add('hidden'); if (following) openPick(stageBattle(following)); else startBattle(state.lastBattle); };
+      nb.onclick = () => { resultModal.classList.add('hidden'); if (streak) openPage('coach'); else if (following) openPick(stageBattle(following)); else startBattle(state.lastBattle); };
       const battle = state.battleId, later = fn => { setTimeout(() => { if (battle === state.battleId) fn(); }, KO_WAIT); }; // 쓰러지는 모습을 보여준 뒤 결과 화면
-      const showRes = () => { if (joined) { const id = joined; joined = null; openJoin(id, showRes); return; } const open = () => resultModal.classList.remove('hidden'); if (win && state.mode === 'campaign') openBoon(open); else open(); };
+      const showRes = () => { if (streak && win && meta.run.owed) { openRunCards(() => resultModal.classList.remove('hidden')); return; } if (joined) { const id = joined; joined = null; openJoin(id, showRes); return; } const open = () => resultModal.classList.remove('hidden'); if (win && state.mode === 'campaign') openBoon(open); else open(); };
       if (win && state.mode === 'campaign' && state.stageId) {
         const st = CAMPAIGN_STAGES.find(s => s.id === state.stageId);
         if (st && st.clear) { later(() => showDialogue(st.clear, showRes)); return true; }
@@ -3197,14 +3228,50 @@
     const COACH_LEVELS = { easy: { name: '연습', lv: 0.5, hp: 0, mp: 0, units: 0 }, normal: { name: '보통', lv: 0.9, hp: 0, mp: 0, units: 0 }, hard: { name: '강적', lv: 1, hp: 5, mp: 5, units: 1 } };
     let coachMatch = null;
     const rollMatch = () => { const any = a => a[Math.floor(Math.random() * a.length)]; coachMatch = { mapId: any(Object.keys(MAP_PRESETS)), aiMasterId: any(MASTER_CLASSES).id, size: Math.random() < 0.5 ? 'S' : 'M' }; };
+    // ---- 연승 도전: 질 때까지. 상대는 이길수록 강해지고, 5번째마다 강적(카드 2장) ----
+    const isBoss = n => (n + 1) % 5 === 0; // n=지금까지 이긴 수
+    const runFoe = n => ({ lv: Math.min(1, 0.15 + n * 0.1), hp: Math.round(n * 1.1 + Math.max(0, n - 7) * 2.2) + (isBoss(n) ? 4 : 0), mp: Math.floor(n * 0.6), units: (n >= 5 ? 1 : 0) + (n >= 11 ? 1 : 0) });
+    const newRun = () => { rollMatch(); meta.run = { wins: 0, cards: {}, match: coachMatch, master: null, owed: 0, offer: null }; saveMeta(); };
+    const runNow = () => { const R = meta.run; if (!R || !R.match || !MAP_PRESETS[R.match.mapId] || !MASTER_CLASSES.some(c => c.id === R.match.aiMasterId)) newRun(); return meta.run; };
+    const runTab = () => settings.coachTab !== 'single';
+    const heldCards = R => RUN_CARDS.filter(c => R.cards[c.id]);
+    const cardChips = R => { const L = heldCards(R); return L.length ? `<div class="flex flex-wrap gap-1.5">${L.map(c => `<span class="rounded-lg bg-slate-900 border ${c.rare ? 'border-violet-300' : 'border-amber-300/70'} px-2 py-1 text-[12px] font-bold text-white" title="${c.text}">${c.icon} ${c.name}${R.cards[c.id] > 1 ? ` ×${R.cards[c.id]}` : ''}</span>`).join('')}</div>` : '<div class="text-[12px] text-slate-300">아직 없어요. 이기면 3장 중 1장을 골라요.</div>'; };
+    function endRunBattle(win) { // 전투가 끝나는 순간 저장해 두어, 앱을 껐다 켜도 카드와 기록이 남음
+      const R = meta.run, before = meta.bestRun || 0;
+      if (win) { R.owed = isBoss(R.wins) ? 2 : 1; R.wins++; R.offer = null; rollMatch(); while (R.match.mapId === coachMatch.mapId) rollMatch(); R.match = coachMatch; }
+      const n = R.wins, record = n > before; meta.bestRun = Math.max(before, n);
+      if (!win) { R.over = true; }
+      saveMeta(); return { n, record, best: meta.bestRun };
+    }
+    function openRunCards(after) {
+      const R = meta.run, left = RUN_CARDS.filter(c => (R.cards[c.id] || 0) < c.max), m = document.getElementById('joinModal');
+      if (!R.owed || !left.length) { R.owed = 0; saveMeta(); after(); return; }
+      if (!Array.isArray(R.offer) || !R.offer.length || !R.offer.every(id => left.some(c => c.id === id))) {
+        const bag = left.map(c => ({ c, v: Math.random() * (c.rare ? 0.75 : 1) })).sort((a, b) => b.v - a.v); R.offer = bag.slice(0, 3).map(x => x.c.id); saveMeta();
+      }
+      m.innerHTML = `<div class="w-full max-w-sm max-h-[94dvh] overflow-y-auto fade-up"><div class="text-center mb-3"><div class="text-[15px] font-bold text-amber-100">${R.wins}연승!</div><div class="text-[23px] font-black text-amber-300">작전 카드를 고르세요</div>${R.owed > 1 ? '<div class="text-[13px] text-slate-100">강적을 이겨서 두 장을 골라요</div>' : ''}</div>
+        <div class="grid grid-cols-3 gap-2 mb-3">${R.offer.map(id => { const c = RUN_CARDS.find(x => x.id === id), have = R.cards[id] || 0; return `<button data-run-card="${id}" class="run-card game-btn ${c.rare ? 'rare' : ''}"><span class="text-[38px] leading-none">${c.icon}</span><b>${c.name}</b><small>${c.text}</small>${c.max > 1 ? `<i>${have + 1}/${c.max}장째</i>` : c.rare ? '<i>특별한 카드</i>' : ''}</button>`; }).join('')}</div>
+        <div class="rounded-xl bg-slate-950 border border-slate-600 p-2.5"><div class="text-[12px] font-bold text-slate-200 mb-1.5">지금 가진 카드</div>${cardChips(R)}</div></div>`;
+      m.classList.remove('hidden');
+      m.querySelectorAll('[data-run-card]').forEach(b => { b.onclick = () => {
+        R.cards[b.dataset.runCard] = (R.cards[b.dataset.runCard] || 0) + 1; R.owed--; R.offer = null; saveMeta(); Sfx.play('capture');
+        m.classList.add('hidden'); if (R.owed > 0) openRunCards(after); else after();
+      }; });
+    }
     function renderCoach() {
-      const box = document.getElementById('coachBox'); if (!coachMatch) rollMatch();
-      const lvl = COACH_LEVELS[settings.coachLevel] ? settings.coachLevel : 'normal', f = MASTER_CLASSES.find(c => c.id === coachMatch.aiMasterId), m = MAP_PRESETS[coachMatch.mapId], E = ELEMENTS[f.element];
-      box.innerHTML = `<div class="relative overflow-hidden rounded-xl border border-rose-400/60 p-3"><div class="absolute inset-0 bg-cover bg-center" style="background-image:linear-gradient(90deg, rgba(2,6,23,.94) 45%, rgba(2,6,23,.45)), url(./assets/maps/${coachMatch.mapId}_bg.webp)"></div>
-          <div class="relative flex items-center gap-3"><div class="min-w-0 flex-1"><div class="text-[12px] font-bold text-rose-300">이번 상대</div><div class="text-[20px] font-black text-white leading-tight">${f.charName} <span class="text-[13px]" style="color:${E.color}">${E.icon} ${E.name}</span></div><div class="text-[13px] font-bold text-slate-100">${m.name}</div><div class="text-[12px] text-amber-200 leading-snug">${m.traitTitle}: ${m.traitDesc}</div></div><img src="./assets/sprites/${f.id}.webp" alt="" class="w-20 h-20 object-contain shrink-0"></div>
-          <div class="relative mt-2 flex gap-1.5"><button id="coachRoll" class="game-btn flex-1 h-10 rounded-lg bg-slate-800 border border-slate-500 text-white text-[13px] font-bold">🎲 다른 상대</button>${Object.entries(COACH_LEVELS).map(([id, l]) => `<button data-clv="${id}" aria-pressed="${id === lvl}" class="game-btn h-10 px-3 rounded-lg border text-[13px] font-bold ${id === lvl ? 'bg-rose-700 border-rose-200 text-white' : 'bg-slate-900 border-slate-600 text-slate-300'}">${l.name}</button>`).join('')}</div></div>
-        <div class="text-[13px] text-slate-200">상대와 맵을 보고 작전을 짜세요. 싸움은 정령들이 알아서 하고, 원할 때 한 차례씩 직접 둘 수 있어요.</div>${planCards(planNow())}`;
-      document.getElementById('coachRoll').onclick = () => { rollMatch(); renderCoach(); };
+      const box = document.getElementById('coachBox'), run = runTab(); if (!coachMatch) rollMatch();
+      let R = null;
+      if (run) { R = runNow(); if (R.over) { newRun(); R = meta.run; } if (R.owed) { openRunCards(renderCoach); return; } coachMatch = R.match; }
+      const lvl = COACH_LEVELS[settings.coachLevel] ? settings.coachLevel : 'normal', f = MASTER_CLASSES.find(c => c.id === coachMatch.aiMasterId), m = MAP_PRESETS[coachMatch.mapId], E = ELEMENTS[f.element], boss = run && isBoss(R.wins), F = run && runFoe(R.wins);
+      const tab = (id, t) => `<button data-ctab="${id}" aria-pressed="${(id === 'run') === run}" class="game-btn flex-1 h-11 rounded-lg text-[14px] font-black border ${(id === 'run') === run ? 'bg-amber-600 border-amber-200 text-white' : 'bg-slate-900 border-slate-600 text-slate-200'}">${t}</button>`;
+      box.innerHTML = `<div class="flex gap-1.5">${tab('run', '🏅 연승 도전')}${tab('single', '한 판')}</div>
+        ${run ? `<div class="flex items-center gap-3 rounded-xl border border-amber-300/60 bg-slate-950 p-3"><div class="text-center shrink-0 w-20"><div class="text-[34px] font-black text-amber-300 leading-none">${R.wins}</div><div class="text-[12px] font-bold text-slate-100">연승 중</div><div class="text-[12px] text-slate-300">최고 ${meta.bestRun || 0}</div></div><div class="min-w-0 flex-1"><div class="text-[12px] font-bold text-amber-200 mb-1">모은 작전 카드</div>${cardChips(R)}</div></div>` : ''}
+        <div class="relative overflow-hidden rounded-xl border ${boss ? 'border-2 border-violet-300' : 'border-rose-400/60'} p-3"><div class="absolute inset-0 bg-cover bg-center" style="background-image:linear-gradient(90deg, rgba(2,6,23,.94) 45%, rgba(2,6,23,.45)), url(./assets/maps/${coachMatch.mapId}_bg.webp)"></div>
+          <div class="relative flex items-center gap-3"><div class="min-w-0 flex-1"><div class="text-[12px] font-bold ${boss ? 'text-violet-200' : 'text-rose-300'}">${run ? `${R.wins + 1}번째 상대${boss ? ' · 강적! 이기면 카드 2장' : ''}` : '이번 상대'}</div><div class="text-[20px] font-black text-white leading-tight">${f.charName} <span class="text-[13px]" style="color:${E.color}">${E.icon} ${E.name}</span></div><div class="text-[13px] font-bold text-slate-100">${m.name}</div><div class="text-[12px] text-amber-200 leading-snug">${m.traitTitle}: ${m.traitDesc}</div>${run && R.wins ? `<div class="text-[12px] text-rose-200 mt-0.5">강해진 만큼: 체력 +${F.hp}${F.mp ? ` · MP +${F.mp}` : ''}${F.units ? ` · 정령 +${F.units}` : ''}</div>` : ''}</div><img src="./assets/sprites/${f.id}.webp" alt="" class="w-20 h-20 object-contain shrink-0"${boss ? ' style="filter:drop-shadow(0 0 9px #a78bfa)"' : ''}></div>
+          ${run ? '' : `<div class="relative mt-2 flex gap-1.5"><button id="coachRoll" class="game-btn flex-1 h-10 rounded-lg bg-slate-800 border border-slate-500 text-white text-[13px] font-bold">🎲 다른 상대</button>${Object.entries(COACH_LEVELS).map(([id, l]) => `<button data-clv="${id}" aria-pressed="${id === lvl}" class="game-btn h-10 px-3 rounded-lg border text-[13px] font-bold ${id === lvl ? 'bg-rose-700 border-rose-200 text-white' : 'bg-slate-900 border-slate-600 text-slate-300'}">${l.name}</button>`).join('')}</div>`}</div>
+        <div class="text-[13px] text-slate-200">${run && !R.wins ? '첫 전투에서 고른 캐릭터로 질 때까지 도전합니다. 정령과 작전은 전투마다 바꿀 수 있어요.' : '상대와 맵을 보고 작전을 짜세요. 원할 때 한 차례씩 직접 둘 수 있어요.'}</div>${planCards(planNow())}`;
+      const roll = document.getElementById('coachRoll'); if (roll) roll.onclick = () => { rollMatch(); renderCoach(); };
+      box.querySelectorAll('[data-ctab]').forEach(b => { b.onclick = () => { if (b.dataset.ctab === 'single' && run) rollMatch(); settings.coachTab = b.dataset.ctab; saveSettings(); renderCoach(); }; });
       box.querySelectorAll('[data-clv]').forEach(b => { b.onclick = () => { settings.coachLevel = b.dataset.clv; saveSettings(); renderCoach(); }; });
       wirePlan(box, renderCoach);
     }
@@ -3498,12 +3565,14 @@
       let threat = await buildThreat(u.team, budget);
       if (u.isMaster) {
         for (let i = 0; i < 3; i++) {
+          if (over()) return;
           const s = planSummon(u, threat);
           if (!s) break;
           await aiSummon(u, s.def, s.tile, col);
           if (stale()) return;
           threat = await buildThreat(u.team, budget); // 새 소환수가 길을 막으므로 다시 계산
         }
+        if (over()) return;
         const goal = planSkill(u, threat), sk = SKILL_REGISTRY[u.skillId];
         if (goal) {
           state.lastAttack = null;
@@ -3517,6 +3586,7 @@
           }
         }
       }
+      if (over()) return;
       let p = await planAction(u, !u.hasActed, threat, budget);
       if (over()) return;
       if (AI_DEBUG) aiTrace = { u, threat, text: `${u.name} [${styleOf(u.team).name}] ${p.target ? `${p.target.name} 공격${p.retreat ? ' 후 후퇴' : ''}` : p.tile.q === u.q && p.tile.r === u.r ? '대기' : '이동'} · 점수 ${p.v.toFixed(1)} · 위험 ${p.danger.toFixed(1)} · 계산 ${budget.total().toFixed(1)}ms` };
@@ -3657,7 +3727,7 @@
       state.starved = { player: false, ai: false }; state.stats = newStats(); goalsDone = []; state.fx = []; state.freezeUntil = 0; state.log = []; state.mark = null; slowUntil = 0;
       state.turn = 1; state.timeOfDay = 'day'; state.timeCycle = MAP_PRESETS[mapId].cycle; state.timeCounter = state.timeCycle;
       state.currentTeam = 'player'; state.activeId = null; state.roundTimer = ROUND_TICKS; state.gameOver = false; state.isBusy = false;
-      state.coach = mode === 'coach' ? { style: planStyle(planNow()), take: false, hands: 0, manual: null, fast: !!settings.coachFast, swaps: 0 } : null;
+      state.coach = mode === 'coach' ? { style: planStyle(planNow()), take: false, hands: 0, manual: null, fast: !!settings.coachFast, swaps: 0, streak: !!arguments[0].streak } : null;
       state.called = []; state.ghost = null; state.callTurn = 0; const cs = mode === 'campaign' && CAMPAIGN_STAGES.find(x => x.id === stageId); state.calls = cs ? cs.calls || 1 : 0;
       state.decks = { player: [...(deck || deckFor(playerMasterId))], ai: [...MASTER_KIT[aiMasterId].deck] };
       state.boons = boons || (mode === 'campaign' ? { ...meta.boons } : {}); // 프리 배틀은 강화 없이 공평하게
@@ -4742,7 +4812,7 @@
       const bar = (label, v, max) => `<div class="flex items-center gap-1.5"><span class="w-7 text-[10px] text-slate-300">${label}</span><div class="flex-1 h-1.5 rounded-full bg-slate-950/70 overflow-hidden"><div class="h-full rounded-full" style="width:${Math.round(v / max * 100)}%;background:${info.color}"></div></div><span class="w-5 text-right text-[10px] font-black text-slate-100">${v}</span></div>`;
       const spdLv = m.spd + (meta.master.spd || 0), hpLv = m.hp + (meta.master.hp || 0) * 2;
       box.innerHTML = `
-        <div id="masterThumbs" class="grid grid-cols-8 gap-1 mb-2"></div>${leadStage() && MASTER_CLASSES.some(c => !canLead(c.id)) ? `<div id="leadNote" class="text-[12px] text-amber-200 mb-2">${leadStage().only ? '최종장은 엘라가 직접 나섭니다. 동료는 세 번 부를 수 있어요.' : '🔒 상대를 이기면 동료가 되어 앞장설 수 있어요.'}</div>` : ''}
+        <div id="masterThumbs" class="grid grid-cols-8 gap-1 mb-2"></div>${runLead() ? '<div class="text-[12px] text-amber-200 mb-2">연승이 끝날 때까지 이 캐릭터로 싸워요. 정령은 바꿀 수 있어요.</div>' : ''}${leadStage() && MASTER_CLASSES.some(c => !canLead(c.id)) ? `<div id="leadNote" class="text-[12px] text-amber-200 mb-2">${leadStage().only ? '최종장은 엘라가 직접 나섭니다. 동료는 세 번 부를 수 있어요.' : '🔒 상대를 이기면 동료가 되어 앞장설 수 있어요.'}</div>` : ''}
         <div class="relative overflow-hidden rounded-2xl border" style="border-color:${info.color}88;background:radial-gradient(circle at 76% 42%, ${info.color}66 0%, ${info.color}1f 38%, #0b1120 74%)">
           <div class="absolute right-[4%] top-[34%] w-[46%] max-w-[230px] aspect-square rounded-full border-2 border-dashed" style="border-color:${info.color}55;transform:translateY(-38%)"></div>
           <img src="${art(m.id)}" onerror="this.style.display='none'" alt="${m.charName}" draggable="false" class="fade-up absolute right-[-3%] sm:right-[4%] top-1 h-[238px] w-[238px] object-contain" style="filter:drop-shadow(0 10px 14px rgba(0,0,0,.65))">
@@ -4805,18 +4875,19 @@
     }
     // 캠페인에서는 엘라와 동료만 앞장설 수 있음. 프리 배틀은 모두 고를 수 있음
     const leadStage = () => (page === 'pick' && pick && pick.mode === 'campaign' ? CAMPAIGN_STAGES.find(x => x.id === pick.stageId) : null);
-    const canLead = id => { const st = leadStage(); return !st || (st.only ? id === st.only : joinedIds().includes(id)); };
-    const chosenMaster = () => (MASTER_CLASSES.some(c => c.id === settings.master) && canLead(settings.master) ? settings.master : 'summoner');
+    const runLead = () => (page === 'pick' && pick && pick.streak && meta.run ? meta.run.master : null);
+    const canLead = id => { const st = leadStage(); if (runLead()) return id === runLead(); return !st || (st.only ? id === st.only : joinedIds().includes(id)); };
+    const chosenMaster = () => (MASTER_CLASSES.some(c => c.id === settings.master) && canLead(settings.master) ? settings.master : runLead() || 'summoner');
     const stageBattle = st => ({ mode: 'campaign', stageId: st.id, mapId: st.mapId, size: st.size, shapeId: st.shapes, foe: st.foe, aiMasterId: st.bossId, tutorial: st.id === 'stage_1' && !meta.cleared.includes(st.id) });
     function openPick(battle) { pick = battle; openPage('pick'); }
     function renderPick() {
       const go = document.getElementById('pageGo');
-      if (page === 'free' || page === 'coach') { go.disabled = false; go.textContent = '캐릭터 고르기 ▶'; return; }
+      if (page === 'free' || page === 'coach') { go.disabled = false; go.textContent = page === 'coach' && runTab() && runNow().master ? '정령 고르고 출전 ▶' : '캐릭터 고르기 ▶'; return; }
       if (page !== 'pick' || !pick) return;
       const st = CAMPAIGN_STAGES.find(x => x.id === pick.stageId), map = MAP_PRESETS[pick.mapId], foe = MASTER_CLASSES.find(c => c.id === pick.aiMasterId);
       document.getElementById('pickSummary').innerHTML = `<div class="relative overflow-hidden rounded-xl border border-amber-400/50 flex items-center gap-3 p-3">
         <div class="absolute inset-0 bg-cover bg-center" style="background-image:linear-gradient(90deg, rgba(2,6,23,.92) 45%, rgba(2,6,23,.4)), url(./assets/maps/${pick.mapId}_bg.webp)"></div>
-        <div class="relative flex-1 min-w-0"><div class="text-[16px] font-black text-white">${st ? st.title : pick.mode === 'coach' ? '감독 모드' : '프리 배틀'}</div><div class="text-[12px] text-slate-200">${map.name} · ${MAP_SIZES[pick.size].name}</div><div class="text-[11px] text-amber-200">${map.traitTitle}: ${map.traitDesc}</div></div>
+        <div class="relative flex-1 min-w-0"><div class="text-[16px] font-black text-white">${st ? st.title : pick.streak ? `연승 도전 ${runNow().wins + 1}번째` : pick.mode === 'coach' ? '감독 모드' : '프리 배틀'}</div><div class="text-[12px] text-slate-200">${map.name} · ${MAP_SIZES[pick.size].name}</div><div class="text-[11px] text-amber-200">${map.traitTitle}: ${map.traitDesc}</div></div>
         <div class="relative text-center shrink-0"><img src="./assets/sprites/${foe.id}.webp" alt="" class="w-16 h-16 object-contain"><div class="text-[11px] font-bold text-rose-300">상대 ${st && st.shadow ? '그림자 ' : ''}${foe.charName}</div></div></div><div class="mt-2 flex items-center gap-1.5 rounded-xl border border-slate-600 bg-slate-900 px-3 py-1.5 text-[12px] text-slate-200"><span class="flex-1"><b style="color:${ELEMENTS[foe.element].color}">${ELEMENTS[foe.element].icon} ${ELEMENTS[foe.element].name} 속성</b><br>부르는 정령</span>${MASTER_KIT[foe.id].deck.map(x => unitIcon(x, '', 34)).join('')}</div>${st && st.lesson ? `<div class="mt-2 rounded-xl border border-sky-400/50 bg-sky-950 px-3 py-2.5"><div class="text-[14px] font-black text-sky-200">${st.rule ? `<span class="mr-1.5 rounded bg-amber-400 px-1.5 py-0.5 text-[11px] text-slate-950">새 규칙 ${RULES[st.rule].icon} ${RULES[st.rule].name}</span>` : ''}${st.lesson.t}</div><div class="mt-0.5 text-[13px] leading-relaxed text-slate-100">${st.lesson.tip}</div>${st.gift ? `<div class="mt-1 text-[12px] font-bold text-emerald-300">함께 싸우는 정령: ${st.gift.map(id => SUMMON_DEFS.find(d => d.id === id).name.split(' ')[0]).join(', ')}</div>` : ''}${(st.goals || []).map((g, i) => { const ok = (meta.goals[st.id] || []).includes(i); return `<div class="mt-1.5 flex items-center gap-2 text-[13px]"><span class="${ok ? "text-amber-300" : "text-slate-500"} text-[16px] leading-none">★</span><span class="flex-1 font-bold text-white">${g.t}</span><span class="text-[12px] font-bold text-amber-300">${ok ? "달성" : `+${GOAL_REWARD}✨`}</span></div>`; }).join("")}</div>` : ""}`;
       renderDeck();
     }
@@ -4947,7 +5018,7 @@
         sList.appendChild(b);
       });
       const cleared = CAMPAIGN_STAGES.filter(x => meta.cleared.includes(x.id)).length;
-      const cm = document.getElementById('menuCoach'), open = coachOpen(); cm.style.opacity = open ? '' : 0.6; cm.setAttribute('aria-disabled', !open); document.getElementById('menuCoachNote').textContent = open ? '작전만 짜고 지켜보기' : '🔒 최종장을 깨면 열려요';
+      const cm = document.getElementById('menuCoach'), open = coachOpen(); cm.style.opacity = open ? '' : 0.6; cm.setAttribute('aria-disabled', !open); document.getElementById('menuCoachNote').textContent = open ? (meta.run && meta.run.wins && !meta.run.over ? `${meta.run.wins}연승 도전 중` : `최고 ${meta.bestRun || 0}연승`) : '🔒 최종장을 깨면 열려요';
       document.getElementById('menuProgress').textContent = `${cleared} / ${CAMPAIGN_STAGES.length} 클리어 · ★ ${CAMPAIGN_STAGES.reduce((n, x) => n + stageStars(x), 0)}`;
       const hero = MASTER_CLASSES.find(c => c.id === chosenMaster());
       document.getElementById('menuHero').src = `./assets/portraits/${CLASS_TO_SPRITE_KEY[hero.id]}.webp`;
@@ -5242,7 +5313,7 @@
     };
     document.getElementById('openHubBtn').onclick = () => openPage('menu');
     closeHubBtn.onclick = () => { hubModal.classList.add('hidden'); updateHUD(); };
-    document.getElementById('resHubBtn').onclick = () => { resultModal.classList.add('hidden'); if (state.mode === 'coach') rollMatch(); openPage(state.mode === 'campaign' ? 'campaign' : state.mode === 'coach' ? 'coach' : 'menu'); };
+    document.getElementById('resHubBtn').onclick = () => { resultModal.classList.add('hidden'); if (state.mode === 'coach' && !runTab()) rollMatch(); openPage(state.mode === 'campaign' ? 'campaign' : state.mode === 'coach' ? 'coach' : 'menu'); };
     document.getElementById('rotateBtn').onclick = () => rotateView(1);
     window.addEventListener('keydown', e => { if (hubModal.classList.contains('hidden') && !e.repeat) { if (e.key === 'q' || e.key === 'Q') rotateView(-1); if (e.key === 'e' || e.key === 'E') rotateView(1); } });
     document.getElementById('page-title').onclick = () => { Sfx.unlock(); if (settings.introSeen) openPage('menu'); else playIntro(); };
@@ -5253,7 +5324,9 @@
     document.getElementById('pageBack').onclick = goBack;
     document.getElementById('pageGo').onclick = () => {
       if (page === 'free') openPick(freeBattle());
+      else if (page === 'coach' && runTab()) { const R = runNow(); openPick({ mode: 'coach', streak: true, ...R.match, shapeId: 'random', foe: runFoe(R.wins), boons: { ...R.cards } }); }
       else if (page === 'coach') openPick({ mode: 'coach', ...coachMatch, shapeId: 'random', foe: COACH_LEVELS[COACH_LEVELS[settings.coachLevel] ? settings.coachLevel : 'normal'] });
+      else if (pick && pick.streak) { const R = runNow(); if (!R.master) { R.master = chosenMaster(); saveMeta(); } startBattle({ ...pick, playerMasterId: R.master }); }
       else if (pick) startBattle({ ...pick, playerMasterId: chosenMaster() });
     };
     document.getElementById('volRange').oninput = e => { settings.volume = Number(e.target.value); saveSettings(); if (Sfx.out) Sfx.out.gain.value = settings.volume / 125; document.getElementById('volText').textContent = `${settings.volume}%`; };
