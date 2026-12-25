@@ -106,6 +106,9 @@ hexa-aether/
 
 **고유 스킬 표시 (2026-12-25)**: 버튼에 짧은 효과(`SKILL_SHORT`), 사용하면 `showSkillBanner`로 이름과 효과를 크게 표시(적도 같음), 잘못된 대상은 이유 표시. 공격과 스킬은 한 차례에 하나만(`hasActed`). 시험은 `sk.py`(8종 실제 사용).
 
+**이동 다시 고르기 (2026-12-25)**: 이동한 뒤 공격·스킬·소환 전이면 `moveOptions`가 처음 자리에서 갈 수 있던 칸을 점선으로 남김. 누르면 `changeMove`(되돌린 뒤 다시 이동), 처음 자리도 가능. 공격하면 잠김.
+**넉백 미리보기**: `forecast`가 `kb`(knockbackResult)를 돌려주고 `drawKnockPreview`가 밀릴 칸·화살표·추락/충돌 피해를 그림(노움·골렘·가렌, 때려서 쓰러지면 표시 안 함). 시험은 둘 다 `mv.py`.
+
 **행동·소환 메뉴**: 마스터 차례가 되면 캐릭터 옆에 `#commandMenu`(소환/스킬/정보)가 뜸. 캐릭터를 탭하면 열고 닫음(`state.menuId`). [소환]은 전체 화면 `#summonMenu`(`renderSummonMenu`)를 열고, 소환하기를 누르면 초록색 타일 선택으로 이어짐. 소환수 설명은 `SUMMON_INFO`. 하단 소환 목록은 없앰.
 
 **상성 표시**: `matchupOf` — 지금 차례인 내 소환수(또는 소환하려는 정령) 기준으로 적 체력 바 옆에 초록 ▲(유리)/빨강 ▼(불리). 상성표는 오른쪽 위 [상성] 버튼으로 펼침.
@@ -206,7 +209,7 @@ hexa-aether/
 2. `python3 tools/make_variants.py <정리본>` — 맵 4종 임시 타일·배경 생성(새 그림이 있으면 덮어쓰지 않게 생략)
 3. `python3 tools/optimize_assets.py <정리본> assets` — 게임용 WebP 생성
 
-**자동 턴 종료**: `isTurnSpent`(이동·공격·스킬·소환이 모두 불가능한지) → `armAutoEnd`가 `updateHUD`마다 확인. 여유 시간은 방향 선택 3초 / 이동 취소 가능 2초 / 그 외 1초. 화면을 만지면 그 차례는 멈추고 [턴 종료]로 직접 넘김. 튜토리얼 중에는 꺼짐.
+**자동 턴 종료**: `isTurnSpent`(이동·공격·스킬·소환이 모두 불가능한지) → `armAutoEnd`가 `updateHUD`마다 확인. 여유 시간은 방향 선택 3초 / 이동을 바꿀 수 있으면 3초 / 그 외 1초. 화면을 만지면 그 차례는 멈추고 [턴 종료]로 직접 넘김. 튜토리얼 중에는 꺼짐.
 
 **홈 화면 앱(PWA)·오프라인**
 - `manifest.json`, `sw.js`, `icons/`(`python3 tools/make_icons.py`로 생성).
