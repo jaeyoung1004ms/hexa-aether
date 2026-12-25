@@ -128,7 +128,7 @@ hexa-aether/
 - 물결치는 여울 `tidal_marsh`: 물 속성(닉스·운디네·엘라·솔라리스)은 물 칸 비용 0.5(`isSwimming`), 나머지는 2.
 - 바람의 언덕 `gale_ridge`: `state.wind.dir`, 2라운드마다 60도 회전(`turnWind`). 하늘 속성(카이·리네아·하피·그리핀)은 바람 방향 0.4, 양옆 0.7, 오르막 무시(`rides`). 오른쪽 위 `windPill`에 지금·다음 방향.
 - AI 대전 승률: 분화구 발타자르 62, 언덕 카이·리네아 65, 여울 엘라 65(물 비율을 줄여 76에서 낮춤).
-- 타일·배경은 기존 그림의 색을 바꾼 임시본(`tools/make_elemental_maps.py`). 제미나이 정식 그림이 오면 `make_tiles.py`로 교체.
+- 타일·배경은 제미나이 정식 그림(12/25). 마름모 블록으로 와서 `tools/make_diamond_tiles.py <폴더>`가 육각으로 자르고, 바위·제단은 줄여 놓고, 기둥 3종을 `column.webp`(한 칸 130px, 지금 7칸)에 붙임. 원본은 드라이브 타일 폴더.
 
 **세력 막대 (2026-12-25)**: `#powerBar`, `powerState`. AI 대전 1,536판의 라운드별 상태로 맞춘 승리 가능성(`POWER_W`). 체력이나 비용 규칙을 크게 바꾸면 `python3 sim.py duel 24 new.jsonl` → `python3 fit.py new.jsonl`로 다시 맞출 것. 누르면 이유 표시. 막대와 호위 시험은 `gd.py`.
 

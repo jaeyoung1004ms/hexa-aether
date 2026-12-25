@@ -586,19 +586,19 @@
     const MAP_PRESETS = {
       ember_crater: {
         id: 'ember_crater', name: '불의 분화구', cycle: 3,
-        traitTitle: '끓는 불구덩이', traitDesc: '불구덩이에 서면 피해 4 (불 속성과 비행은 안전) · 적을 밀어 넣을 수 있음',
+        traitTitle: '끓는 불구덩이', traitDesc: '서면 피해 4, 불 속성·비행은 안전',
         palette: { daySky: [[70, 22, 20], [150, 52, 30], [240, 120, 50], [90, 30, 24]], nightSky: [[24, 8, 12], [60, 18, 20], [120, 40, 26], [30, 10, 14]],
           grass: ['#5b4a4a', '#2f2426'], road: ['#6e5a55', '#3b2d2b'], water: ['#f97316', '#9a3412'], stone: ['#4f4345', '#292022'] }
       },
       tidal_marsh: {
         id: 'tidal_marsh', name: '물결치는 여울', cycle: 3,
-        traitTitle: '첨벙첨벙', traitDesc: '물 속성은 물 칸을 절반 비용으로 이동 · 나머지는 물에서 이동력 2배 소모',
+        traitTitle: '첨벙첨벙', traitDesc: '물에서 물 속성은 이동 비용 절반, 나머지 2배',
         palette: { daySky: [[96, 186, 214], [168, 224, 226], [236, 240, 206], [110, 168, 160]], nightSky: [[12, 30, 52], [24, 58, 84], [48, 92, 108], [16, 34, 46]],
           grass: ['#7fb48f', '#4b7561'], road: ['#cdbb8a', '#8d7a52'], water: ['#45b9d6', '#1f6f8e'], stone: ['#9aa79f', '#56635d'] }
       },
       gale_ridge: {
         id: 'gale_ridge', name: '바람의 언덕', cycle: 3,
-        traitTitle: '돌풍', traitDesc: '하늘 속성은 바람 방향 이동 비용 0.4(양옆 0.7), 오르막 무시 · 바람은 2라운드마다 60도씩 돎',
+        traitTitle: '돌풍', traitDesc: '하늘 속성은 바람 쪽 이동 비용 0.4, 양옆 0.7',
         palette: { daySky: [[108, 170, 220], [186, 216, 226], [248, 232, 190], [186, 164, 110]], nightSky: [[20, 28, 54], [44, 56, 90], [78, 82, 104], [28, 30, 44]],
           grass: ['#c3b355', '#7c7032'], road: ['#d8c48e', '#94804f'], water: ['#5aa9c4', '#2a6077'], stone: ['#c4b69c', '#7b705c'] }
       },
@@ -3529,8 +3529,8 @@
     // 쓰러뜨리는 기둥: 맵 색에 맞춘 도트. 수정·얼음 맵은 타일 그림의 결정을 씀
     const CRYSTAL_MAPS = new Set(['crystal_altar', 'glacial_cave']);
     const PAVED_MAPS = new Set(['plains', 'sky_spire', 'canyon', 'eclipse_ruins', 'ember_crater', 'tidal_marsh', 'gale_ridge']); // 타일 시트의 기둥 칸이 빈 돌바닥인 맵
-    const COLUMN_AT = { plains: 0, twin_bridges: 0, sky_spire: 1, canyon: 2, eclipse_ruins: 3, ember_crater: 3, tidal_marsh: 0, gale_ridge: 1 }; // assets/fx/column.webp 안의 순서
-    const COLUMN_PAL = { canyon: ['#f3c9a0', '#cf8d62', '#96573c', '#4a241a'], eclipse_ruins: ['#d3ddd6', '#93a49c', '#5f706a', '#28332f'], sky_spire: ['#ffffff', '#d9d6d0', '#a09c98', '#4b4848'] };
+    const COLUMN_AT = { plains: 0, twin_bridges: 0, sky_spire: 1, canyon: 2, eclipse_ruins: 3, ember_crater: 4, tidal_marsh: 5, gale_ridge: 6 }; // assets/fx/column.webp 안의 순서
+    const COLUMN_PAL = { ember_crater: ['#7d7175', '#4a4145', '#2e282c', '#151114'], tidal_marsh: ['#b9c4b4', '#7f8f80', '#53645a', '#26332e'], gale_ridge: ['#ffffff', '#ded8cc', '#a89f90', '#54493c'], canyon: ['#f3c9a0', '#cf8d62', '#96573c', '#4a241a'], eclipse_ruins: ['#d3ddd6', '#93a49c', '#5f706a', '#28332f'], sky_spire: ['#ffffff', '#d9d6d0', '#a09c98', '#4b4848'] };
     const columnCache = {};
     function columnArt() {
       const id = state.mapId;
@@ -3545,7 +3545,7 @@
       }
       const strip = SpriteManager.get('fx', 'column');
       if (strip) {
-        const w = strip.width / 4;
+        const w = 130; // 그림 한 칸 폭
         c.width = w; c.height = strip.height; g.drawImage(strip, COLUMN_AT[id] * w, 0, w, strip.height, 0, 0, w, strip.height);
         return (columnCache[id] = { c, w: 0.98, h: 0.98 * strip.height / w, smooth: true });
       }
