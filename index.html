@@ -149,6 +149,7 @@
       <!-- 상시 노출 4속성 상성표 UI -->
       <button id="goalBtn" class="hidden game-btn absolute top-2 left-2 z-10 h-9 px-3 rounded-full bg-slate-950/80 border border-sky-400/50 text-sky-200 text-[12px] font-black" title="이번 장의 전략 목표"></button>
       <button id="eventPill" class="hidden game-btn absolute top-2 left-1/2 -translate-x-1/2 z-10 h-9 px-3 rounded-full bg-slate-950/80 border border-amber-300/60 text-amber-200 text-[12px] font-black whitespace-nowrap"></button>
+      <div id="skillBanner" class="absolute top-[56px] left-1/2 z-30 w-[290px] max-w-[88%] rounded-2xl border-2 bg-slate-950/95 px-3 py-2 flex items-center gap-2.5 pointer-events-none transition-opacity duration-300" style="opacity:0;transform:translate(-50%,0)"></div>
       <div id="eventBanner" class="absolute top-[56px] left-1/2 -translate-x-1/2 z-30 w-[290px] max-w-[88%] rounded-2xl border-2 border-amber-300/80 bg-slate-950/95 px-4 py-2.5 text-center pointer-events-none transition-opacity duration-500" style="opacity:0"></div>
       <div id="goalPanel" class="hidden absolute top-[50px] left-2 z-20 w-[250px] rounded-xl border border-sky-400/50 bg-slate-950 px-3 py-1.5 text-[13px] leading-snug text-slate-100 shadow-xl"></div>
       <button id="elementBtn" class="game-btn absolute top-2 right-2 z-10 h-9 px-2.5 rounded-full bg-slate-950/80 border border-amber-400/40 text-amber-200 text-[11px] font-black" title="속성 상성표">상성</button>
@@ -1296,6 +1297,10 @@
     // ============================================================
     // 3. 스킬 레지스트리
     // ============================================================
+    const SKILL_SHORT = { // 스킬 버튼에 적는 짧은 효과
+      iron_cry: '주변 방어 +2', aether_resonance: 'MP +3', shadow_leap: '3칸 순간이동', healing_light: 'HP 7 회복',
+      arcane_nova: '범위 피해 5', piercing_arrow: '방어 절반 무시', backstab_ambush: '뒤에서 기습', eclipse_shift: '낮밤 전환'
+    };
     const SKILL_REGISTRY = {
       iron_cry: {
         id: 'iron_cry', name: '철벽의 함성', mpCost: 4, cooldown: 3, targetType: 'self', range: 2,
@@ -2331,7 +2336,18 @@
       return true;
     }
 
+    // 스킬 이름과 효과를 화면 위쪽에 크게 표시
+    let skillBannerTimer = 0;
+    function showSkillBanner(u, sk) {
+      const b = document.getElementById('skillBanner'), mine = u.team === 'player';
+      b.style.borderColor = mine ? '#c4b5fd' : '#fda4af';
+      b.innerHTML = `${unitIcon(u.classId, u.emoji, 52)}<div class="min-w-0"><div class="text-[11px] font-bold ${mine ? 'text-sky-300' : 'text-rose-300'}">${mine ? '' : '적 '}${u.name.split(' ')[0]}의 고유 스킬</div><div class="text-[18px] font-black text-white leading-tight">${sk.name}</div><div class="text-[11px] text-slate-200 leading-snug">${MASTER_INFO[u.classId].skill}</div></div>`;
+      b.style.opacity = 1;
+      if (b.animate) b.animate([{ transform: `translate(calc(-50% ${mine ? '-' : '+'} 60px), 0)`, opacity: 0 }, { transform: 'translate(-50%, 0)', opacity: 1 }], { duration: 180, easing: 'ease-out' });
+      clearTimeout(skillBannerTimer); skillBannerTimer = setTimeout(() => { b.style.opacity = 0; }, 1500);
+    }
     function finishSkill(u, sk) {
+      showSkillBanner(u, sk);
       state.undo = null;
       skillCtx.gainMp(u.team, -sk.mpCost); u.cooldowns[sk.id] = sk.cooldown; u.hasActed = true;
       state.skillTargeting = null; state.attackable.clear();
@@ -2916,7 +2932,7 @@
       state.decks = { player: [...(deck || deckFor(playerMasterId))], ai: [...MASTER_KIT[aiMasterId].deck] };
       state.boons = boons || (mode === 'campaign' ? { ...meta.boons } : {}); // 프리 배틀은 강화 없이 공평하게
       state.event = null; state.lastEvent = null; state.surge = false; state.nextEvent = tutorial ? 0 : EVENT_FIRST;
-      document.getElementById('eventBanner').style.opacity = 0;
+      document.getElementById('eventBanner').style.opacity = 0; document.getElementById('skillBanner').style.opacity = 0;
       state.playerMp = 10 + (meta.master.mp || 0) * 2 + boonOf('player', 'mp') * 4;
       state.aiMp = 10 + (foe.mp || 0);
       state.selectedId = null; state.reachable.clear(); state.attackable.clear();
@@ -3438,7 +3454,7 @@
       } else if (state.summonDefId) {
         selectedInfo.textContent = `초록색 타일을 탭하면 ${SUMMON_DEFS.find(d => d.id === state.summonDefId).name} 소환`;
       } else selectedInfo.textContent = '유닛을 탭해 능력치와 이동/공격 범위를 확인하세요.';
-      if (state.skillTargeting) selectedInfo.textContent = `보라색 범위에서 ${SKILL_REGISTRY[state.skillTargeting].name} 대상을 탭하세요.`;
+      if (state.skillTargeting) selectedInfo.textContent = `💫 ${MASTER_INFO[sel ? sel.classId : chosenMaster()].skill} · 보라색 범위에서 ${{ tile: '칸을', ally: '아군을', enemy: '적을' }[SKILL_REGISTRY[state.skillTargeting].targetType]} 탭하세요.`;
       updateCommandMenu(); updateGoals();
       if (AI_DEBUG && aiTrace) selectedInfo.textContent = aiTrace.text;
       undoBtn.classList.toggle('hidden', !state.undo || state.isBusy || state.undo.id !== state.activeId);
@@ -3475,7 +3491,7 @@
       skillBtn.classList.toggle('hidden', !u.skillId);
       if (u.skillId) {
         const sk = SKILL_REGISTRY[u.skillId], cd = u.cooldowns[sk.id] || 0;
-        skillBtn.innerHTML = `💫 ${sk.name}<div class="text-[10px] font-bold text-violet-200">${u.hasActed ? '이번 차례 행동 완료' : cd > 0 ? `${cd}라운드 후 사용` : `스킬 · ${sk.mpCost}MP`}</div>`;
+        skillBtn.innerHTML = `💫 ${sk.name}<div class="text-[10px] font-bold text-violet-200">${u.hasActed ? '이번 차례 행동 완료' : cd > 0 ? `${cd}라운드 후 사용` : state.playerMp < sk.mpCost ? `MP ${sk.mpCost - state.playerMp} 부족` : `${sk.mpCost}MP · ${SKILL_SHORT[sk.id]}`}</div>`;
         skillBtn.disabled = cd > 0 || state.playerMp < sk.mpCost || u.hasActed;
       }
       placeCommandMenu();
@@ -4071,7 +4087,8 @@
         const sk = SKILL_REGISTRY[state.skillTargeting];
         if (hexDist(sel, tile) <= sk.range && state.playerMp >= sk.mpCost) {
           if (sk.execute(sel, tile, skillCtx)) finishSkill(sel, sk);
-        }
+          else addFloat(tile.q, tile.r, { tile: '빈칸을 골라 주세요', ally: '아군을 골라 주세요', enemy: getUnitAt(tile.q, tile.r)?.team === 'ai' ? '적 뒤에 빈칸이 없어요' : '적을 골라 주세요' }[sk.targetType], '#fda4af', 30, 13);
+        } else addFloat(tile.q, tile.r, '사거리 밖', '#fda4af', 30, 13);
         return;
       }
 
