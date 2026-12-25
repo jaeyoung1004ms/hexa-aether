@@ -14,7 +14,7 @@ UP = 4
 GROW = {}                 # 1번 프레임의 키를 기본 그림과 맞춘 뒤 더 키우거나 줄일 비율
 FLIP = {"warlord"}
 FLIP1 = {"paladin"}       # 1번 프레임의 무기 좌우가 기본 그림과 반대인 그림
-FLIP2 = {"thief"}         # 2번 프레임이 반대쪽으로 넘어지는 그림
+FLIP2 = {"thief", "undine"}         # 2번 프레임이 반대쪽으로 넘어지는 그림
 LIE = 7                   # 누운 몸은 발 위치보다 이만큼(칸) 앞쪽까지 내려옴
 
 src, out = Path(sys.argv[1]), Path(sys.argv[2])

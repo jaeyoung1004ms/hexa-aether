@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """마법 도트 그림(임시본)을 코드로 생성 → assets/fx/<이름>.webp
 한 장 = 64×64칸 프레임 5개(한 칸 4px): 1·2 날아가는 모습(왼쪽을 향함, 가운데 정렬), 3·4·5 명중(바닥 중앙이 32,58칸)
-제미나이 그림으로 바꿀 때: python3 tools/make_fx.py <원본 폴더> (파일 이름 fire.png, moon.png, crystal.png, water.png)
+제미나이 그림으로 바꿀 때: python3 tools/make_fx.py <원본 폴더> (파일 이름 fire.png, moon.png, crystal.png, water.png(운디네), bubble.png(닉스))
 """
 import sys
 from pathlib import Path
@@ -172,11 +172,10 @@ def water():
 
 def from_art(f):  # 가로로 놓인 그림 5개 → 같은 규격
     im = np.array(Image.open(f).convert("RGBA"))
-    m = cv2.dilate((im[..., 3] > 100).astype(np.uint8), np.ones((1, max(3, im.shape[1] // 90)), np.uint8))
-    m = cv2.dilate(m.any(0).astype(np.uint8)[None], np.ones((1, 1), np.uint8))[0]
-    cuts = [s for s in np.split(np.where(m)[0], np.where(np.diff(np.where(m)[0]) > 1)[0] + 1) if len(s) > im.shape[1] / 40]
-    print(f.stem, "덩어리", len(cuts))
-    cuts = sorted(sorted(cuts, key=len)[-5:], key=lambda s: s[0])
+    xs = np.where((im[..., 3] > 100).any(0))[0]
+    gaps = np.sort(np.argsort(-np.diff(xs), kind="stable")[:4])  # 가장 넓은 빈틈 4곳에서 나눔
+    print(f.stem, "프레임 간격", np.diff(xs)[gaps])
+    cuts = np.split(xs, gaps + 1)
     parts = []
     for s in cuts:
         c = im[:, s[0]:s[-1] + 1]
