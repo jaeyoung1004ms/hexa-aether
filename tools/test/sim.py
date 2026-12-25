@@ -23,6 +23,7 @@ r("      spawnSummon(def, u.team, tile.q, tile.r, u.facing);","      spawnSummon
 r("        t.spring = false; u.hp =","        __L.ev.push(['spring', u.team[0]]); t.spring = false; u.hp =")
 r("          skillCtx.gainMp(by, 6);","          skillCtx.gainMp(by, 6); __L.ev.push(['guard', by[0]]);")
 r("      const bid = state.battleId, o = toppleLine(u, p), d","      __L.ev.push(['topple', u.team[0], toppleLine(u, p).hits.length, state.turn]); const bid = state.battleId, o = toppleLine(u, p), d")
+r("        h.assistTurn = state.turn;","        __L.ev.push(['assist', h.team[0], state.turn]); h.assistTurn = state.turn;")
 r("      state.lastEvent = id;","      __L.evs.push(id); state.lastEvent = id;")
 r("    function startRound() {","    const __pw = t => state.units.reduce((n, u) => n + (u.hp > 0 && u.team === t && !u.isMaster ? u.hp * (u.atk + u.def * 0.5) : 0), 0);\n    function startRound() { __L.f.push(['player', 'ai'].map(t => { const m = masterUnit(t); return [m ? m.hp : 0, m ? m.maxHp : 1, __pw(t), countCrystals(t), mpOf(t), mpIncome(t)]; }));")
 r("    // 안전한 초기화","    window.__g={BOONS,playUnitOld,playUnit,state,startBattle,finishTurn,CAMPAIGN_STAGES,MASTER_CLASSES,SUMMON_DEFS,MAP_PRESETS,MASTER_KIT,meta};window.__L={sum:[],ev:[],evs:[],f:[]};\n    // 안전한 초기화")

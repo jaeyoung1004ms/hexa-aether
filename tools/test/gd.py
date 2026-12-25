@@ -19,7 +19,10 @@ try:
       h=g.evaluate("[__m.hp,__k.hp]");g.evaluate("()=>{window.__d=false;__g.performAttack(__p,__m).then(()=>window.__d=true)}")
       if who in('ranger','warlord'):g.wait_for_timeout(620);shot()
       g.wait_for_function("window.__d");print(who,r,'체력',h,'→',g.evaluate("[__m.hp,__k.hp]"),'막대',g.inner_text('#powerL'),'설명',g.inner_text('#eventBanner')[:12].replace(chr(10),' '))
+    # 협공: 닉스가 뒤에서 돕고, 호위가 막아도 협공은 뚫음
+    print('협공',g.evaluate(SET,['ranger','']),g.evaluate("()=>{const g=__g,s=g.state,p=__p,m=__m;const D=(a,b)=>(Math.abs(a.q-b.q)+Math.abs(a.r-b.r)+Math.abs(a.q-b.q+a.r-b.r))/2;const t=s.tiles.find(t=>D(t,m)===2&&t.terrain!=='pillar'&&!s.units.some(u=>u.hp>0&&u.q===t.q&&u.r===t.r)&&D(t,p)===1);const n=g.spawnSummon(g.SUMMON_DEFS[2],'player',t.q,t.r,0);n.oaTimer=30;g.selectActive();const f=g.forecast(p,m);return [f.dmg,f.assist.length,f.guard.how]}"))
+    g.wait_for_timeout(1900);shot();h=g.evaluate("__m.hp");g.evaluate("()=>{window.__d=false;__g.performAttack(__p,__m).then(()=>window.__d=true)}");g.wait_for_function("__g.state.fx.some(f=>f.k==='magic')",polling=5);g.wait_for_timeout(120);shot();g.wait_for_function("window.__d");print('협공 결과',h,'→',g.evaluate("__m.hp"))
     print('한 번만',g.evaluate(SET,['thief','']),g.evaluate("()=>{__k.guardTurn=__g.state.turn;return __g.forecast(__p,__m).guard}"))
     b.close()
 finally:srv.kill()
-print('pageerror' if E else '오류 없음',E[:2]);cv2.imwrite('gd.png',np.vstack([np.hstack(S[:4]),np.hstack(S[4:8])]))
+print('pageerror' if E else '오류 없음',E[:2]);cv2.imwrite('gd.png',np.vstack([np.hstack(S[:4]),np.hstack(S[4:8])]));cv2.imwrite('as.png',np.hstack(S[-2:]))
