@@ -114,6 +114,14 @@
     #commandMenu button { pointer-events: auto; }
     #commandMenu.cmd-row { flex-direction: row; align-items: stretch; }
     #commandMenu.cmd-row button { flex: 1 1 0; min-width: 0; padding-left: 4px; padding-right: 4px; text-align: center; white-space: nowrap; }
+    #flipBanner { position: absolute; left: 0; right: 0; top: 24%; z-index: 20; text-align: center; pointer-events: none; opacity: 0; padding: 10px 0 12px; background: linear-gradient(90deg, transparent, rgba(2,6,23,.88) 22%, rgba(2,6,23,.88) 78%, transparent); }
+    #flipBanner.on { animation: flipIn 1.9s ease-out both; }
+    .flip-t { font-size: 34px; font-weight: 900; color: #fde047; line-height: 1.15; text-shadow: 0 2px 0 #7c2d12, 0 0 18px rgba(251,191,36,.55); }
+    .flip-n { font-size: 20px; font-weight: 900; color: #fff; } .flip-n span { color: #7dd3fc; }
+    @keyframes flipIn { 0% { opacity: 0; transform: scaleX(1.5) scaleY(.5); } 9% { opacity: 1; transform: scale(1.06); } 14%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+    #powerBar.flip { animation: flipBar 1.4s ease-out; }
+    @keyframes flipBar { 0%, 40% { box-shadow: 0 0 0 2px #fde047, 0 0 22px 4px rgba(253,224,71,.9); } 100% { box-shadow: 0 0 0 0 transparent; } }
+    @media (prefers-reduced-motion: reduce) { #flipBanner.on { animation: flipFade 1.9s both; } @keyframes flipFade { 0%, 85% { opacity: 1; } 100% { opacity: 0; } } }
   </style>
   <!-- tools/build_css.sh로 생성 -->
   <link rel="stylesheet" href="./tailwind.css" />
@@ -177,6 +185,7 @@
       <div id="eventBanner" class="absolute top-[56px] left-1/2 -translate-x-1/2 z-30 w-[290px] max-w-[88%] rounded-2xl border-2 border-amber-300/80 bg-slate-950/95 px-4 py-2.5 text-center pointer-events-none transition-opacity duration-500" style="opacity:0"></div>
       <div id="powerPanel" class="hidden"></div>
       <div id="goalPanel" class="hidden absolute top-[50px] left-2 z-20 w-[250px] rounded-xl border border-sky-400/50 bg-slate-950 px-3 py-1.5 text-[13px] leading-snug text-slate-100 shadow-xl"></div>
+      <div id="flipBanner" role="status" aria-live="polite"></div>
       <button id="windPill" class="hidden game-btn absolute top-[52px] right-2 z-10 h-9 px-2.5 rounded-full bg-slate-950/80 border border-sky-200/60 text-sky-100 text-[11px] font-black flex items-center gap-1"></button>
       <button id="elementBtn" class="game-btn absolute top-2 right-2 z-10 h-9 px-2.5 rounded-full bg-slate-950/80 border border-amber-400/40 text-amber-200 text-[11px] font-black" title="속성 상성표">상성</button>
       <div id="elementChart" class="hidden absolute top-[50px] right-2 z-20 panel-glass border border-amber-400/40 rounded-xl p-0.5 shadow-lg">
@@ -412,10 +421,11 @@
   </div>
 
   <div id="resultModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="panel-glass border-2 border-amber-400/70 rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl fade-up">
-      <div id="resIcon" class="text-5xl mb-2">🏆</div>
+    <div class="panel-glass border-2 border-amber-400/70 rounded-2xl max-w-sm w-full max-h-[92dvh] overflow-y-auto custom-scroll p-5 text-center shadow-2xl fade-up">
+      <div id="resIcon" class="text-4xl mb-1">🏆</div>
       <h2 id="resTitle" class="text-2xl font-black text-amber-300 mb-1">승리!</h2>
       <p id="resDesc" class="text-xs sm:text-sm text-slate-200 mb-3"></p>
+      <div id="resMoment" class="hidden rounded-xl border border-slate-500 bg-slate-950 p-2.5 mb-3 text-left"></div>
       <div id="resGoals" class="hidden mb-3"></div>
       <div id="resLesson" class="hidden rounded-xl border border-sky-400/50 bg-sky-950 px-3 py-2.5 mb-4 text-left"><div id="resLessonT" class="text-[14px] font-black text-sky-200"></div><div id="resLessonTip" class="mt-0.5 text-[13px] leading-relaxed text-slate-100"></div></div>
       <button id="resNextBtn" class="game-btn w-full bg-amber-500 text-slate-950 font-black py-3 rounded-xl text-[15px] mb-2"></button>
@@ -1165,6 +1175,7 @@
         nova() { this.tone('sawtooth', 90, 34, 0.6, 0.45); this.noise('lowpass', 4200, 140, 0.7, 0.9); this.tone('sine', 1400, 200, 0.35, 0.16); },
         time(day) { (day ? [523, 784] : [494, 330]).forEach((f, i) => this.tone('sine', f, f, 0.7, 0.16, i * 0.16, 0.05)); },
         starve() { this.tone('sawtooth', 220, 110, 0.5, 0.2); this.tone('sawtooth', 233, 104, 0.5, 0.14); },
+        flip() { [392, 587, 784, 1175].forEach((f, i) => this.tone('square', f, f, 0.16, 0.14, i * 0.06)); this.tone('triangle', 1568, 1568, 0.6, 0.22, 0.26); this.noise('lowpass', 900, 120, 0.35, 0.4); },
         win() { [523, 659, 784, 1047].forEach((f, i) => this.tone('triangle', f, f, i === 3 ? 0.9 : 0.24, 0.3, 0.25 + i * 0.14)); },
         lose() { [392, 330, 262].forEach((f, i) => this.tone('triangle', f, f * 0.98, 0.5, 0.26, 0.25 + i * 0.24)); }
       }
@@ -1543,7 +1554,7 @@
       summonDefId: null, skillTargeting: null, facingUnitId: null,
       isBusy: false, gameOver: false, nextUid: 1, battleId: 0, undo: null, inspect: null,
       activeId: null, roundTimer: 0, stats: {},
-      starved: { player: false, ai: false }, fx: [], freezeUntil: 0, freezeId: null,
+      starved: { player: false, ai: false }, fx: [], freezeUntil: 0, freezeId: null, log: [], mark: null,
       decks: { player: [], ai: [] }, boons: {}, event: null, nextEvent: 0, surge: false, hitter: null,
       floatingTexts: [], animTime: 0, tutStep: 0,
       dlgQueue: [], dlgAfter: null, menuId: null, summonView: null
@@ -1592,7 +1603,9 @@
     // 5. 수학 & 핵심 헬퍼 함수
     // ============================================================
     const hexKey = (q, r) => `${q},${r}`;
-    const sleep = ms => new Promise(res => setTimeout(res, ms));
+    let slowUntil = 0; // 판이 뒤집히는 순간 느리게(연출만)
+    const slowK = () => (performance.now() < slowUntil ? 2.6 : 1);
+    const sleep = ms => new Promise(res => setTimeout(res, ms * slowK()));
     const lerp = (a, b, t) => a + (b - a) * t;
     const shake = amt => { camera.shake = Math.max(camera.shake, amt); };
 
@@ -2007,7 +2020,7 @@
 
     function hurt(u, amt) {
       if (u.isMaster && u.team === 'player') state.stats.masterDmg += Math.min(u.hp, amt);
-      u.hp = Math.max(0, u.hp - amt);
+      u.hp = Math.max(0, u.hp - amt); watchFlip();
       u.hitUntil = performance.now() + HIT_POSE_MS; // 움찔하는 자세(연출)
       const from = state.hitFrom && performance.now() - state.hitFrom.t < 600 ? state.hitFrom.x : null, vf = viewDir(u.facing);
       u.hitDir = from !== null && Math.abs(unitCenter(u).x - from) > 1 ? Math.sign(unitCenter(u).x - from) : (vf === 2 || vf === 3 || vf === 4 ? 1 : -1); // 밀려나는 쪽
@@ -2039,7 +2052,7 @@
         state.event = null;
       }
       if (!t || !t.isCrystal || t.owner === u.team || u.hp <= 0) return;
-      t.owner = u.team;
+      if (state.mark && !state.mark.act) state.mark.act = '마정석 차지'; t.owner = u.team;
       skillFx('capture', t.q, t.r, u.team);
       addFloat(t.q, t.r, '점령!', u.team === 'player' ? '#38bdf8' : '#f87171');
       if (u.classId === 'thief') { u.hp = Math.min(u.maxHp, u.hp + 2); skillCtx.gainMp(u.team, 1); }
@@ -2404,7 +2417,7 @@
     async function topple(u, p) {
       const bid = state.battleId, o = toppleLine(u, p), d = HEX_DIRS[o.dir];
       state.undo = null; state.topple = null; hideInfo(); state.reachable.clear(); state.attackable.clear(); updateCommandMenu();
-      state.isBusy = true; state.hitter = u.team; u.facing = o.dir;
+      state.isBusy = true; state.hitter = u.team; u.facing = o.dir; noteAct(u, o.fallen.length > 1 ? '기둥 연쇄 무너뜨리기' : '기둥 무너뜨리기');
       const a = unitCenter(u), b = hexToPixel(p.q, p.r, p.height), len = Math.hypot(b.x - a.x, b.y - a.y) || 1, ux = (b.x - a.x) / len, uy = (b.y - a.y) / len;
       if (u.team !== 'player') { focusOnTile(p.q, p.r); await sleep(200); }
       for (let i = 1; i <= 6; i++) { u.lx = -ux * 5 * i / 6; u.ly = -uy * 5 * i / 6; await sleep(16); }
@@ -2494,6 +2507,7 @@
         return strong;
       };
       const { res, gp, gres, dmg, gd } = resolveAttack(atk, def, opts), g = gp && gp.hit ? gp.g : null, helpers = assistPlan(atk, def);
+      noteAct(atk, res.angLabel === '후면!' ? '등 뒤 공격' : helpers.length ? '협공' : atk.knockback ? '밀쳐내기' : '공격');
       let struck = def;
       if (gp) teachGuard(gp);
       if (g) {
@@ -2646,14 +2660,72 @@
       }
     }
 
+    // ---- 판세 기록: 차례마다 막대가 어떻게 움직였는지. 역전의 한 수와 결과 화면의 결정적 한 수에 씀 ----
+    const FLIP = { from: 42, to: 52, gain: 14 }; // 내 차례에 이만큼 넘어오면 '판을 뒤집었다'
+    function markTurn(u) {
+      const P = powerState();
+      state.mark = { id: u.id, team: u.team, who: u.name.split(' ')[0], p: P.pct, why: P.why, hp: new Map(state.units.filter(x => x.hp > 0).map(x => [x, x.hp])), act: '' };
+    }
+    const noteAct = (u, act) => { if (state.mark && u.id === state.mark.id) state.mark.act = act; };
+    function logTurn() {
+      const m = state.mark; if (!m) return;
+      const P = powerState(), hits = [...m.hp].filter(([u, hp]) => u.team !== m.team && u.hp < hp).map(([u, hp]) => ({ who: u.name.split(' ')[0], n: hp - u.hp, ko: u.hp <= 0, boss: u.isMaster })).sort((a, b) => b.boss - a.boss || b.ko - a.ko || b.n - a.n);
+      state.log.push({ r: state.turn, team: m.team, who: m.who, act: m.act, hits, a: m.p, b: P.pct }); state.mark = null;
+    }
+    const logRound = () => { const p = powerState().pct, l = state.log[state.log.length - 1]; if (l && l.b !== p) state.log.push({ r: state.turn, team: null, hits: [], a: l.b, b: p }); };
+    // 맞는 순간: 밀리던 판이 넘어오면 느려짐
+    function watchFlip() {
+      const m = state.mark; if (!m || m.team !== 'player' || m.flip || m.p > FLIP.from) return;
+      const p = powerState().pct; if (p < FLIP.to || p - m.p < FLIP.gain) return;
+      m.flip = 1; slowUntil = performance.now() + 700; shake(14);
+    }
+    function cheerFlip() {
+      const m = state.mark; if (!m || m.flip !== 1) return;
+      const p = powerState().pct; if (p < FLIP.to) { m.flip = 0; return; } // 반격으로 다시 넘어갔으면 취소
+      m.flip = 2; state.flips = (state.flips || 0) + 1;
+      const b = document.getElementById('flipBanner'), bar = document.getElementById('powerBar');
+      b.innerHTML = `<div class="flip-t">판을 뒤집었다!</div><div class="flip-n">${m.p} <span>→</span> ${p}</div>`;
+      b.classList.remove('on'); bar.classList.remove('flip'); void b.offsetWidth; b.classList.add('on'); bar.classList.add('flip');
+      Sfx.play('flip');
+    }
+    // 승부가 갈린 차례: 이긴 쪽으로 막대가 가장 크게 움직인 차례. 마지막 일격은 지고 있다가 끝냈을 때만 인정
+    function keyMoment(win) {
+      const L = state.log, s = win ? 1 : -1;
+      let best = null;
+      L.forEach((e, i) => {
+        if (!e.team || e.team === 'wild') return;
+        const last = i === L.length - 1 && (e.b === 100 || e.b === 0), lead = win ? e.a : 100 - e.a;
+        if (last && lead >= 55) return;
+        const v = (e.b - e.a) * s; if (v > 0 && (!best || v > best.v)) best = { ...e, i, v };
+      });
+      return best;
+    }
+    function hitText(e) {
+      const foe = e.team === 'player' ? '적 ' : '내 ', h = e.hits.slice(0, 3).map(x => `${foe}${x.who} ${x.ko ? '쓰러짐' : '-' + x.n}`).join(', ');
+      return h + (e.hits.length > 3 ? ` 외 ${e.hits.length - 3}` : '');
+    }
+    // 결과 화면의 판세 그래프: 세력 막대를 시간순으로 세운 것. 파랑=나, 빨강=적
+    function momentCard(win) {
+      const L = state.log; if (L.length < 3) return '';
+      const W = 300, H = 72, pts = [L[0].a, ...L.map(e => e.b)], x = i => (i / (pts.length - 1)) * W, y = p => H - (p / 100) * H, k = keyMoment(win);
+      const line = pts.map((p, i) => `${x(i).toFixed(1)},${y(p).toFixed(1)}`).join(' ');
+      const mark = k ? `<line x1="${x(k.i + 1)}" x2="${x(k.i + 1)}" y1="0" y2="${H}" stroke="#fde047" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="${Math.min(W - 7, Math.max(7, x(k.i + 1)))}" cy="${Math.min(H - 6, Math.max(6, y(k.b)))}" r="5" fill="#fde047" stroke="#0f172a" stroke-width="2"/>` : '';
+      const head = !k ? '' : `<div class="mt-2 flex items-baseline justify-between gap-2"><span class="text-[14px] font-black text-amber-200">${win ? (k.a < 50 && k.b >= 50 ? '판을 뒤집은 한 수' : '결정적 한 수') : '승부가 갈린 순간'}</span><span class="text-[12px] text-slate-300">라운드 ${k.r}</span></div>
+        <div class="text-[14px] font-bold text-white">${k.team === 'player' ? '내' : '적'} ${k.who}${k.act ? ' · ' + k.act : ''}</div>
+        <div class="text-[13px] text-slate-200">${[hitText(k), `판세 ${k.a} → ${k.b}`].filter(Boolean).join(' · ')}</div>`;
+      return `<svg viewBox="0 0 ${W} ${H}" class="block w-full rounded-md" role="img" aria-label="판세 그래프: 시작 ${pts[0]}, 끝 ${pts[pts.length - 1]}"><rect width="${W}" height="${H}" fill="#b91c1c"/><polygon points="0,${H} ${line} ${W},${H}" fill="#0369a1"/><polyline points="${line}" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><line x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}" stroke="#fff" stroke-opacity=".45" stroke-dasharray="2 4"/>${mark}</svg>${head}`;
+    }
+
     const KO_WAIT = 2700;
     function checkVictory() {
       if (state.gameOver) return true;
       const pm = state.units.find(u => u.hp > 0 && u.team === 'player' && u.isMaster);
       const am = state.units.find(u => u.hp > 0 && u.team === 'ai' && u.isMaster);
-      if (pm && am) return false;
+      if (pm && am) { cheerFlip(); return false; }
       state.gameOver = true;
       const win = !!pm && !am;
+      cheerFlip(); if (state.mark) logTurn(); else logRound();
+      const rm = document.getElementById('resMoment'), card = momentCard(win); rm.innerHTML = card; rm.classList.toggle('hidden', !card);
       Sfx.play(win ? 'win' : 'lose');
       let reward = win ? 15 : 5;
       if (win && state.mode === 'campaign' && state.stageId) {
@@ -2738,7 +2810,7 @@
     function finishSkill(u, sk) {
       document.getElementById('turnBanner').style.opacity = 0;
       showSkillBanner(u, sk);
-      state.undo = null;
+      state.undo = null; noteAct(u, sk.name);
       skillCtx.gainMp(u.team, -sk.mpCost); u.cooldowns[sk.id] = sk.cooldown; u.hasActed = true;
       state.skillTargeting = null; state.attackable.clear();
       captureCrystal(u); // 그림자 도약으로 마정석에 착지한 경우
@@ -2848,6 +2920,7 @@
 
     function nextTurn() {
       if (state.gameOver) return;
+      logTurn();
       for (;;) {
         const alive = state.units.filter(u => u.hp > 0).sort(byTurnOrder);
         if (!alive.length) return;
@@ -2855,12 +2928,12 @@
         const step = Math.min(u.oaTimer, state.roundTimer);
         alive.forEach(x => { x.oaTimer -= step; });
         state.roundTimer -= step;
-        if (state.roundTimer <= 0) { state.roundTimer = ROUND_TICKS; startRound(); startEvent(); collapse(); if (state.gameOver) return; continue; }
+        if (state.roundTimer <= 0) { state.roundTimer = ROUND_TICKS; startRound(); startEvent(); collapse(); if (state.gameOver) return; logRound(); continue; }
         if (u.team === 'wild' && !wildTarget(u)) { u.oaTimer = turnDelay(u, 0.6); continue; } // 옆에 아무도 없으면 가만히 있음
         state.activeId = u.id; autoEnd.heldFor = null; stopAutoEnd();
         state.menuId = u.team === 'player' && u.isMaster ? u.id : null; // 마스터 차례에는 행동 메뉴를 바로 표시
         state.currentTeam = u.team;
-        u.hasMoved = false; u.hasActed = false;
+        u.hasMoved = false; u.hasActed = false; markTurn(u);
         focusOnTile(u.q, u.r);
         announceTurn(u);
         if (u.team === 'player') selectActive();
@@ -3218,6 +3291,7 @@
       if (hexDist(u, foes[0]) <= getAttackRange(u)) await performAttack(u, foes[0]);
     }
     async function aiSummon(u, def, tile, col) {
+      if (state.mark && !state.mark.act) state.mark.act = `${def.name.split(' ')[0]} 소환`;
       skillCtx.gainMp(u.team, -summonCost(u.team, def));
       spawnSummon(def, u.team, tile.q, tile.r, u.facing);
       updateHUD();
@@ -3385,7 +3459,7 @@
       state.playerMasterId = playerMasterId; state.aiMasterId = aiMasterId;
       state.map.clear(); state.tiles = []; state.units = []; state.floatingTexts = [];
       state.wind = mapId === 'gale_ridge' ? { dir: seed % 6 } : null;
-      state.starved = { player: false, ai: false }; state.stats = newStats(); goalsDone = []; state.fx = []; state.freezeUntil = 0;
+      state.starved = { player: false, ai: false }; state.stats = newStats(); goalsDone = []; state.fx = []; state.freezeUntil = 0; state.log = []; state.mark = null; slowUntil = 0;
       state.turn = 1; state.timeOfDay = 'day'; state.timeCycle = MAP_PRESETS[mapId].cycle; state.timeCounter = state.timeCycle;
       state.currentTeam = 'player'; state.activeId = null; state.roundTimer = ROUND_TICKS; state.gameOver = false; state.isBusy = false;
       state.decks = { player: [...(deck || deckFor(playerMasterId))], ai: [...MASTER_KIT[aiMasterId].deck] };
@@ -3986,7 +4060,7 @@
 
     function render(ts) {
       applyRotation();
-      const dt = Math.min(0.05, Math.max(0, ts * 0.001 - state.animTime));
+      const dt = Math.min(0.05, Math.max(0, ts * 0.001 - state.animTime)) / slowK();
       state.animTime = ts * 0.001;
       const frozen = performance.now() < state.freezeUntil;
       camera.x += (camera.targetX - camera.x) * 0.16;
@@ -4784,7 +4858,7 @@
         const def = SUMMON_DEFS.find(d => d.id === state.summonDefId);
         const cost = summonCost('player', def);
         if (def && getSummonableTiles('player').some(t => t.q === tile.q && t.r === tile.r) && state.playerMp >= cost) {
-          state.playerMp -= cost; state.undo = null; hideInfo();
+          state.playerMp -= cost; state.undo = null; hideInfo(); if (state.mark && !state.mark.act) state.mark.act = `${def.name.split(' ')[0]} 소환`;
           spawnSummon(def, 'player', tile.q, tile.r, 1);
           skillFx('summon', tile.q, tile.r, def.element); addFloat(tile.q, tile.r, '소환!', '#34d399');
           state.stats.summons++; advanceTut(3);

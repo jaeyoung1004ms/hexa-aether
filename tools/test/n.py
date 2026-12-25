@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright
 src0=open('/home/claude/hexa-aether/index.html',encoding='utf-8').read().replace('KO_WAIT = 1300','KO_WAIT = 0')
 X="state,startBattle,nextTurn,performMove,performAttack,getReachable,getZoc,findPath,forecast,skillForecast,updateHUD,selectActive,FOE_LEVELS,spawnSummon,SUMMON_DEFS,mpIncome,getEffectiveStat,rivals,SKILL_REGISTRY,skillCtx,hurt,Sfx,skillFx,getAttackRange,MASTER_CLASSES,camera,fxHit,unitCenter,processCrystalsAndUpkeep"
 src=src0.replace("    // 안전한 초기화","    window.__g={"+X+"};\n    // 안전한 초기화",1)
-fast=src.replace("const sleep = ms => new Promise(res => setTimeout(res, ms));","const sleep = ms => Promise.resolve();").replace("      requestAnimationFrame(render);\n    }","    }")
+fast=src.replace("const sleep = ms => new Promise(res => setTimeout(res, ms * slowK()));","const sleep = ms => Promise.resolve();").replace("      requestAnimationFrame(render);\n    }","    }")
 srv=subprocess.Popen(['python3','-m','http.server','8125','-d','www'],stdout=-3,stderr=-3);time.sleep(1)
 RULE=r"""async()=>{const g=__g,s=g.state,o={bad:[],guard:{},assist:0,assistKo:0,assistGuard:0};const rnd=a=>a[Math.floor(Math.random()*a.length)];const maps=['plains','twin_bridges','sky_spire','canyon','crystal_altar','eclipse_ruins','glacial_cave'];
 let n=0,ko=0,back=0,zv=0,zmoves=0,falls=0;const D=(a,b)=>(Math.abs(a.q-b.q)+Math.abs(a.r-b.r)+Math.abs(a.q-b.q+a.r-b.r))/2;

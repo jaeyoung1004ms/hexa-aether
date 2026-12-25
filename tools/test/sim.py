@@ -15,7 +15,7 @@ def r(a,b,n=1):
     global src
     assert src.count(a)>=1,a[:90];src=src.replace(a,b,n)
 r("    async function runAiUnit(u) {",OLD+"    async function runAiUnit(u) {")
-r("const sleep = ms => new Promise(res => setTimeout(res, ms));","const sleep = ms => Promise.resolve();")
+r("const sleep = ms => new Promise(res => setTimeout(res, ms * slowK()));","const sleep = ms => Promise.resolve();")
 r("      requestAnimationFrame(render);\n    }","    }")
 r("    function updateHUD() {\n","    function updateHUD() { return;\n")
 r("        if (u.team === 'player') selectActive();\n        else { updateHUD(); runAiUnit(u); }","        if (u.team === 'player') window.__bot(u);\n        else { runAiUnit(u); }")

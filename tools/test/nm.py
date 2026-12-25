@@ -3,7 +3,7 @@ import subprocess,time
 from playwright.sync_api import sync_playwright
 import cv2,numpy as np
 src=open('/home/claude/hexa-aether/index.html',encoding='utf-8').read().replace('KO_WAIT = 1300','KO_WAIT = 0').replace("    // 안전한 초기화","    window.__g={state,startBattle,FOE_LEVELS,camera,nextTurn,spawnSummon,SUMMON_DEFS,HEX_DIRS,MAP_SHAPES,MASTER_CLASSES,generateMap,moveCost,getReachable,settings,selectActive,burnOnLava,knockbackResult,lavaHurts,startRound,forecast};\n    // 안전한 초기화",1)
-fast=src.replace("const sleep = ms => new Promise(res => setTimeout(res, ms));","const sleep = ms => Promise.resolve();").replace("      requestAnimationFrame(render);\n    }","    }")
+fast=src.replace("const sleep = ms => new Promise(res => setTimeout(res, ms * slowK()));","const sleep = ms => Promise.resolve();").replace("      requestAnimationFrame(render);\n    }","    }")
 RULE=r"""()=>{const g=__g,s=g.state,o={bad:[],share:{},reach:{}},M=['ember_crater','tidal_marsh','gale_ridge'];
 for(const m of M)for(const z of ['S','M','L']){let sp=0,n=0,cut=0;for(const sh of Object.keys(g.MAP_SHAPES))for(let k=0;k<6;k++){const x=g.generateMap(m,sh,z,977*k+13),t=x.tiles;n+=t.length;sp+=t.filter(a=>a.terrain==='lava'||a.terrain==='water').length;
  const by=new Map(t.map(a=>[a.q+','+a.r,a])),ok=a=>a.terrain!=='pillar'&&a.terrain!=='lava',F=t.filter(ok),q=[F[0]],v=new Set([F[0]]);while(q.length){const a=q.pop();for(const d of g.HEX_DIRS){const b=by.get((a.q+d.q)+','+(a.r+d.r));if(b&&ok(b)&&!v.has(b)&&Math.abs(b.height-a.height)<2){v.add(b);q.push(b)}}}if(v.size<F.length*0.8)cut++}
