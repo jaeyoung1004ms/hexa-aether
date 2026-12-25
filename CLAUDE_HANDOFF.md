@@ -159,9 +159,22 @@ hexa-aether/
 2. 드라이브에서 새 그림을 받아 `<id>.png`로 한 폴더에 모음 → `python3 tools/intake.py hit|atk|fx <폴더>` → `/home/claude/t/intake.png` 한 장만 보고 판정
 3. `sh tools/ship.sh "메시지"` = 시험·커밋·배포·확인
 - 드라이브 폴더: 공격 `1dly6z_WfS16Hl2NkfGaE7KL7gBKUHGYo`, 피격 `1QFJqWW72fbteiDGZwzn03xcGDu2k2rhE`, 마법은 `도트 작업/마법 이펙트`. 제미나이가 내 드라이브 맨 바깥에 저장할 때도 있으니 createdTime으로 검색.
-- 피격 3번 프레임은 머리가 오른쪽이어야 함. 왼쪽이면 `make_hit.py`의 `FLIP`에 추가.
-- 마법: `CASTS`(누가 무엇을), `MAGIC_FX`(크기·속도), `assets/fx/*.webp`(5프레임: 비행 2 + 명중 3). 지금은 `make_fx.py`가 코드로 그린 임시본.
+- 피격 3번 프레임은 머리가 오른쪽이어야 함. 왼쪽이면 `make_hit.py`의 `FLIP`에 추가. 2번이 반대로 넘어지면(머리가 왼쪽) `FLIP2`, 1번의 무기 좌우가 기본 그림과 반대면 `FLIP1`. 몸에서 떨어진 소품은 자동으로 붙음.
+- 마법: `CASTS`(누가 무엇을), `MAGIC_FX`(크기·속도), `assets/fx/*.webp`(5프레임: 비행 2 + 명중 3). fire·moon·crystal은 `make_fx.py`가 코드로 그린 임시본, water(운디네)·bubble(닉스)은 제미나이 그림.
 - 쓰러짐: `drawFallen`. 마스터는 화면이 어두워지고 코어 결정이 떠오름(3초, `KO_WAIT` 뒤 결과 화면), 소환수는 속성 색 조각으로 흩어짐(1.9초). 피격 그림이 없으면 기본 그림을 눕혀 표현.
+
+**지금 할 일 (2026-12-25 09:45 기준, 끝나면 이 항목을 지울 것)**
+드라이브에 올라왔지만 아직 검수·적용하지 않은 그림 9장(파일 ID):
+- 피격 6종 → `intake.py hit`: gnome `1sNRAV9DE_498FJR3-YsNHexOnqpA-6wL`, golem `1c7wwSVP2iRQIwY9930DCT3v8dkm72ApS`, nix `17BB31vBzQs9NIE_6BCEKsgqUqUBFy7wh`, ifrit `1V80xhU2NlWpSixLOwI6QnlXwGqzqHR6t`, harpy `1-nb6GXyt18AtqCSFK5bUk8JxrnBwKEty`, griffin `1pkf-TBKRAJ7_Zh0y-wCGhZ7aDlGWHj0x`
+- 마법 3종 → `intake.py fx`: fire `1lfmnDahoOsR3nsIFjMqgXOOYVeF5pm2S`, moon `1qbA5W2LCwTL_A3px7LYTLA0COEMOBh5l`, crystal `1eH8S1LvxldMNs4LqiufzHJ8eOZ6L4PUx`
+- 순서: 받아서 `<id>.png`로 저장 → 변환·검수 → 합격분 `ship.sh` → `ko.py golem`, `rec.py mage` 등으로 전투 화면 확인. 이 9장이면 피격 16종과 마법 5종이 모두 끝남.
+- 확인할 점: harpy·griffin처럼 떠 있거나 네발인 캐릭터의 누운 위치, moon은 날아가며 회전(`MAGIC_FX.moon.spin`)하므로 새 그림에서 어색하면 0으로.
+
+**역할과 약속 (재영)**
+- 제미나이는 그림을 그려 드라이브에 저장, 재영은 프롬프트 전달, Claude는 검수·적용·배포. 배포는 검수에 합격하면 따로 묻지 않고 진행.
+- 제미나이용 프롬프트에는 저장 명령(폴더와 파일 이름)을 항상 넣고, 답은 "저장 완료: 파일 이름" 한 줄만 하게 할 것. 첨부는 `피격 모션` 폴더의 `캐릭터 원본 모음.png` 한 장이면 됨. 작업지시서는 각 드라이브 폴더 안에 있음.
+- 토큰을 아낄 것: 그림은 비교 그림 한 장으로 보고, 드라이브를 5~10분마다 확인하지 말 것. 대화창 큰 그림은 그대로 둠.
+- 밸런스 약점: 엘라 대 세라피나 84%, 8장은 적 체력 조정 뒤 다시 재지 않음.
 
 **이후 계획**: 온라인 대전(방 코드 1:1)은 게임 본편을 다 만든 뒤에 진행하기로 함(재영 결정).
 
