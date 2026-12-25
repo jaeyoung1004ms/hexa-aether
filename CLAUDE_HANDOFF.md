@@ -150,7 +150,7 @@ hexa-aether/
 - 공격 그림의 머리 폭이 기본 그림과 다르면 `ATTACK_SCALE`로 맞춤. 주먹 공격은 `PUNCHERS`에 넣어 베기 궤적 생략. 떠 있는 캐릭터는 도구의 `HOVER`가 무게중심으로 정렬. 완료: warlord, gnome, golem, imp, ifrit, griffin, nix, harpy, undine, summoner, paladin, ranger, thief, mage, assassin, eclipse(16종 모두 완료). 격자가 일정하지 않은 그림은 도구의 `SMOOTH`에 넣음. harpy는 `공격 모션` 폴더의 처음 그림(팔 있음)이 기본 그림과 맞아 그것을 사용. ranger는 재영이 금발 엘프를 선택해 공격 그림 3번 프레임을 기본 그림(`ranger.webp`)으로 씀(make_dots로 다시 만들지 말 것).
 - 제미나이 프롬프트에는 항상 파일 이름과 저장할 드라이브 폴더를 명시한 저장 지시를 넣을 것(재영 요청).
 - `strike`의 `ARCHERS`(리네아)는 시위를 당겨 겨눈 뒤 화살(fx 'arrow')을 쏘고, `CASTERS`(엘라)는 사거리 1이어도 마법을 쏘는 연출. 촬영은 실제 사거리로 할 것(사거리 1로 찍으면 돌진으로 보임).
-- 피격 그림: `python3 tools/make_hit.py <원본 폴더> assets/sprites` → `<id>_hit.webp`(움찔·넘어짐·쓰러짐). `HIT_SHEETS`에 id 추가. 없는 캐릭터는 흰 플래시와 사라지는 연출. 완료: warlord.
+- 피격 그림: `python3 tools/make_hit.py <원본 폴더> assets/sprites` → `<id>_hit.webp`(움찔·넘어짐·쓰러짐). `HIT_SHEETS`에 id 추가. 없는 캐릭터는 흰 플래시와 사라지는 연출. 16종 모두 완료.
 - 공격 프레임은 항상 왼쪽을 보게 그림. 베기 궤적은 코드(`fx` 'arc')가 속성 색으로 그림.
 - 검수 기준: 투명 배경, 격자, 프레임 3개가 서로 떨어짐, 왼쪽을 봄, 머리 크기가 기본 그림과 같음, 효과 그림 없음.
 
@@ -160,15 +160,12 @@ hexa-aether/
 3. `sh tools/ship.sh "메시지"` = 시험·커밋·배포·확인
 - 드라이브 폴더: 공격 `1dly6z_WfS16Hl2NkfGaE7KL7gBKUHGYo`, 피격 `1QFJqWW72fbteiDGZwzn03xcGDu2k2rhE`, 마법은 `도트 작업/마법 이펙트`. 제미나이가 내 드라이브 맨 바깥에 저장할 때도 있으니 createdTime으로 검색.
 - 피격 3번 프레임은 머리가 오른쪽이어야 함. 왼쪽이면 `make_hit.py`의 `FLIP`에 추가. 2번이 반대로 넘어지면(머리가 왼쪽) `FLIP2`, 1번의 무기 좌우가 기본 그림과 반대면 `FLIP1`. 몸에서 떨어진 소품은 자동으로 붙음.
-- 마법: `CASTS`(누가 무엇을), `MAGIC_FX`(크기·속도), `assets/fx/*.webp`(5프레임: 비행 2 + 명중 3). fire·moon·crystal은 `make_fx.py`가 코드로 그린 임시본, water(운디네)·bubble(닉스)은 제미나이 그림.
+- 마법: `CASTS`(누가 무엇을), `MAGIC_FX`(크기·속도), `assets/fx/*.webp`(5프레임: 비행 2 + 명중 3). 5종 모두 제미나이 그림(`make_fx.py`를 폴더 없이 실행하면 임시본으로 덮어쓰니 주의).
 - 쓰러짐: `drawFallen`. 마스터는 화면이 어두워지고 코어 결정이 떠오름(3초, `KO_WAIT` 뒤 결과 화면), 소환수는 속성 색 조각으로 흩어짐(1.9초). 피격 그림이 없으면 기본 그림을 눕혀 표현.
 
-**지금 할 일 (2026-12-25 09:45 기준, 끝나면 이 항목을 지울 것)**
-드라이브에 올라왔지만 아직 검수·적용하지 않은 그림 9장(파일 ID):
-- 피격 6종 → `intake.py hit`: gnome `1sNRAV9DE_498FJR3-YsNHexOnqpA-6wL`, golem `1c7wwSVP2iRQIwY9930DCT3v8dkm72ApS`, nix `17BB31vBzQs9NIE_6BCEKsgqUqUBFy7wh`, ifrit `1V80xhU2NlWpSixLOwI6QnlXwGqzqHR6t`, harpy `1-nb6GXyt18AtqCSFK5bUk8JxrnBwKEty`, griffin `1pkf-TBKRAJ7_Zh0y-wCGhZ7aDlGWHj0x`
-- 마법 3종 → `intake.py fx`: fire `1lfmnDahoOsR3nsIFjMqgXOOYVeF5pm2S`, moon `1qbA5W2LCwTL_A3px7LYTLA0COEMOBh5l`, crystal `1eH8S1LvxldMNs4LqiufzHJ8eOZ6L4PUx`
-- 순서: 받아서 `<id>.png`로 저장 → 변환·검수 → 합격분 `ship.sh` → `ko.py golem`, `rec.py mage` 등으로 전투 화면 확인. 이 9장이면 피격 16종과 마법 5종이 모두 끝남.
-- 확인할 점: harpy·griffin처럼 떠 있거나 네발인 캐릭터의 누운 위치, moon은 날아가며 회전(`MAGIC_FX.moon.spin`)하므로 새 그림에서 어색하면 0으로.
+**그림 완료 (2026-12-25)**: 공격 16종, 피격 16종, 마법 5종(fire·moon·crystal·water·bubble)이 모두 제미나이 그림으로 끝남. 지금 밀린 그림 없음.
+- moon은 그림에 꼬리와 회전이 들어 있어 `MAGIC_FX.moon.spin`을 0으로 바꿈. 빛기둥이 길어 `make_fx.py`가 가운데를 잘라 줄임. 마법 그림의 반투명 회색 ✦도 자동으로 지움.
+- ifrit은 1·3번 뿔이 갈색이라 `make_hit.py`가 기본 그림처럼 금색으로 바꿈. 1번이 적 쪽으로 젖혀진 gnome·golem·griffin·ifrit은 `FLIP1`.
 
 **역할과 약속 (재영)**
 - 제미나이는 그림을 그려 드라이브에 저장, 재영은 프롬프트 전달, Claude는 검수·적용·배포. 배포는 검수에 합격하면 따로 묻지 않고 진행.

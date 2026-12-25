@@ -13,13 +13,19 @@ from PIL import Image
 UP = 4
 GROW = {}                 # 1번 프레임의 키를 기본 그림과 맞춘 뒤 더 키우거나 줄일 비율
 FLIP = {"warlord"}
-FLIP1 = {"paladin"}       # 1번 프레임의 무기 좌우가 기본 그림과 반대인 그림
+FLIP1 = {"paladin", "gnome", "golem", "griffin", "ifrit"}  # 1번 프레임의 무기 좌우가 기본 그림과 반대이거나, 적 쪽(왼쪽)으로 젖혀진 그림
 FLIP2 = {"thief", "undine"}         # 2번 프레임이 반대쪽으로 넘어지는 그림
 LIE = 7                   # 누운 몸은 발 위치보다 이만큼(칸) 앞쪽까지 내려옴
 
 src, out = Path(sys.argv[1]), Path(sys.argv[2])
 for f in sorted(src.glob("*.png")):
     im = np.array(Image.open(f).convert("RGBA"))
+    if f.stem == "ifrit":  # 1·3번의 갈색 뿔을 기본 그림처럼 금색으로
+        r, g, b = (im[..., i].astype(np.float32) for i in range(3))
+        horn = (g > r * .42) & (r < 175) & (r > 45) & (b > r * .25) & (im[..., 3] > 100)
+        v = np.clip((r - 45) / 90, 0, 1)[..., None]
+        gold = np.array([120, 66, 24]) * (1 - v) + np.array([246, 196, 84]) * v
+        im[..., :3] = np.where(horn[..., None], gold, im[..., :3]).astype(np.uint8)
     n, lab, st, _ = cv2.connectedComponentsWithStats((im[..., 3] > 100).astype(np.uint8), connectivity=8)
     big = sorted(sorted(range(1, n), key=lambda i: -st[i, 4])[:3], key=lambda i: st[i, 0])
     base = np.array(Image.open(out / f"{f.stem}.webp").convert("RGBA"))[..., 3] > 127

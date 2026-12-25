@@ -172,6 +172,12 @@ def water():
 
 def from_art(f):  # 가로로 놓인 그림 5개 → 같은 규격
     im = np.array(Image.open(f).convert("RGBA"))
+    c = im[..., :3].astype(int)  # 제미나이의 반투명 회색 ✦ 표시 지우기
+    im[(im[..., 3] < 215) & (np.ptp(c, axis=2) < 40)] = 0
+    if f.stem == "moon":  # 빛기둥이 길어 명중 그림이 작아지므로 기둥 가운데를 잘라 짧게(3번 84px, 4번 210px. 그림을 바꾸면 이 값도 확인)
+        for x0, x1, y0, cut in ((540, 790, 440, 84), (790, 1085, 250, 210)):
+            im[cut:y0 + cut, x0:x1] = im[:y0, x0:x1].copy()
+            im[:cut, x0:x1] = 0
     xs = np.where((im[..., 3] > 100).any(0))[0]
     gaps = np.sort(np.argsort(-np.diff(xs), kind="stable")[:4])  # 가장 넓은 빈틈 4곳에서 나눔
     print(f.stem, "프레임 간격", np.diff(xs)[gaps])

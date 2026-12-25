@@ -336,7 +336,7 @@
           <div class="set-row"><div><b>자동 턴 종료</b><small>할 수 있는 행동이 없으면 차례를 넘김</small></div><button id="autoEndBtn" class="game-btn w-16 h-10 rounded-lg border text-[13px] font-black"></button></div>
           <div class="set-row"><div><b>튜토리얼</b><small>기본 조작을 5단계로 배우기</small></div><button id="startTutBtn" class="game-btn w-16 h-10 rounded-lg bg-emerald-700 border border-emerald-400/60 text-white text-[13px] font-black">시작</button></div>
           <div class="set-row"><div><b>인트로</b><small>이야기 다시 보기</small></div><button id="introBtn" class="game-btn w-16 h-10 rounded-lg bg-slate-700 border border-slate-500 text-white text-[13px] font-black">보기</button></div>
-          <div class="set-row"><div><b>그림 파일 상태</b><small>불러온 이미지 <span id="assetCountMini">0/61</span></small></div><button id="openAssetsBtn" class="game-btn w-16 h-10 rounded-lg bg-slate-700 border border-slate-500 text-white text-[13px] font-black">확인</button></div>
+          <div class="set-row"><div><b>그림 파일 상태</b><small>불러온 이미지 <span id="assetCountMini">0/67</span></small></div><button id="openAssetsBtn" class="game-btn w-16 h-10 rounded-lg bg-slate-700 border border-slate-500 text-white text-[13px] font-black">확인</button></div>
         </div>
         <div id="masterPicker"></div>
       </div></div>
@@ -857,7 +857,7 @@
     // ============================================================
     // 2-1. Stage 4: 외부 PNG 에셋 매니페스트 & SpriteManager
     // ============================================================
-    const HIT_SHEETS = ['warlord', 'mage', 'paladin', 'ranger', 'summoner', 'thief', 'assassin', 'eclipse', 'imp', 'undine']; // 피격 3프레임(움찔·넘어짐·쓰러짐)이 있는 캐릭터
+    const HIT_SHEETS = ['warlord', 'mage', 'paladin', 'ranger', 'summoner', 'thief', 'assassin', 'eclipse', 'imp', 'undine', 'gnome', 'golem', 'griffin', 'harpy', 'ifrit', 'nix']; // 피격 3프레임(움찔·넘어짐·쓰러짐)이 있는 캐릭터
     const HIT_POSE_MS = 420;
     const FX_SHEETS = ['fire', 'moon', 'crystal', 'water', 'bubble']; // 마법 도트 5프레임(비행 2 + 명중 3)
     const ATTACK_SHEETS = ['warlord', 'gnome', 'golem', 'imp', 'ifrit', 'griffin', 'nix', 'harpy', 'undine', 'summoner', 'paladin', 'ranger', 'thief', 'mage', 'assassin', 'eclipse'];
@@ -1131,7 +1131,7 @@
     }
     const MAGIC_FX = {
       fire:    { el: 'fire',  size: 1.15, spin: 0,  shots: 1, time: 0.34, arc: 0.12 },
-      moon:    { el: 'nova',  size: 1.1,  spin: 15, shots: 1, time: 0.40, arc: 0.22 },
+      moon:    { el: 'nova',  size: 1.1,  spin: 0,  shots: 1, time: 0.40, arc: 0.22 },
       crystal: { el: 'water', size: 0.8,  spin: 0,  shots: 5, time: 0.24, arc: 0.05 },
       water:   { el: 'water', size: 0.95, spin: 0,  shots: 1, time: 0.34, arc: 0.16 },
       bubble:  { el: 'water', size: 0.8,  spin: 0,  shots: 1, time: 0.32, arc: 0.12 }
