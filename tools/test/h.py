@@ -17,6 +17,7 @@ try:
     g.tap('[data-stage=stage_12]');g.wait_for_timeout(300);shot();g.tap('#pageBack');print('back to campaign',vis('#page-campaign'))
     g.tap('[data-stage=stage_2]');g.tap('#masterThumbs button:nth-child(4)');print(g.inner_text('#pageGo'));g.tap('#pageGo');g.wait_for_timeout(500);print('battle',g.evaluate("[__g.state.playerMasterId,__g.state.stageId]"))
     while vis('#dlgSkipBtn'):g.tap('#dlgSkipBtn')
+    g.wait_for_selector('#dlgSkipBtn',state='visible',timeout=9000);g.wait_for_timeout(200);g.tap('#dlgSkipBtn') # 적의 시범 뒤 두 번째 대화
     g.wait_for_timeout(2500);shot()
     # 회전
     R=g.evaluate("""async()=>{const g=__g,s=g.state,W=ms=>new Promise(r=>setTimeout(r,ms)),o={bad:0,frames:[]};s.battleId++;s.isBusy=true;await W(600);s.units.forEach(u=>{u.animActive=false;u.lx=u.ly=0});const c=document.getElementById('hexCanvas').getBoundingClientRect();g.camera.zoom=.3;

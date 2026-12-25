@@ -24,6 +24,7 @@ r("        t.spring = false; u.hp =","        __L.ev.push(['spring', u.team[0]])
 r("          skillCtx.gainMp(by, 6);","          skillCtx.gainMp(by, 6); __L.ev.push(['guard', by[0]]);")
 r("      const bid = state.battleId, o = toppleLine(u, p), d","      __L.ev.push(['topple', u.team[0], toppleLine(u, p).hits.length, state.turn]); const bid = state.battleId, o = toppleLine(u, p), d")
 r("        h.assistTurn = state.turn;","        __L.ev.push(['assist', h.team[0], state.turn]); h.assistTurn = state.turn;")
+r("    function showDialogue(lines, after = null) {","    function showDialogue(lines, after = null) { if (after) after(); return;")
 r("      state.lastEvent = id;","      __L.evs.push(id); state.lastEvent = id;")
 r("    function startRound() {","    const __pw = t => state.units.reduce((n, u) => n + (u.hp > 0 && u.team === t && !u.isMaster ? u.hp * (u.atk + u.def * 0.5) : 0), 0);\n    function startRound() { __L.f.push(['player', 'ai'].map(t => { const m = masterUnit(t); return [m ? m.hp : 0, m ? m.maxHp : 1, __pw(t), countCrystals(t), mpOf(t), mpIncome(t)]; }));")
 r("    // 안전한 초기화","    window.__g={BOONS,playUnitOld,playUnit,state,startBattle,finishTurn,CAMPAIGN_STAGES,MASTER_CLASSES,SUMMON_DEFS,MAP_PRESETS,MASTER_KIT,meta};window.__L={sum:[],ev:[],evs:[],f:[]};\n    // 안전한 초기화")
@@ -32,12 +33,12 @@ const base={};for(const k in g.MASTER_KIT)base[k]=g.MASTER_KIT[k].deck;let how='
 window.__bot=async u=>{if(s.turn>=60){s.battleId++;s.isBusy=false;window.__stop=true;return}const b=s.battleId,stale=()=>b!==s.battleId;s.isBusy=true;await (how==='new'?g.playUnit(u,true,stale):g.playUnitOld(u,how==='old',stale));if(s.activeId===u.id)s.isBusy=false;if(!stale()&&!s.gameOver&&s.activeId===u.id&&u.hp>0)g.finishTurn()};
 for(const j of jobs){g.meta.master={hp:0,mp:0,spd:0};g.meta.elements={};g.meta.equippedRelic=null;window.__stop=false;window.__L={sum:[],ev:[],evs:[],f:[]};const o={p:j.p,a:j.a,st:j.st,b:{}};
  for(const k in base)g.MASTER_KIT[k].deck=base[k];let cfg;
- if(mode==='camp'){const st=g.CAMPAIGN_STAGES[j.st];how=j.how;o.how=how;for(let k=0;k<j.st;){const x=g.BOONS[Math.floor(Math.random()*g.BOONS.length)];if((o.b[x.id]||0)<x.max){o.b[x.id]=(o.b[x.id]||0)+1;k++}}cfg={mapId:st.mapId,size:st.size,shapeId:st.shapes,foe:st.foe,aiMasterId:st.bossId};o.a=st.bossId}
+ if(mode==='camp'){const st=g.CAMPAIGN_STAGES[j.st];how=j.how;o.how=how;for(let k=0;k<j.st;){const x=g.BOONS[Math.floor(Math.random()*g.BOONS.length)];if((o.b[x.id]||0)<x.max){o.b[x.id]=(o.b[x.id]||0)+1;k++}}cfg={mapId:st.mapId,size:st.size,shapeId:st.shapes,foe:st.foe,aiMasterId:st.bossId,mode:'campaign',stageId:st.id};o.a=st.bossId;g.meta.cleared=g.CAMPAIGN_STAGES.slice(0,j.st+1).map(x=>x.id)}
  else{how='new';const M=Object.keys(g.MAP_PRESETS);o.map=M[Math.floor(Math.random()*M.length)];o.size=Math.random()<.6?'S':'M';cfg={mapId:o.map,size:o.size,shapeId:'random',foe:{lv:1,hp:0,mp:0,units:0},aiMasterId:j.a};
   if(mode==='deck'){const ids=g.SUMMON_DEFS.map(d=>d.id);cfg.deck=pickN(ids,5);g.MASTER_KIT[j.a].deck=pickN(ids,5);if(j.a===j.p)cfg.deck=cfg.deck;o.dp=cfg.deck;o.da=g.MASTER_KIT[j.a].deck}}
- g.startBattle({...cfg,boons:o.b,mode:'free',playerMasterId:j.p});const first=s.activeId&&s.units.find(u=>u.id===s.activeId);o.first=first&&first.team[0];
+ g.startBattle({mode:'free',...cfg,boons:o.b,playerMasterId:j.p});const first=s.activeId&&s.units.find(u=>u.id===s.activeId);o.first=first&&first.team[0];
  const t=Date.now();while(!s.gameOver&&!window.__stop&&Date.now()-t<30000)await new Promise(r=>setTimeout(r,0));
- o.win=!s.gameOver?0:s.units.some(u=>u.hp>0&&u.isMaster&&u.team==='player')?1:-1;o.r=s.turn;Object.assign(o,window.__L);s.battleId++;out.push(o)}return out}"""
+ o.win=!s.gameOver?0:s.units.some(u=>u.hp>0&&u.isMaster&&u.team==='player')?1:-1;o.r=s.turn;Object.assign(o,window.__L);o.stats={...s.stats};s.battleId++;out.push(o)}return out}"""
 def run(jobs):
   with sync_playwright() as p:
     b=p.chromium.launch();g=b.new_context(service_workers='block').new_page();errs=[]
