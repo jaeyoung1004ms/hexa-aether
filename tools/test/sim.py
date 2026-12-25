@@ -23,11 +23,12 @@ r("      spawnSummon(def, u.team, tile.q, tile.r, u.facing);","      spawnSummon
 r("        t.spring = false; u.hp =","        __L.ev.push(['spring', u.team[0]]); t.spring = false; u.hp =")
 r("          skillCtx.gainMp(by, 6);","          skillCtx.gainMp(by, 6); __L.ev.push(['guard', by[0]]);")
 r("      state.lastEvent = id;","      __L.evs.push(id); state.lastEvent = id;")
-r("    // 안전한 초기화","    window.__g={BOONS,playUnitOld,playUnit,state,startBattle,finishTurn,CAMPAIGN_STAGES,MASTER_CLASSES,SUMMON_DEFS,MAP_PRESETS,MASTER_KIT,meta};window.__L={sum:[],ev:[],evs:[]};\n    // 안전한 초기화")
+r("    function startRound() {","    const __pw = t => state.units.reduce((n, u) => n + (u.hp > 0 && u.team === t && !u.isMaster ? u.hp * (u.atk + u.def * 0.5) : 0), 0);\n    function startRound() { __L.f.push(['player', 'ai'].map(t => { const m = masterUnit(t); return [m ? m.hp : 0, m ? m.maxHp : 1, __pw(t), countCrystals(t), mpOf(t), mpIncome(t)]; }));")
+r("    // 안전한 초기화","    window.__g={BOONS,playUnitOld,playUnit,state,startBattle,finishTurn,CAMPAIGN_STAGES,MASTER_CLASSES,SUMMON_DEFS,MAP_PRESETS,MASTER_KIT,meta};window.__L={sum:[],ev:[],evs:[],f:[]};\n    // 안전한 초기화")
 JS=r"""async([mode,jobs])=>{const g=__g,s=g.state,out=[];const pickN=(a,n)=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).slice(0,n).map(x=>x[1]);
 const base={};for(const k in g.MASTER_KIT)base[k]=g.MASTER_KIT[k].deck;let how='new';
 window.__bot=async u=>{if(s.turn>=60){s.battleId++;s.isBusy=false;window.__stop=true;return}const b=s.battleId,stale=()=>b!==s.battleId;s.isBusy=true;await (how==='new'?g.playUnit(u,true,stale):g.playUnitOld(u,how==='old',stale));if(s.activeId===u.id)s.isBusy=false;if(!stale()&&!s.gameOver&&s.activeId===u.id&&u.hp>0)g.finishTurn()};
-for(const j of jobs){g.meta.master={hp:0,mp:0,spd:0};g.meta.elements={};g.meta.equippedRelic=null;window.__stop=false;window.__L={sum:[],ev:[],evs:[]};const o={p:j.p,a:j.a,st:j.st,b:{}};
+for(const j of jobs){g.meta.master={hp:0,mp:0,spd:0};g.meta.elements={};g.meta.equippedRelic=null;window.__stop=false;window.__L={sum:[],ev:[],evs:[],f:[]};const o={p:j.p,a:j.a,st:j.st,b:{}};
  for(const k in base)g.MASTER_KIT[k].deck=base[k];let cfg;
  if(mode==='camp'){const st=g.CAMPAIGN_STAGES[j.st];how=j.how;o.how=how;for(let k=0;k<j.st;){const x=g.BOONS[Math.floor(Math.random()*g.BOONS.length)];if((o.b[x.id]||0)<x.max){o.b[x.id]=(o.b[x.id]||0)+1;k++}}cfg={mapId:st.mapId,size:st.size,shapeId:st.shapes,foe:st.foe,aiMasterId:st.bossId};o.a=st.bossId}
  else{how='new';const M=Object.keys(g.MAP_PRESETS);o.map=M[Math.floor(Math.random()*M.length)];o.size=Math.random()<.6?'S':'M';cfg={mapId:o.map,size:o.size,shapeId:'random',foe:{lv:1,hp:0,mp:0,units:0},aiMasterId:j.a};

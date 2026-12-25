@@ -109,6 +109,12 @@ hexa-aether/
 **이동 다시 고르기 (2026-12-25)**: 이동한 뒤 공격·스킬·소환 전이면 `moveOptions`가 처음 자리에서 갈 수 있던 칸을 점선으로 남김. 누르면 `changeMove`(되돌린 뒤 다시 이동), 처음 자리도 가능. 공격하면 잠김.
 **넉백 미리보기**: `forecast`가 `kb`(knockbackResult)를 돌려주고 `drawKnockPreview`가 밀릴 칸·화살표·추락/충돌 피해를 그림(노움·골렘·가렌, 때려서 쓰러지면 표시 안 함). 시험은 둘 다 `mv.py`.
 
+**게임 방향 (2026-12-25, 재영 인터뷰로 확정)**: 맵을 읽는 사람이 뒤집는, 체스 같은 1:1 수싸움 게임(직접 조작). 이기면 "내 작전이 먹혔다", 지면 "아깝다, 한 판만 더". 숨은 규칙 없음(공격 전에 결과를 모두 표시), 한 판 10~15분. 방향서: https://claude.ai/artifact/JZ3ZbxsikB77KksHKn6FFA
+- 만드는 순서: 세력 막대(완료) → 호위(완료) → 무너뜨리기(근접도 2칸 밖에 피해) → 협공(소환사가 공격할 때 사거리 안 원거리 마법 유닛이 함께 공격)·고지 특화 → 캠페인에 새 규칙 반영 → 온라인 1:1. 감독(자동 전투) 모드는 그 뒤 검토.
+
+**호위 (2026-12-25)**: 소환사 바로 옆의 골렘·노움(`GUARDIANS`)이 라운드마다 한 번 대신 맞음(`guardTurn`). `guardPlan`이 상황을 고름: `block` 대신 맞음 / `double` 녹스는 막혀도 한 번 더 / `split` 가렌은 반반 / `magic` `CASTS`에 있는 유닛은 관통 / `behind` 호위의 후면에서 치면 못 막음. 반격과 범위 마법은 호위 대상 아님. 피해는 `resolveAttack` 한 곳에서 계산하고 `performAttack`과 `forecast`가 함께 씀(규칙을 바꾸면 여기만 고칠 것). 처음 겪는 상황은 `GUARD_LESSONS`로 한 번씩 설명(`settings.guardSeen`). AI 가중치 `openGuard`, `bodyguard`. AI 대전 1,536판 전후 비교: 캐릭터별 승률 변화는 어쌔신 42→49%, 나머지 ±4%p 이내.
+**세력 막대 (2026-12-25)**: `#powerBar`, `powerState`. AI 대전 1,536판의 라운드별 상태로 맞춘 승리 가능성(`POWER_W`). 체력이나 비용 규칙을 크게 바꾸면 `python3 sim.py duel 24 new.jsonl` → `python3 fit.py new.jsonl`로 다시 맞출 것. 누르면 이유 표시. 막대와 호위 시험은 `gd.py`.
+
 **차례 표시 (2026-12-25)**: `announceTurn`(내 차례에 이름 띠 `#turnBanner`와 소리, 주변 어둡게 `drawTurnSpot`), `drawTurnAura`(빛기둥·고리, 내 편 금색·적 붉은색), 튀는 화살표, 하단 왼쪽 `#turnFace`(차례 내내 표시). 시험은 `tn.py`.
 
 **행동·소환 메뉴**: 마스터 차례가 되면 캐릭터 옆에 `#commandMenu`(소환/스킬/정보)가 뜸. 캐릭터를 탭하면 열고 닫음(`state.menuId`). [소환]은 전체 화면 `#summonMenu`(`renderSummonMenu`)를 열고, 소환하기를 누르면 초록색 타일 선택으로 이어짐. 소환수 설명은 `SUMMON_INFO`. 하단 소환 목록은 없앰.
