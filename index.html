@@ -52,6 +52,13 @@
     /* 자동 턴 종료까지 남은 시간을 버튼이 차오르는 것으로 표시 */
     @keyframes autoEndFill { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
     .auto-end { background-image: linear-gradient(#fff7d6, #fff7d6); background-repeat: no-repeat; animation: autoEndFill linear both; }
+    .turn-face { flex-shrink: 0; width: 56px; height: 56px; border-radius: 12px; border: 2px solid #fb7185; background: #4c0519; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; overflow: hidden; position: relative; }
+    .turn-face > span { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font-size: 10px; line-height: 14px; font-weight: 900; color: #fff; background: #be123c; }
+    .turn-face > :first-child { margin-bottom: 11px; }
+    .turn-face.mine { border-color: #fde047; background: #422006; animation: turnGlow 1.2s ease-in-out infinite; }
+    .turn-face.mine > span { background: #fbbf24; color: #1c1206; }
+    .turn-face.hidden { display: none; }
+    @keyframes turnGlow { 50% { box-shadow: 0 0 12px 3px rgba(253, 224, 71, .75); } }
     .game-btn:disabled { opacity: 0.42; cursor: not-allowed; }
     #hexCanvas {
       display: block;
@@ -149,6 +156,7 @@
       <!-- 상시 노출 4속성 상성표 UI -->
       <button id="goalBtn" class="hidden game-btn absolute top-2 left-2 z-10 h-9 px-3 rounded-full bg-slate-950/80 border border-sky-400/50 text-sky-200 text-[12px] font-black" title="이번 장의 전략 목표"></button>
       <button id="eventPill" class="hidden game-btn absolute top-2 left-1/2 -translate-x-1/2 z-10 h-9 px-3 rounded-full bg-slate-950/80 border border-amber-300/60 text-amber-200 text-[12px] font-black whitespace-nowrap"></button>
+      <div id="turnBanner" class="absolute top-[56px] left-1/2 z-20 rounded-full border-2 border-amber-300 bg-slate-950/90 pl-3 pr-5 py-0.5 flex items-center gap-2 pointer-events-none transition-opacity duration-300 shadow-2xl" style="opacity:0;transform:translate(-50%,0)"></div>
       <div id="skillBanner" class="absolute top-[56px] left-1/2 z-30 w-[290px] max-w-[88%] rounded-2xl border-2 bg-slate-950/95 px-3 py-2 flex items-center gap-2.5 pointer-events-none transition-opacity duration-300" style="opacity:0;transform:translate(-50%,0)"></div>
       <div id="eventBanner" class="absolute top-[56px] left-1/2 -translate-x-1/2 z-30 w-[290px] max-w-[88%] rounded-2xl border-2 border-amber-300/80 bg-slate-950/95 px-4 py-2.5 text-center pointer-events-none transition-opacity duration-500" style="opacity:0"></div>
       <div id="goalPanel" class="hidden absolute top-[50px] left-2 z-20 w-[250px] rounded-xl border border-sky-400/50 bg-slate-950 px-3 py-1.5 text-[13px] leading-snug text-slate-100 shadow-xl"></div>
@@ -216,6 +224,7 @@
     <footer class="panel-glass border-t px-2.5 py-2 shrink-0 z-20 flex items-stretch gap-2">
       <div class="flex-1 min-w-0 flex flex-col justify-center gap-1.5">
       <div class="flex items-center justify-between gap-2 min-w-0">
+        <div id="turnFace" class="hidden"></div>
         <div id="selectedInfo" class="text-[11px] sm:text-xs text-slate-200 leading-tight flex-1 min-w-0 font-medium h-[28px] sm:h-auto line-clamp-2">
           유닛을 탭해 능력치와 이동/공격 범위를 확인하세요.
         </div>
@@ -1060,6 +1069,7 @@
         },
         crash() { this.tone('square', 110, 32, 0.28, 0.4); this.noise('lowpass', 1400, 120, 0.4, 0.8); },
         ko() { this.tone('sawtooth', 420, 60, 0.5, 0.22, 0.05); this.tone('sine', 880, 1760, 0.5, 0.1, 0.18, 0.1); },
+        turn() { [784, 1175].forEach((f, i) => this.tone('triangle', f, f, 0.22, 0.2, i * 0.09)); },
         capture() { [523, 659, 988].forEach((f, i) => this.tone('triangle', f, f, 0.28, 0.24, i * 0.07)); },
         summon() { this.tone('sine', 180, 720, 0.42, 0.3, 0, 0.12); [784, 1175].forEach((f, i) => this.tone('triangle', f, f, 0.3, 0.16, 0.28 + i * 0.07)); },
         heal() { [659, 831, 988, 1319].forEach((f, i) => this.tone('sine', f, f, 0.34, 0.18, i * 0.06)); },
@@ -2380,6 +2390,31 @@
       return true;
     }
 
+    // 차례 시작 알림: 주변을 잠깐 어둡게(drawTurnSpot), 내 차례면 이름 띠와 소리
+    const TURN_SPOT_MS = 1100;
+    let turnBannerTimer = 0;
+    function announceTurn(u) {
+      state.turnAt = performance.now();
+      const b = document.getElementById('turnBanner'), quiet = document.getElementById('eventBanner').style.opacity > 0;
+      clearTimeout(turnBannerTimer);
+      if (u.team !== 'player' || quiet || !hubModal.classList.contains('hidden')) { b.style.opacity = 0; return; }
+      b.innerHTML = `${unitIcon(u.isMaster ? u.classId : u.defId, u.emoji, 44)}<span class="text-[19px] font-black text-white whitespace-nowrap">${u.name.split(' ')[0]} <span class="text-amber-300">차례!</span></span>`;
+      b.style.opacity = 1;
+      if (b.animate) b.animate([{ transform: 'translate(-50%, 0) scale(.6)', opacity: 0 }, { transform: 'translate(-50%, 0) scale(1.08)', opacity: 1, offset: 0.7 }, { transform: 'translate(-50%, 0) scale(1)', opacity: 1 }], { duration: 260, easing: 'ease-out' });
+      turnBannerTimer = setTimeout(() => { b.style.opacity = 0; }, 1000);
+      Sfx.play('turn');
+    }
+    // 하단 왼쪽에 지금 차례인 캐릭터를 계속 표시
+    let turnFaceKey = '';
+    function updateTurnFace() {
+      const u = getUnitById(state.activeId), f = document.getElementById('turnFace');
+      f.classList.toggle('hidden', !u); if (!u) { turnFaceKey = ''; return; }
+      const key = u.id + ':' + u.team;
+      if (key === turnFaceKey) return;
+      turnFaceKey = key;
+      f.className = `turn-face ${u.team === 'player' ? 'mine' : ''}`;
+      f.innerHTML = `${unitIcon(u.isMaster ? u.classId : u.defId, u.emoji, 40)}<span>${u.team === 'player' ? '내 차례' : u.team === 'wild' ? '중립' : '적 차례'}</span>`;
+    }
     // 스킬 이름과 효과를 화면 위쪽에 크게 표시
     let skillBannerTimer = 0;
     function showSkillBanner(u, sk) {
@@ -2391,6 +2426,7 @@
       clearTimeout(skillBannerTimer); skillBannerTimer = setTimeout(() => { b.style.opacity = 0; }, 1500);
     }
     function finishSkill(u, sk) {
+      document.getElementById('turnBanner').style.opacity = 0;
       showSkillBanner(u, sk);
       state.undo = null;
       skillCtx.gainMp(u.team, -sk.mpCost); u.cooldowns[sk.id] = sk.cooldown; u.hasActed = true;
@@ -2514,6 +2550,7 @@
         state.currentTeam = u.team;
         u.hasMoved = false; u.hasActed = false;
         focusOnTile(u.q, u.r);
+        announceTurn(u);
         if (u.team === 'player') selectActive();
         else { updateHUD(); runAiUnit(u); }
         return;
@@ -2976,7 +3013,7 @@
       state.decks = { player: [...(deck || deckFor(playerMasterId))], ai: [...MASTER_KIT[aiMasterId].deck] };
       state.boons = boons || (mode === 'campaign' ? { ...meta.boons } : {}); // 프리 배틀은 강화 없이 공평하게
       state.event = null; state.lastEvent = null; state.surge = false; state.nextEvent = tutorial ? 0 : EVENT_FIRST;
-      document.getElementById('eventBanner').style.opacity = 0; document.getElementById('skillBanner').style.opacity = 0;
+      document.getElementById('eventBanner').style.opacity = 0; document.getElementById('skillBanner').style.opacity = 0; document.getElementById('turnBanner').style.opacity = 0; turnFaceKey = '';
       state.playerMp = 10 + (meta.master.mp || 0) * 2 + boonOf('player', 'mp') * 4;
       state.aiMp = 10 + (foe.mp || 0);
       state.selectedId = null; state.reachable.clear(); state.attackable.clear();
@@ -3285,6 +3322,32 @@
       ctx.restore();
     }
 
+    // 지금 차례인 캐릭터: 바닥에서 퍼지는 고리와 빛기둥(내 편 금색, 적 붉은색)
+    function drawTurnAura(x, y, mine) {
+      const c = mine ? '253,224,71' : '251,113,133', w = hexSize * 0.62, h = hexSize * 2.3, k = 0.75 + 0.25 * Math.sin(state.animTime * 4);
+      ctx.save();
+      const g = ctx.createLinearGradient(0, y, 0, y - h);
+      g.addColorStop(0, `rgba(${c},${0.62 * k})`); g.addColorStop(1, `rgba(${c},0)`);
+      ctx.fillStyle = g; ctx.beginPath();
+      ctx.moveTo(x - w, y - h); ctx.lineTo(x - w, y); ctx.ellipse(x, y, w, w * ISO_Y, 0, Math.PI, 0, true); ctx.lineTo(x + w, y - h); ctx.closePath(); ctx.fill();
+      ctx.translate(x, y); ctx.scale(1, ISO_Y);
+      for (const o of [0, 0.5]) {
+        const p = (state.animTime * 0.8 + o) % 1;
+        ctx.strokeStyle = `rgba(${c},${(1 - p) * 0.95})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, hexSize * (0.6 + p * 0.75), 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // 차례가 바뀐 직후 주변을 어둡게 해서 그 캐릭터에 눈이 가게 함
+    function drawTurnSpot() {
+      const u = getUnitById(state.activeId), t = (performance.now() - (state.turnAt || -1e9)) / TURN_SPOT_MS;
+      if (!u || t >= 1 || state.gameOver || u.striking) return;
+      const c = unitCenter(u), x = u.animActive ? u.animX : c.x, y = u.animActive ? u.animY - hexSize * 0.7 : c.y, a = (u.team === 'player' ? 0.62 : 0.4) * Math.min(1, (1 - t) * 2.2) * Math.min(1, t * 8);
+      const g = ctx.createRadialGradient(x, y, hexSize * 1.1, x, y, hexSize * 3.2);
+      g.addColorStop(0, 'rgba(4,6,18,0)'); g.addColorStop(1, `rgba(4,6,18,${a})`);
+      const W = viewW / camera.zoom, H = viewH / camera.zoom;
+      ctx.fillStyle = g; ctx.fillRect(-camera.x / camera.zoom - W, -camera.y / camera.zoom - H, W * 2, H * 2);
+      drawUnit(u);
+    }
     function drawUnit(u) {
       const t = state.map.get(hexKey(u.q, u.r));
       const base = u.animActive ? { x: u.animX, y: u.animY } : hexToPixel(u.q, u.r, t ? t.height : 0);
@@ -3327,6 +3390,8 @@
       ctx.beginPath(); ctx.moveTo(hexSize * 0.86, 0); ctx.lineTo(hexSize * 0.6, -hexSize * 0.2); ctx.lineTo(hexSize * 0.6, hexSize * 0.2); ctx.closePath(); ctx.fill();
       ctx.restore();
 
+      if (u.id === state.activeId && !state.gameOver) drawTurnAura(base.x + (u.lx || 0), base.y + 2, u.team === 'player');
+
       // 픽셀 스프라이트 (외부 PNG 우선 -> 내장 픽셀아트 폴백)
       const vf = viewDir(u.facing), flipX = vf === 2 || vf === 3 || vf === 4;
       const pxScale = Math.max(2.4, Math.min(4.0, hexSize * 0.11));
@@ -3359,9 +3424,9 @@
         ctx.fillText(u.effects.map(e => e.icon || '✨').join(''), barX - 3, barY + 7);
       }
       if (u.id === state.activeId) {
-        const ay = barY - (u.isMaster ? 17 : 6) + Math.sin(state.animTime * 5) * 2;
-        ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#1c1206'; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(drawX - 6, ay - 7); ctx.lineTo(drawX + 6, ay - 7); ctx.lineTo(drawX, ay); ctx.closePath(); ctx.fill(); ctx.stroke();
+        const ay = barY - (u.isMaster ? 16 : 5) - Math.abs(Math.sin(state.animTime * 4)) * 5; // 통통 튀는 큰 화살표
+        ctx.fillStyle = u.team === 'player' ? '#fde047' : '#fb7185'; ctx.strokeStyle = '#1c1206'; ctx.lineWidth = 2.5; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(drawX - 5, ay - 20); ctx.lineTo(drawX + 5, ay - 20); ctx.lineTo(drawX + 5, ay - 12); ctx.lineTo(drawX + 12, ay - 12); ctx.lineTo(drawX, ay); ctx.lineTo(drawX - 12, ay - 12); ctx.lineTo(drawX - 5, ay - 12); ctx.closePath(); ctx.stroke(); ctx.fill();
       }
       if (u.isMaster) { ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fde047'; ctx.fillText('👑', drawX, barY - 2); }
     }
@@ -3433,6 +3498,7 @@
         drawUnit(u);
       }
 
+      drawTurnSpot();
       if (AI_DEBUG) drawAiDebug();
       drawFx(frozen ? 0 : dt);
       drawForecasts();
@@ -3501,7 +3567,7 @@
         selectedInfo.textContent = `초록색 타일을 탭하면 ${SUMMON_DEFS.find(d => d.id === state.summonDefId).name} 소환`;
       } else selectedInfo.textContent = '유닛을 탭해 능력치와 이동/공격 범위를 확인하세요.';
       if (state.skillTargeting) selectedInfo.textContent = `💫 ${MASTER_INFO[sel ? sel.classId : chosenMaster()].skill} · 보라색 범위에서 ${{ tile: '칸을', ally: '아군을', enemy: '적을' }[SKILL_REGISTRY[state.skillTargeting].targetType]} 탭하세요.`;
-      updateCommandMenu(); updateGoals();
+      updateTurnFace(); updateCommandMenu(); updateGoals();
       if (AI_DEBUG && aiTrace) selectedInfo.textContent = aiTrace.text;
       undoBtn.classList.toggle('hidden', !state.undo || state.isBusy || state.undo.id !== state.activeId);
       cancelModeBtn.classList.toggle('hidden', !state.summonDefId && !state.skillTargeting);
@@ -3546,7 +3612,7 @@
     const menuSpot = { id: null, side: null, at: 0 };
     function menuRects(u, x, y) {
       const n = commandMenu.querySelectorAll('button:not(.hidden)').length, r = hexSize * camera.zoom;
-      const side = r * 0.75 + 8, up = r * 1.3 + 28, down = r * 1.15 + 6; // 캐릭터 몸통(체력 바 포함)과의 간격
+      const side = r * 0.75 + 8, up = r * 1.3 + 44, down = r * 1.15 + 6; // 캐릭터 몸통(체력 바 포함)과의 간격
       const cw = 132, ch = n * 46, rw = Math.min(viewW - 12, n * 112), rh = 46;
       const fit = (v, size, lo, hi) => Math.max(lo, Math.min(hi - size, v));
       const at = (l, t, w, h) => ({ l: fit(l, w, 6, viewW - 6), t: fit(t, h, 50, viewH - 8), w, h, off: 0, want: [l, t] });
