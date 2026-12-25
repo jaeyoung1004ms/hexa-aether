@@ -1670,7 +1670,7 @@
       const rect = parent.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       viewW = Math.max(320, rect.width);
-      viewH = Math.max(240, rect.height);
+      viewH = Math.max(180, rect.height);
       canvas.width = Math.round(viewW * dpr);
       canvas.height = Math.round(viewH * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
