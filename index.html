@@ -351,7 +351,7 @@
         <div id="page-free" class="hub-page hidden space-y-3">
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 bg-slate-900/60 p-3 rounded-xl border border-slate-700">
             <div>
-              <label class="block text-[11px] font-bold text-amber-300 mb-1">맵 (7종 · 고유 특성)</label>
+              <label class="block text-[11px] font-bold text-amber-300 mb-1">맵 (10종 · 고유 특성)</label>
               <select id="freeMapSelect" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 py-2.5 text-sm font-bold text-slate-100"></select>
             </div>
             <div>
@@ -403,7 +403,8 @@
           <div class="set-row"><div><b>튜토리얼</b><small>기본 조작을 5단계로 배우기</small></div><button id="startTutBtn" class="game-btn w-16 h-10 rounded-lg bg-emerald-700 border border-emerald-400/60 text-white text-[13px] font-black">시작</button></div>
           <div class="set-row"><div><b>인트로</b><small>이야기 다시 보기</small></div><button id="introBtn" class="game-btn w-16 h-10 rounded-lg bg-slate-700 border border-slate-500 text-white text-[13px] font-black">보기</button></div>
           <div class="set-row"><div><b>캠페인 처음부터</b><small id="resetText">깬 장, 별, 강화를 지우고 1장부터</small></div><button id="resetCampBtn" class="game-btn w-16 h-10 rounded-lg bg-rose-900 border border-rose-400/60 text-white text-[13px] font-black">초기화</button></div>
-          <div class="set-row"><div><b>그림 파일 상태</b><small>불러온 이미지 <span id="assetCountMini">0/67</span></small></div><button id="openAssetsBtn" class="game-btn w-16 h-10 rounded-lg bg-slate-700 border border-slate-500 text-white text-[13px] font-black">확인</button></div>
+          <div class="set-row"><div><b>버전</b><small id="verText"></small></div></div>
+          <div id="assetRow" class="set-row"><div><b>그림 파일 상태</b><small>불러온 이미지 <span id="assetCountMini">0/67</span></small></div><button id="openAssetsBtn" class="game-btn w-16 h-10 rounded-lg bg-slate-700 border border-slate-500 text-white text-[13px] font-black">확인</button></div>
         </div>
         <div id="masterPicker"></div>
       </div></div>
@@ -911,6 +912,9 @@
       return { tiles, player: cells.get(best.a), ai: cells.get(best.b) };
     }
 
+    // 판: 'full'=개발용 전체, 'part1'=출시용 1부. tools/build_release.py가 바꿔 끼우고 2부 자료를 아예 뺌
+    const EDITION = 'full', VERSION = '1.0.0';
+    const PART1 = EDITION === 'part1';
     const CAMPAIGN_STAGES = [
       { id: 'stage_1', goals: [{ t: '마정석 3개를 동시에 차지하기', k: 'crystals', min: 3 }, { t: '정령을 2번 이상 소환하기', k: 'summons', min: 2 }], lesson: { t: '마정석이 곧 힘', tip: '라운드마다 MP가 기본 3, 가진 마정석 하나당 2씩 더 들어옵니다. 첫 차례부터 가까운 마정석을 밟아 두세요.', say: '먼저 마정석부터 차지하자. 빛이 모여야 정령도 부를 수 있어.' }, join: 'warlord', title: '1장. 사라지는 고향 섬', mapId: 'plains', bossId: 'warlord', reward: 40, size: 'S', shapes: ['corridor', 'bend'], foe: { lv: 0, hp: -10, mp: -3, units: 0 },
         opening: [{ s: '내레이션', t: '부서진 에테르 코어. 남은 마정석의 빛마저 흐려지기 시작했다.' }, { s: '가렌 (워로드)', t: '거기 멈춰라! 이 섬의 마정석은 단 한 칸도 내어주지 않는다!' }],
@@ -2863,7 +2867,9 @@
       }
       const following = win && state.mode === 'campaign' ? CAMPAIGN_STAGES[CAMPAIGN_STAGES.findIndex(x => x.id === state.stageId) + 1] : null;
       const nb = document.getElementById('resNextBtn');
-      nb.textContent = following ? `다음: ${following.title}` : (win ? '한 번 더' : '다시 도전');
+      const finale = PART1 && win && state.mode === 'campaign' && !following;
+      if (finale) { document.getElementById('resTitle').textContent = '1부 완결!'; document.getElementById('resDesc').innerHTML += '<br><b class="text-amber-200">비어 있던 조각의 이야기는 2부에서 이어집니다.</b>'; }
+      nb.textContent = finale ? '2부 미리 보기' : following ? `다음: ${following.title}` : (win ? '한 번 더' : '다시 도전');
       const streak = state.coach && state.coach.streak ? endRunBattle(win) : null;
       if (streak) {
         document.getElementById('resTitle').textContent = win ? `${streak.n}연승!` : `${streak.n}연승에서 멈췄어요`;
@@ -2873,7 +2879,7 @@
       const again = document.getElementById('resAgainBtn');
       again.classList.toggle('hidden', !(following && (meta.goals[state.stageId] || []).length < gs.length));
       again.onclick = () => { resultModal.classList.add('hidden'); startBattle(state.lastBattle); };
-      nb.onclick = () => { resultModal.classList.add('hidden'); if (streak) openPage('coach'); else if (following) openPick(stageBattle(following)); else startBattle(state.lastBattle); };
+      nb.onclick = () => { resultModal.classList.add('hidden'); if (finale) { openPage('campaign'); document.getElementById('soonCard').scrollIntoView({ block: 'center' }); } else if (streak) openPage('coach'); else if (following) openPick(stageBattle(following)); else startBattle(state.lastBattle); };
       const battle = state.battleId, later = fn => { setTimeout(() => { if (battle === state.battleId) fn(); }, KO_WAIT); }; // 쓰러지는 모습을 보여준 뒤 결과 화면
       const showRes = () => { if (streak && win && meta.run.owed) { openRunCards(() => resultModal.classList.remove('hidden')); return; } if (joined) { const id = joined; joined = null; openJoin(id, showRes); return; } const open = () => resultModal.classList.remove('hidden'); if (win && state.mode === 'campaign') openBoon(open); else open(); };
       if (win && state.mode === 'campaign' && state.stageId) {
@@ -3195,7 +3201,8 @@
     const PLAN_DEFAULT = { stance: 'balance', goal: 'gems', spirit: 'match', boss: 'back' };
     const planNow = () => { const p = { ...PLAN_DEFAULT, ...(settings.plan || {}) }; for (const k in PLAN) if (!PLAN[k].opts[p[k]]) p[k] = PLAN_DEFAULT[k]; return p; };
     const planStyle = p => Object.assign({ name: '내 작전', attack: 1, threat: 1, bossThreat: 1, capture: 1, approach: 1, horizon: 3, cheap: 0 }, ...Object.keys(PLAN).map(k => PLAN[k].opts[p[k]].set));
-    const coachOpen = () => meta.cleared.includes(CAMPAIGN_STAGES[CAMPAIGN_STAGES.length - 1].id);
+    const TRY_ALL = true; // 개발용: 최종장을 안 깨도 감독 모드를 열어 둠. 2부를 출시할 때 false로
+    const coachOpen = () => !PART1 && (TRY_ALL || meta.cleared.includes(CAMPAIGN_STAGES[CAMPAIGN_STAGES.length - 1].id));
     // 내 유닛의 차례를 작전대로 둠. 그 사이 '직접 두기'를 누르면 바로 넘겨받음
     async function runCoachUnit(u) {
       const bid = state.battleId, stale = () => bid !== state.battleId;
@@ -5017,8 +5024,14 @@
         b.onclick = () => openPick(stageBattle(st));
         sList.appendChild(b);
       });
+      if (PART1) {
+        const end = CAMPAIGN_STAGES.every(x => meta.cleared.includes(x.id)), d = document.createElement('div');
+        d.id = 'soonCard'; d.className = 'relative overflow-hidden rounded-xl border-2 border-violet-300/70 p-4 mt-3';
+        d.innerHTML = `<div class="absolute inset-0 bg-cover bg-center" style="background-image:linear-gradient(90deg, rgba(2,6,23,.94) 40%, rgba(46,16,101,.6)), url(./assets/maps/canyon_bg.webp)"></div><div class="relative"><div class="text-[12px] font-bold text-violet-200">준비 중</div><div class="text-[18px] font-black text-white">2부. 잃어버린 조각</div><div class="text-[13px] text-slate-100 leading-relaxed mt-1">${end ? '코어에서 사라진 조각 하나. 훔쳐 간 자는 엘라와 똑같은 얼굴을 하고 있었다.' : '1부를 끝내면 새로운 이야기가 이어집니다.'}</div><div class="text-[13px] font-bold text-amber-200 mt-2">새 동료 둘 · 작전만 짜고 지켜보는 감독 모드 · 연승 도전</div></div>`;
+        sList.appendChild(d);
+      }
       const cleared = CAMPAIGN_STAGES.filter(x => meta.cleared.includes(x.id)).length;
-      const cm = document.getElementById('menuCoach'), open = coachOpen(); cm.style.opacity = open ? '' : 0.6; cm.setAttribute('aria-disabled', !open); document.getElementById('menuCoachNote').textContent = open ? (meta.run && meta.run.wins && !meta.run.over ? `${meta.run.wins}연승 도전 중` : `최고 ${meta.bestRun || 0}연승`) : '🔒 최종장을 깨면 열려요';
+      const cm = document.getElementById('menuCoach'), open = coachOpen(); cm.style.opacity = open ? '' : 0.6; cm.setAttribute('aria-disabled', !open); document.getElementById('menuCoachNote').textContent = open ? (meta.run && meta.run.wins && !meta.run.over ? `${meta.run.wins}연승 도전 중` : `최고 ${meta.bestRun || 0}연승`) : PART1 ? '2부와 함께 찾아옵니다' : '🔒 최종장을 깨면 열려요';
       document.getElementById('menuProgress').textContent = `${cleared} / ${CAMPAIGN_STAGES.length} 클리어 · ★ ${CAMPAIGN_STAGES.reduce((n, x) => n + stageStars(x), 0)}`;
       const hero = MASTER_CLASSES.find(c => c.id === chosenMaster());
       document.getElementById('menuHero').src = `./assets/portraits/${CLASS_TO_SPRITE_KEY[hero.id]}.webp`;
@@ -5329,6 +5342,7 @@
       else if (pick && pick.streak) { const R = runNow(); if (!R.master) { R.master = chosenMaster(); saveMeta(); } startBattle({ ...pick, playerMasterId: R.master }); }
       else if (pick) startBattle({ ...pick, playerMasterId: chosenMaster() });
     };
+    document.getElementById('verText').textContent = `헥사 에테르 ${PART1 ? '1부 ' : '개발용 전체판 '}${VERSION}`; document.getElementById('assetRow').classList.toggle('hidden', PART1);
     document.getElementById('volRange').oninput = e => { settings.volume = Number(e.target.value); saveSettings(); if (Sfx.out) Sfx.out.gain.value = settings.volume / 125; document.getElementById('volText').textContent = `${settings.volume}%`; };
     document.getElementById('volRange').onchange = () => Sfx.play('capture');
     // 캠페인 초기화: 실수로 지우지 않게 4초 안에 한 번 더 눌러야 실행. 마정석 조각과 상점 구매는 그대로
@@ -5445,7 +5459,7 @@
           const reg = await navigator.serviceWorker.ready;
           const urls = Object.values(ASSET_MANIFEST).flatMap(g => Object.values(g))
             .concat(MASTER_CLASSES.map(c => `./assets/portraits/${CLASS_TO_SPRITE_KEY[c.id]}.webp`));
-          reg.active.postMessage({ type: 'cache-assets', urls: urls.map(u => new URL(u, location.href).href) });
+          reg.active.postMessage({ type: 'cache-assets', urls: urls.map(u => new URL(u, document.baseURI).href) });
         } catch {}
       });
     }

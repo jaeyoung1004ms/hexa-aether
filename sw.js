@@ -59,6 +59,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(request.url);
   if (FONT_HOSTS.includes(url.hostname)) return e.respondWith(cacheFirst(e));
   if (url.origin !== location.origin) return;
+  if (request.mode === 'navigate' && new URL(request.url).pathname.includes('/play/')) return; // 1부 미리보기는 따로 저장하지 않음
   if (request.mode === 'navigate') return e.respondWith(networkFirst(request, './'));
   if (url.pathname.includes('/assets/') || url.pathname.includes('/icons/')) return e.respondWith(cacheFirst(e));
   e.respondWith(networkFirst(request, request.url));
