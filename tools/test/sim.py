@@ -2,7 +2,7 @@
 import sys,json,time,random
 from multiprocessing import Pool
 from playwright.sync_api import sync_playwright
-MODE,N,OUT=sys.argv[1],int(sys.argv[2]),sys.argv[3];F=sys.argv[4] if len(sys.argv)>4 else '/home/claude/hexa-aether/index.html'
+import os;NC=0;MODE,N,OUT=sys.argv[1],int(sys.argv[2]),sys.argv[3];F=sys.argv[4] if len(sys.argv)>4 else '/home/claude/hexa-aether/index.html'
 src=open(F,encoding='utf-8').read()
 old=open('/home/claude/t/prev7.html',encoding='utf-8').read()
 OLD=old[old.index("    // 이동할 칸과 공격 대상을 점수로 비교해 선택."):old.index("    async function runAiUnit(u) {")]
@@ -18,7 +18,7 @@ r("    async function runAiUnit(u) {",OLD+"    async function runAiUnit(u) {")
 r("const sleep = ms => new Promise(res => setTimeout(res, ms * slowK()));","const sleep = ms => Promise.resolve();")
 r("      requestAnimationFrame(render);\n    }","    }")
 r("    function updateHUD() {\n","    function updateHUD() { return;\n")
-r("        if (u.team === 'player') selectActive();\n        else { updateHUD(); runAiUnit(u); }","        if (u.team === 'player') window.__bot(u);\n        else { runAiUnit(u); }")
+r("        if (u.team === 'player' && state.coach) {","        if (u.team === 'player') window.__bot(u);\n        else if (u.team === 'player' && state.coach) {")
 r("      spawnSummon(def, u.team, tile.q, tile.r, u.facing);","      spawnSummon(def, u.team, tile.q, tile.r, u.facing); if (u.team === 'player') state.stats.summons++; __L.sum.push([u.team[0], def.id, state.turn]);")
 r("        t.spring = false; u.hp =","        __L.ev.push(['spring', u.team[0]]); t.spring = false; u.hp =")
 r("          skillCtx.gainMp(by, 6);","          skillCtx.gainMp(by, 6); __L.ev.push(['guard', by[0]]);")
@@ -27,10 +27,11 @@ r("        h.assistTurn = state.turn;","        __L.ev.push(['assist', h.team[0]
 r("    function showDialogue(lines, after = null) {","    function showDialogue(lines, after = null) { if (after) after(); return;")
 r("      state.lastEvent = id;","      __L.evs.push(id); state.lastEvent = id;")
 r("    function startRound() {","    const __pw = t => state.units.reduce((n, u) => n + (u.hp > 0 && u.team === t && !u.isMaster ? u.hp * (u.atk + u.def * 0.5) : 0), 0);\n    function startRound() { __L.f.push(['player', 'ai'].map(t => { const m = masterUnit(t); return [m ? m.hp : 0, m ? m.maxHp : 1, __pw(t), countCrystals(t), mpOf(t), mpIncome(t)]; }));")
-r("    // 안전한 초기화","    window.__g={BOONS,playUnitOld,playUnit,state,startBattle,finishTurn,CAMPAIGN_STAGES,MASTER_CLASSES,SUMMON_DEFS,MAP_PRESETS,MASTER_KIT,meta};window.__L={sum:[],ev:[],evs:[],f:[]};\n    // 안전한 초기화")
+r("    // 안전한 초기화","    window.__g={CALLS,castCall,callable,skillForecast,BOONS,playUnitOld,playUnit,state,startBattle,finishTurn,CAMPAIGN_STAGES,MASTER_CLASSES,SUMMON_DEFS,MAP_PRESETS,MASTER_KIT,meta};window.__L={sum:[],ev:[],evs:[],f:[]};\n    // 안전한 초기화")
 JS=r"""async([mode,jobs])=>{const g=__g,s=g.state,out=[];const pickN=(a,n)=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).slice(0,n).map(x=>x[1]);
 const base={};for(const k in g.MASTER_KIT)base[k]=g.MASTER_KIT[k].deck;let how='new';
-window.__bot=async u=>{if(s.turn>=60){s.battleId++;s.isBusy=false;window.__stop=true;return}const b=s.battleId,stale=()=>b!==s.battleId;s.isBusy=true;await (how==='new'?g.playUnit(u,true,stale):g.playUnitOld(u,how==='old',stale));if(s.activeId===u.id)s.isBusy=false;if(!stale()&&!s.gameOver&&s.activeId===u.id&&u.hp>0)g.finishTurn()};
+window.__bot=async u=>{if(s.turn>=60){s.battleId++;s.isBusy=false;window.__stop=true;return}const b=s.battleId,stale=()=>b!==s.battleId;if(u.isMaster&&u.team==='player'&&s.calls>0&&s.callTurn!==s.turn&&how!=='nocall'){let B=null;const D=(a,b)=>(Math.abs(a.q-b.q)+Math.abs(a.r-b.r)+Math.abs(a.q+a.r-b.q-b.r))/2;for(const id of g.callable()){const k=g.CALLS[id];if(id==='paladin'){const v=u.hp<u.maxHp*.5?40:0;if(v&&(!B||v>B.v))B={v,k,t:u}}else if(k.targetType==='enemy'||id==='mage')for(const e of s.units)if(e.hp>0&&e.team==='ai'&&D(u,e)<=k.range){const f=g.skillForecast(u,k,e);if(!f)continue;const v=f.dmg*(e.isMaster?4:1)+(f.ko?(e.isMaster?999:14):0);if(v>=16&&(!B||v>B.v))B={v,k,t:e}}}if(B){window.__L.ev.push(['call',B.k.call,s.turn]);await g.castCall(u,B.k,s.map.get(B.t.q+','+B.t.r));if(stale()||s.gameOver)return}}
+s.isBusy=true;await (how==='new'?g.playUnit(u,true,stale):g.playUnitOld(u,how==='old',stale));if(s.activeId===u.id)s.isBusy=false;if(!stale()&&!s.gameOver&&s.activeId===u.id&&u.hp>0)g.finishTurn()};
 for(const j of jobs){g.meta.master={hp:0,mp:0,spd:0};g.meta.elements={};g.meta.equippedRelic=null;window.__stop=false;window.__L={sum:[],ev:[],evs:[],f:[]};const o={p:j.p,a:j.a,st:j.st,b:{}};
  for(const k in base)g.MASTER_KIT[k].deck=base[k];let cfg;
  if(mode==='camp'){const st=g.CAMPAIGN_STAGES[j.st];how=j.how;o.how=how;for(let k=0;k<j.st;){const x=g.BOONS[Math.floor(Math.random()*g.BOONS.length)];if((o.b[x.id]||0)<x.max){o.b[x.id]=(o.b[x.id]||0)+1;k++}}cfg={mapId:st.mapId,size:st.size,shapeId:st.shapes,foe:st.foe,aiMasterId:st.bossId,mode:'campaign',stageId:st.id};o.a=st.bossId;g.meta.cleared=g.CAMPAIGN_STAGES.slice(0,j.st+1).map(x=>x.id)}
@@ -47,7 +48,7 @@ def run(jobs):
     g.goto('http://localhost/hx/');R=g.evaluate(JS,[MODE,jobs]);b.close();return R,errs[:3]
 if __name__=='__main__':
   C=['warlord','summoner','thief','paladin','mage','ranger','assassin','eclipse'];t=time.time()
-  J=[dict(p=p,st=st,how=h) for st in range(12) for p in C for h in ('old','naive') for _ in range(N)] if MODE=='camp' else [dict(p=p,a=a) for p in C for a in C for _ in range(N)]
+  J=[dict(p=p,st=st,how=h) for st in range(12) for p in C for h in (('old','naive') if not NC else ('old',)) for _ in range(N)] if MODE=='camp' else [dict(p=p,a=a) for p in C for a in C for _ in range(N)]
   random.shuffle(J);B=[J[i:i+40] for i in range(0,len(J),40)];E=set();n=0
   with Pool(3) as P,open(OUT,'w') as f:
     for R,e in P.imap_unordered(run,B):

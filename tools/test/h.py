@@ -15,7 +15,7 @@ try:
     g.tap('[data-page-to=chars]');g.tap('#masterThumbs button:nth-child(3)');g.wait_for_timeout(400);shot();g.tap('#pageBack');print('hero',g.inner_text('#menuHeroName'))
     g.tap('[data-page-to=campaign]');g.wait_for_timeout(400);print('stages',g.locator('[data-stage]').count());shot()
     g.tap('[data-stage=stage_12]');g.wait_for_timeout(300);shot();g.tap('#pageBack');print('back to campaign',vis('#page-campaign'))
-    g.tap('[data-stage=stage_2]');g.tap('#masterThumbs button:nth-child(4)');print(g.inner_text('#pageGo'));g.tap('#pageGo');g.wait_for_timeout(500);print('battle',g.evaluate("[__g.state.playerMasterId,__g.state.stageId]"))
+    g.tap('[data-stage=stage_2]');g.tap('#masterThumbs button:nth-child(2)');print(g.inner_text('#pageGo'));g.tap('#pageGo');g.wait_for_timeout(500);print('battle',g.evaluate("[__g.state.playerMasterId,__g.state.stageId]"))
     while vis('#dlgSkipBtn'):g.tap('#dlgSkipBtn')
     g.wait_for_selector('#dlgSkipBtn',state='visible',timeout=9000);g.wait_for_timeout(200);g.tap('#dlgSkipBtn') # 적의 시범 뒤 두 번째 대화
     g.wait_for_timeout(2500);shot()
@@ -34,7 +34,7 @@ try:
     g.tap('[data-page-to=free]');g.wait_for_timeout(300);shot();g.tap('#pageGo');g.tap('#pageBack');print('back free',vis('#page-free'));g.tap('#pageBack');g.tap('[data-page-to=shop]');g.wait_for_timeout(200);shot()
     # 승리 후 다음 스테이지
     g.evaluate("()=>{const g=__g;g.startBattle({mode:'campaign',stageId:'stage_5',mapId:'eclipse_ruins',size:'L',shapeId:'zigzag',foe:g.FOE_LEVELS.easy,playerMasterId:'thief',aiMasterId:'eclipse'})}")
-    g.tap('#dlgSkipBtn');g.evaluate("()=>{const s=__g.state;s.units.find(u=>u.isMaster&&u.team==='ai').hp=0;__g.checkVictory()}");g.wait_for_timeout(200);g.tap('#dlgSkipBtn');g.wait_for_timeout(300);g.tap('#boonCards button');g.wait_for_timeout(200);shot();print(g.inner_text('#resNextBtn'));g.tap('#resNextBtn');print('pick',vis('#page-pick'),g.inner_text('#pickSummary')[:20],g.E)
+    g.tap('#dlgSkipBtn');g.evaluate("()=>{const s=__g.state;s.units.find(u=>u.isMaster&&u.team==='ai').hp=0;__g.checkVictory()}");g.wait_for_timeout(200);g.tap('#dlgSkipBtn');g.wait_for_timeout(300);g.tap('#joinOk');g.wait_for_timeout(300);g.tap('#boonCards button');g.wait_for_timeout(200);shot();print(g.inner_text('#resNextBtn'));g.tap('#resNextBtn');print('pick',vis('#page-pick'),g.inner_text('#pickSummary')[:20],g.E)
     f=mk(b,1280,760);f.screenshot(path='hd1.png');f.evaluate("document.getElementById('page-title').click();document.getElementById('introSkip').click()");f.wait_for_timeout(300);f.screenshot(path='hd2.png')
     k=mk(b,375,600);k.evaluate("document.getElementById('page-title').click();document.getElementById('introSkip').click()");k.wait_for_timeout(300);k.screenshot(path='hd3.png');b.close()
 finally:srv.kill()

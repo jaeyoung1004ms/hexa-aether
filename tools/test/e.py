@@ -18,7 +18,7 @@ try:
     g.locator('#masterPicker').scroll_into_view_if_needed();g.evaluate("document.getElementById('pageScroll').scrollTop=520");g.wait_for_timeout(200);g.screenshot(path='e4.png')
     g.tap('#pageGo');g.wait_for_timeout(300);print('덱 전투 반영',g.evaluate("[__g.state.decks.player.join(),__g.state.decks.ai.join(),JSON.stringify(__g.state.boons)]"));g.tap('#dlgSkipBtn')
     # 승리 → 대화 → 강화 → 결과
-    g.evaluate("()=>{__g.state.units.find(u=>u.isMaster&&u.team==='ai').hp=0;__g.checkVictory()}");g.wait_for_timeout(200);g.tap('#dlgSkipBtn');g.wait_for_timeout(300);print('승리 강화창',g.is_visible('#boonModal'),'결과창',g.is_visible('#resultModal'));g.tap('#boonCards button:nth-child(2)');g.wait_for_timeout(200);print('고른 뒤 결과창',g.is_visible('#resultModal'))
+    g.evaluate("()=>{__g.state.units.find(u=>u.isMaster&&u.team==='ai').hp=0;__g.checkVictory()}");g.wait_for_timeout(200);g.tap('#dlgSkipBtn');g.wait_for_timeout(300);g.tap('#joinOk');g.wait_for_timeout(300);print('승리 강화창',g.is_visible('#boonModal'),'결과창',g.is_visible('#resultModal'));g.tap('#boonCards button:nth-child(2)');g.wait_for_timeout(200);print('고른 뒤 결과창',g.is_visible('#resultModal'))
     print(json.dumps(g.evaluate("""async()=>{const g=__g,s=g.state,o={};const D=g.hexDist;
      // 캐릭터마다 동료·속성
      o.mates={};for(const m of g.MASTER_CLASSES){g.startBattle({mode:'free',mapId:'plains',size:'S',playerMasterId:m.id,aiMasterId:m.id,foe:g.FOE_LEVELS.easy});o.mates[m.id]=s.units.map(u=>u.team[0]+':'+(u.defId||u.element)).join(' ')}
