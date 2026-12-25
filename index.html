@@ -367,6 +367,7 @@
           <div class="set-row"><div><b>자동 턴 종료</b><small>할 수 있는 행동이 없으면 차례를 넘김</small></div><button id="autoEndBtn" class="game-btn w-16 h-10 rounded-lg border text-[13px] font-black"></button></div>
           <div class="set-row"><div><b>튜토리얼</b><small>기본 조작을 5단계로 배우기</small></div><button id="startTutBtn" class="game-btn w-16 h-10 rounded-lg bg-emerald-700 border border-emerald-400/60 text-white text-[13px] font-black">시작</button></div>
           <div class="set-row"><div><b>인트로</b><small>이야기 다시 보기</small></div><button id="introBtn" class="game-btn w-16 h-10 rounded-lg bg-slate-700 border border-slate-500 text-white text-[13px] font-black">보기</button></div>
+          <div class="set-row"><div><b>캠페인 처음부터</b><small id="resetText">깬 장, 별, 강화를 지우고 1장부터</small></div><button id="resetCampBtn" class="game-btn w-16 h-10 rounded-lg bg-rose-900 border border-rose-400/60 text-white text-[13px] font-black">초기화</button></div>
           <div class="set-row"><div><b>그림 파일 상태</b><small>불러온 이미지 <span id="assetCountMini">0/67</span></small></div><button id="openAssetsBtn" class="game-btn w-16 h-10 rounded-lg bg-slate-700 border border-slate-500 text-white text-[13px] font-black">확인</button></div>
         </div>
         <div id="masterPicker"></div>
@@ -4833,6 +4834,19 @@
     };
     document.getElementById('volRange').oninput = e => { settings.volume = Number(e.target.value); saveSettings(); if (Sfx.out) Sfx.out.gain.value = settings.volume / 125; document.getElementById('volText').textContent = `${settings.volume}%`; };
     document.getElementById('volRange').onchange = () => Sfx.play('capture');
+    // 캠페인 초기화: 실수로 지우지 않게 4초 안에 한 번 더 눌러야 실행. 마정석 조각과 상점 구매는 그대로
+    let resetArm = 0, resetDone = false;
+    const resetLabel = (text, btn) => { document.getElementById('resetText').textContent = text; document.getElementById('resetCampBtn').textContent = btn; };
+    document.getElementById('resetCampBtn').onclick = () => {
+      if (resetDone) return;
+      clearTimeout(resetArm);
+      const back = () => { resetArm = 0; resetLabel('깬 장, 별, 강화를 지우고 1장부터', '초기화'); };
+      if (!resetArm) { resetLabel('되돌릴 수 없어요. 지우려면 한 번 더 누르세요', '지우기'); resetArm = setTimeout(back, 4000); return; }
+      meta.cleared = []; meta.goals = {}; meta.boons = {}; meta.boonOffer = null; saveMeta();
+      settings.guardSeen = []; saveSettings();
+      resetLabel('초기화했어요. 캠페인 1장부터 시작하세요', '완료'); resetArm = setTimeout(back, 3000);
+      resetDone = true; setTimeout(() => { resetDone = false; }, 3000);
+    };
     document.getElementById('autoEndBtn').onclick = () => { settings.autoEnd = !settings.autoEnd; saveSettings(); renderSettings(); };
     document.getElementById('summonBtn').onclick = () => openSummonMenu();
     document.getElementById('unitInfoBtn').onclick = () => { const u = getUnitById(state.activeId); if (u) { state.menuId = null; updateHUD(); showUnitInfo(u); } };
