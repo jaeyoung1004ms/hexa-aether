@@ -142,9 +142,11 @@ hexa-aether/
 - 무작위로 고르는 봇 기준 평균 3~4연승, 카드별 승률 차이 -4~+7%p.
 
 **감독 모드 (2026-12-25)** `mode: 'coach'`, 최종장을 깨면 열림(`coachOpen`). 시험은 `ct.py`.
-- 작전 카드 `PLAN`(태세·첫 목표·정령·소환사 위치)이 `AI_STYLES`와 같은 배율이 되어(`planStyle`) 내 편을 스마트 AI가 둠(`runCoachUnit`). 카드를 늘리려면 `PLAN`에 `set` 배율만 더하면 됨.
-- 직접 두기 `takeTurn`: 횟수 제한 없음, 한 차례만 넘겨받음. 작전 바꾸기는 전투마다 한 번. 빠르게는 `slowK`.
-- 카드 균형: `sim.py`에 무작위 작전을 넣어 1,152판, 카드마다 43~53%, 전체 49%. 집계는 `planrep.py`.
+- 작전판(2026-12-26): `settings.pad` x -1 마정석~1 소환사 집중, y -1 방어~1 공격 → `padStyle`이 AI 배율로 바꿈. 구역 이름은 `PAD_ZONES`. 끄는 동안 `coach.hold`로 멈춤.
+- 지시 단추 `ORDERS`(지형·방어선·약한 적·뭉치기·뒤치기, 두 개까지): `planAction`의 `land/line/weak/pack/flank`가 점수를 더함. 단추를 늘리려면 `ORDERS`와 `planAction` 두 곳.
+- 소환 방침·소환사 위치 카드 `PLAN`은 전투 중 한 번 눌러 바꿈. 횟수 제한 없음.
+- 직접 두기 `takeTurn`: 한 차례만 넘겨받음. 멈춤 `coach.paused`, 속도 `SPEEDS`(기본 천천히), 차례 앞에서 `coachGate`가 기다림.
+- 균형(1,536판, `padrep.py`): 작전판 구역 41~52%, 지시 43~53%.
 
 **동료 모으기 (2026-12-25)** 시험은 `jn.py`, 난이도는 `sim.py camp` → `camprep.py`.
 - 1~7장의 `join` 마스터가 첫 승리 때 동료가 됨(`joinedIds`는 `meta.cleared`에서 계산, 따로 저장 안 함). 캠페인에서는 엘라와 동료만 앞장설 수 있음(`canLead`). 프리 배틀은 모두 가능하고 부르기 없음.

@@ -132,6 +132,17 @@
     @keyframes cutFade { 0% { opacity: 0; } 8%, 86% { opacity: 1; } 100% { opacity: 0; } }
     @keyframes cutBand { 0% { translate: 70% 0; } 22% { translate: 0 0; } 84% { translate: -2% 0; } 100% { translate: -50% 0; } }
     @media (prefers-reduced-motion: reduce) { .cut-band { animation: none; } }
+    .tpad { position: relative; width: 100%; aspect-ratio: 1; border-radius: 16px; border: 2px solid #cbd5e1; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; overflow: hidden;
+      background: radial-gradient(circle at 50% 0%, rgba(220,38,38,.85), transparent 58%), radial-gradient(circle at 50% 100%, rgba(2,132,199,.85), transparent 58%), radial-gradient(circle at 0% 50%, rgba(13,148,136,.85), transparent 56%), radial-gradient(circle at 100% 50%, rgba(147,51,234,.85), transparent 56%), #0f172a; }
+    .tpad i { position: absolute; background: rgba(255,255,255,.28); pointer-events: none; } .tpad .ax { left: 10%; right: 10%; top: 50%; height: 1px; } .tpad .ay { top: 10%; bottom: 10%; left: 50%; width: 1px; }
+    .tpad span { position: absolute; font-size: 12px; line-height: 1.15; font-weight: 900; color: #fff; text-shadow: 0 1px 3px #000; pointer-events: none; text-align: center; white-space: nowrap; }
+    .tpad .t { top: 5px; left: 50%; transform: translateX(-50%); } .tpad .b { bottom: 5px; left: 50%; transform: translateX(-50%); } .tpad .l { left: 5px; top: 50%; transform: translateY(-50%); } .tpad .r { right: 5px; top: 50%; transform: translateY(-50%); }
+    .tpad em { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fef9c3, #f59e0b); border: 3px solid #fff; box-shadow: 0 2px 10px rgba(0,0,0,.7); pointer-events: none; }
+    .tpad.on { border-color: #fde047; } .tpad.on em { transform: scale(1.18); }
+    .coach-btn { flex: 1; min-height: 32px; border-radius: 10px; border: 1.5px solid #94a3b8; background: #1e293b; color: #fff; font-size: 13px; font-weight: 900; white-space: nowrap; } .coach-btn.on { background: #b45309; border-color: #fde047; } .coach-btn:disabled { opacity: .6; }
+  @media (max-width: 420px) { .coaching #minimapWrap { display: none; } #coachBar { width: calc(100% - 16px) !important; } }
+    @media (max-height: 480px) { #coachBar { padding: 5px 7px; } #coachBar > div:first-child { margin-bottom: 2px; } #coachPadBox { width: 104px; } #coachPadBox span { font-size: 10px; } #coachPadBox em { width: 26px; height: 26px; margin: -13px 0 0 -13px; } #coachBar .coach-btn { min-height: 0; font-size: 12px; } #coachOrders { margin-top: 4px; } #coachOrders .order-btn { height: 26px; font-size: 11px; } #coachOrders .order-btn span { display: none; } }
+  .order-btn { flex: 1; min-width: 0; height: 46px; border-radius: 10px; border: 1.5px solid #64748b; background: #0f172a; color: #e2e8f0; font-size: 12px; font-weight: 900; line-height: 1.15; white-space: nowrap; } .order-btn span { display: block; font-size: 16px; line-height: 1.2; } .order-btn.on { background: linear-gradient(180deg, #92400e, #451a03); border-color: #fde047; color: #fff; }
     .plan-card { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 9px 5px; border-radius: 12px; border: 2px solid #475569; background: #0f172a; color: #e2e8f0; text-align: center; }
     .plan-card b { font-size: 14px; font-weight: 900; line-height: 1.15; } .plan-card small { font-size: 12px; line-height: 1.3; color: #cbd5e1; word-break: keep-all; }
     .plan-card.on { border-color: #fde047; background: linear-gradient(180deg, #92400e, #451a03); color: #fff; box-shadow: 0 0 14px rgba(253,224,71,.35); } .plan-card.on small { color: #fef3c7; }
@@ -202,11 +213,12 @@
       <div id="eventBanner" class="absolute top-[56px] left-1/2 -translate-x-1/2 z-30 w-[290px] max-w-[88%] rounded-2xl border-2 border-amber-300/80 bg-slate-950/95 px-4 py-2.5 text-center pointer-events-none transition-opacity duration-500" style="opacity:0"></div>
       <div id="powerPanel" class="hidden"></div>
       <div id="goalPanel" class="hidden absolute top-[50px] left-2 z-20 w-[250px] rounded-xl border border-sky-400/50 bg-slate-950 px-3 py-1.5 text-[13px] leading-snug text-slate-100 shadow-xl"></div>
-      <div id="coachBar" class="hidden absolute inset-x-2 bottom-2 z-10 flex gap-1.5 pr-[84px]">
-        <button id="coachTake" class="game-btn flex-1 min-h-[48px] rounded-xl bg-sky-800 border-2 border-sky-200 text-white text-[15px] font-black"></button>
-        <div class="flex flex-col gap-1 w-[92px]"><button id="coachFast" class="game-btn h-[34px] rounded-lg bg-slate-900 border border-slate-400 text-white text-[12px] font-bold"></button><button id="coachPlan" class="game-btn h-[34px] rounded-lg bg-slate-900 border border-slate-400 text-white text-[12px] font-bold"></button></div>
+      <div id="coachBar" class="hidden absolute left-2 bottom-2 z-10 rounded-2xl bg-slate-950/85 border border-slate-500 p-2 shadow-2xl" style="width:min(308px,calc(100% - 16px))">
+        <div class="flex items-baseline gap-2 mb-1.5"><b id="padName" class="text-[15px] text-amber-200 whitespace-nowrap"></b><span id="padText" class="text-[12px] text-slate-100 truncate"></span></div>
+        <div class="flex gap-2"><div id="coachPadBox" class="shrink-0 w-[138px]"></div>
+          <div class="flex-1 min-w-0 flex flex-col gap-1.5"><button id="coachTake" class="coach-btn game-btn" style="background:#075985;border-color:#bae6fd"></button><div class="flex gap-1.5 flex-1"><button id="coachPause" class="coach-btn game-btn"></button><button id="coachSpeed" class="coach-btn game-btn"></button></div><button id="coachSpirit" class="coach-btn game-btn"></button><button id="coachBoss" class="coach-btn game-btn"></button></div></div>
+        <div id="coachOrders" class="mt-2"></div>
       </div>
-      <div id="planSheet" class="hidden absolute inset-x-2 bottom-2 z-30 max-w-md mx-auto rounded-2xl border border-amber-300/70 bg-slate-950 p-3 shadow-2xl"></div>
       <div id="cutIn" aria-live="polite"></div>
       <div id="callMenu" class="hidden absolute inset-x-2 bottom-2 z-30 max-w-md mx-auto rounded-2xl border border-amber-300/70 bg-slate-950 p-3 shadow-2xl"></div>
       <div id="flipBanner" role="status" aria-live="polite"></div>
@@ -1665,7 +1677,9 @@
     // ============================================================
     const hexKey = (q, r) => `${q},${r}`;
     let slowUntil = 0; // 판이 뒤집히는 순간 느리게(연출만)
-    const slowK = () => (performance.now() < slowUntil ? 2.6 : state.coach && state.coach.fast ? 0.45 : 1);
+    const slowK = () => (performance.now() < slowUntil ? 2.6 : state.coach ? SPEEDS[state.coach.speed].k : 1);
+    // 감독 모드 속도: k=움직임 배율, mine/foe=차례 앞에 뜸 들이는 시간
+    const SPEEDS = [{ name: '🐢 천천히', k: 1.35, mine: 1000, foe: 700 }, { name: '▶ 보통', k: 1, mine: 600, foe: 420 }, { name: '⏩ 빠르게', k: 0.45, mine: 420, foe: 300 }];
     const sleep = ms => new Promise(res => setTimeout(res, ms * slowK()));
     const lerp = (a, b, t) => a + (b - a) * t;
     const shake = amt => { camera.shake = Math.max(camera.shake, amt); };
@@ -1782,7 +1796,7 @@
       const t = state.map.get(hexKey(q, r));
       const p = hexToPixel(q, r, t ? t.height : 0);
       camera.targetX = -p.x * camera.zoom;
-      camera.targetY = -p.y * camera.zoom;
+      camera.targetY = -p.y * camera.zoom - (state.coach && viewH > 320 ? Math.min(95, viewH * 0.17) : 0); // 감독 모드는 아래쪽을 작전판이 가림
     }
     function pointInPoly(px, py, pts) {
       let inside = false;
@@ -2820,7 +2834,7 @@
       document.getElementById('resIcon').textContent = win ? '🏆' : '💔';
       document.getElementById('resTitle').textContent = win ? '승리!' : '패배…';
       document.getElementById('resDesc').textContent = win ? `전투에서 승리했습니다! (+${reward} 마정석 조각)` : `마스터가 쓰러졌습니다. 위로 보상 +${reward} 마정석 조각`;
-      if (state.coach) { const n = state.coach.hands, p = planNow(); document.getElementById('resDesc').textContent += ` · 작전 ${Object.keys(PLAN).map(k => PLAN[k].opts[p[k]].name).join(', ')} · 직접 둔 차례 ${n}번`; updateCoachBar(); }
+      if (state.coach) { const n = state.coach.hands, p = planNow(); document.getElementById('resDesc').textContent += ` · 마지막 작전 ${padZone(padNow()).name}${ordersNow().map(k => ` + ${ORDERS[k].name}`).join('')}, ${PLAN.spirit.opts[p.spirit].name} · 직접 둔 차례 ${n}번`; updateCoachBar(); }
       const ls = state.mode === 'campaign' && (CAMPAIGN_STAGES.find(x => x.id === state.stageId) || {}).lesson;
       document.getElementById('resLesson').classList.toggle('hidden', !ls);
       if (ls) {
@@ -3142,16 +3156,8 @@
       kite:    { name: '거리재기형',  attack: 1.05, threat: 1.25, bossThreat: 1.3,  capture: 1,   approach: 0.8,  horizon: 3, cheap: 0 }
     };
     const AI_STYLE_OF = { warlord: 'guard', paladin: 'guard', summoner: 'economy', thief: 'economy', eclipse: 'economy', mage: 'kite', ranger: 'kite', assassin: 'assault' };
-    // ---- 감독 모드: 작전 카드 4장이 AI 점수표의 배율이 됨. 내 편은 이 작전대로 알아서 싸우고, 원할 때 한 차례를 직접 둠 ----
+    // ---- 감독 모드: 작전판(위아래 공격·방어, 좌우 마정석·소환사)과 카드 2장이 AI 점수표의 배율이 됨. 내 편은 이 작전대로 알아서 싸우고, 원할 때 한 차례를 직접 둠 ----
     const PLAN = {
-      stance: { q: '어떻게 싸울까요?', opts: {
-        attack:  { icon: '⚔️', name: '공격형', text: '다쳐도 때릴 수 있으면 때린다', set: { attack: 1.35, threat: 0.65 } },
-        balance: { icon: '⚖️', name: '균형형', text: '이득이 큰 싸움만 고른다', set: { attack: 1, threat: 1 } },
-        defend:  { icon: '🛡️', name: '방어형', text: '덜 맞는 자리를 먼저 찾는다', set: { attack: 0.9, threat: 1.45, guard: 1.5 } } } },
-      goal: { q: '가장 먼저 노릴 것은?', opts: {
-        rush:  { icon: '🚩', name: '전진', text: '적 소환사를 향해 곧장 밀고 간다', set: { approach: 1.6, capture: 0.75 } },
-        gems:  { icon: '💎', name: '마정석 선점', text: '마정석을 넓게 차지해 힘을 모은다', set: { approach: 0.85, capture: 1.6, cheap: 1 } },
-        camp:  { icon: '🏰', name: '진지 구축', text: '내 소환사 곁과 높은 곳을 지키며 기다린다', set: { approach: 0.5, capture: 1.2, guard: 1.7, camp: 1.1 } } } },
       spirit: { q: '정령은 어떻게 부를까요?', opts: {
         match: { icon: '🌀', name: '상성 맞추기', text: '적 속성을 이기는 정령을 고른다', set: { elem: 1.9, big: 0.8, horizon: 3 } },
         big:   { icon: '🐘', name: '크고 강하게', text: '상성보다 비싸고 강한 정령을 모은다', set: { elem: 0.35, big: 1.7, horizon: 2 } },
@@ -3160,16 +3166,64 @@
         front: { icon: '👑', name: '앞장서기', text: '직접 나서서 함께 때린다', set: { bossThreat: 0.8, front: 5 } },
         back:  { icon: '🔭', name: '뒤에서 지휘', text: '안전한 곳에서 부르기만 한다', set: { bossThreat: 1.08, front: 1 } } } }
     };
-    const PLAN_DEFAULT = { stance: 'balance', goal: 'gems', spirit: 'match', boss: 'back' };
+    // 지시: 작전판과 함께 켜는 단추. 두 개까지. AI 점수에 더하는 값은 planAction의 O
+    const ORDERS = {
+      land:  { icon: '⛰️', name: '지형', text: '높은 곳에 서고, 기둥을 쓰러뜨리고, 벽과 절벽으로 밀어요' },
+      line:  { icon: '🧱', name: '방어선', text: '각자 강해지는 칸에 서서 소환사 앞을 막아요' },
+      weak:  { icon: '🩸', name: '약한 적', text: '체력이 적은 적부터 힘을 모아 쓰러뜨려요' },
+      pack:  { icon: '🤝', name: '뭉치기', text: '서로 떨어지지 않고 함께 움직여요' },
+      flank: { icon: '🌙', name: '뒤치기', text: '적의 옆과 등 뒤로 돌아가 때려요' }
+    };
+    const ordersNow = () => (Array.isArray(settings.orders) ? settings.orders.filter(k => ORDERS[k]).slice(-2) : []);
+    const toggleOrder = k => { const L = ordersNow(); settings.orders = L.includes(k) ? L.filter(x => x !== k) : [...L, k].slice(-2); saveSettings(); };
+    // 그 유닛이 실제로 강해지는 칸인지. 물 위의 닉스·운디네, 높은 곳의 궁수와 마법사, 공명하는 마정석, 용암 위의 불 속성, 기둥이 엄폐가 되는 맵
+    function goodGround(u, t) {
+      let n = 0;
+      if (isAfloat(u, t) || isPerched(u, t)) n += 1;
+      if (t.isCrystal) n += SUMMON_DEFS.some(d => d.id === u.defId && d.resonance) ? 1 : 0.5;
+      if (t.terrain === 'lava' && u.element === 'fire') n += 1;
+      if ((state.mapId === 'canyon' || state.mapId === 'eclipse_ruins') && getNeighbors(t.q, t.r).some(x => x.terrain === 'pillar')) n += 0.8;
+      return n || (t.height >= 2 ? 0.4 : 0);
+    }
+    const orderBtns = () => { const L = ordersNow(); return `<div class="flex gap-1.5">${Object.entries(ORDERS).map(([k, o]) => `<button data-order="${k}" aria-pressed="${L.includes(k)}" class="order-btn game-btn ${L.includes(k) ? 'on' : ''}"><span>${o.icon}</span>${o.name}</button>`).join('')}</div>`; };
+    const wireOrders = (box, redraw) => box.querySelectorAll('[data-order]').forEach(b => { b.onclick = () => { toggleOrder(b.dataset.order); redraw(b.dataset.order); }; });
+    const PLAN_DEFAULT = { spirit: 'match', boss: 'back' };
     const planNow = () => { const p = { ...PLAN_DEFAULT, ...(settings.plan || {}) }; for (const k in PLAN) if (!PLAN[k].opts[p[k]]) p[k] = PLAN_DEFAULT[k]; return p; };
-    const planStyle = p => Object.assign({ name: '내 작전', attack: 1, threat: 1, bossThreat: 1, capture: 1, approach: 1, horizon: 3, cheap: 0 }, ...Object.keys(PLAN).map(k => PLAN[k].opts[p[k]].set));
+// 작전판: x -1(마정석) ~ 1(소환사 집중), y -1(방어) ~ 1(공격). 이어진 값이라 조금만 끌어도 조금 달라짐
+    const PAD_ZONES = [
+      ['🏰 진지 구축', '모여서 마정석과 높은 곳을 지켜요', '🛡️ 방어', '덜 맞는 자리에서 버텨요', '🗡️ 빈틈 노리기', '몸을 사리다가 적 소환사만 노려요'],
+      ['💎 마정석 선점', '마정석부터 넓게 차지해요', '⚖️ 균형', '이득이 큰 싸움만 골라요', '🎯 소환사 집중', '적 소환사를 먼저 때려요'],
+      ['🚩 영토 확장', '싸우면서 마정석을 빼앗아요', '⚔️ 공격', '다쳐도 때릴 수 있으면 때려요', '🔥 총공격', '모두 적 소환사에게 달려들어요']];
+    const padNow = () => { const p = settings.pad || {}, f = v => Math.max(-1, Math.min(1, +v || 0)); return { x: f(p.x), y: f(p.y) }; };
+    const padZone = p => { const c = v => (v < -0.34 ? 0 : v > 0.34 ? 2 : 1), z = PAD_ZONES[c(p.y)], i = c(p.x) * 2; return { name: z[i], text: z[i + 1] }; };
+    function padStyle({ x, y }) {
+      const a = Math.max(0, y), d = Math.max(0, -y), g = Math.max(0, -x), b = Math.max(0, x);
+      return { attack: 1 + 0.35 * a - 0.1 * d, threat: 1 - 0.4 * a + 0.45 * d, guard: 1 + 0.7 * d, camp: Math.max(0, d - 0.3) * 1.5 * (1 - b),
+        capture: 1 + 0.6 * g - 0.3 * b, approach: 1 + 0.6 * b + 0.25 * a - 0.1 * g - 0.4 * d * (1 - b), aim: 1 + 0.8 * b, cheap: g > 0.3 ? 1 : 0 };
+    }
+    const padHtml = id => `<div id="${id}" class="tpad" role="application" aria-label="작전판. 위 공격, 아래 방어, 왼쪽 마정석, 오른쪽 소환사 집중"><i class="ax"></i><i class="ay"></i><span class="t">⚔️ 공격</span><span class="b">🛡️ 방어</span><span class="l">💎<br>마정석</span><span class="r">🎯<br>소환사</span><em></em></div>`;
+    const drawPad = el => { const p = padNow(), k = el.querySelector('em'); k.style.left = `${50 + p.x * 40}%`; k.style.top = `${50 - p.y * 40}%`; };
+    function wirePad(el, change, hold) {
+      drawPad(el);
+      const at = e => { const b = el.getBoundingClientRect(), f = v => { v = Math.max(-1, Math.min(1, v)); return Math.abs(v) < 0.12 ? 0 : +v.toFixed(2); }; settings.pad = { x: f((e.clientX - b.left - b.width / 2) / (b.width * 0.4)), y: f(-(e.clientY - b.top - b.height / 2) / (b.height * 0.4)) }; drawPad(el); change(); };
+      let on = false;
+      el.onpointerdown = e => { on = true; try { el.setPointerCapture(e.pointerId); } catch {} e.preventDefault(); if (hold) hold(true); el.classList.add('on'); at(e); };
+      el.onpointermove = e => { if (on) at(e); };
+      el.onpointerup = el.onpointercancel = () => { if (!on) return; on = false; el.classList.remove('on'); saveSettings(); if (hold) hold(false); };
+    }
+    const planStyle = (p, pad = padNow(), orders = ordersNow()) => Object.assign({ name: '내 작전', orders, attack: 1, threat: 1, bossThreat: 1, capture: 1, approach: 1, horizon: 3, cheap: 0 }, padStyle(pad), ...Object.keys(PLAN).map(k => PLAN[k].opts[p[k]].set));
     const TRY_ALL = true; // 개발용: 최종장을 안 깨도 감독 모드를 열어 둠. 2부를 출시할 때 false로
     const coachOpen = () => !PART1 && (TRY_ALL || meta.cleared.includes(CAMPAIGN_STAGES[CAMPAIGN_STAGES.length - 1].id));
+    // 멈춤을 눌렀거나 작전판을 만지는 동안은 다음 차례를 시작하지 않음
+    let coachSay = () => {};
+    async function coachGate(stale) { while (state.coach && (state.coach.paused || state.coach.hold) && !stale() && !state.gameOver) await sleep(60); }
     // 내 유닛의 차례를 작전대로 둠. 그 사이 '직접 두기'를 누르면 바로 넘겨받음
     async function runCoachUnit(u) {
       const bid = state.battleId, stale = () => bid !== state.battleId;
       state.isBusy = true; state.selectedId = u.id; updateHUD();
-      await sleep(state.coach.fast ? 200 : 380);
+      state.coach.manual = null; updateCoachBar();
+      const zone = padZone(padNow()).name; if (state.coach.told !== zone) { state.coach.told = zone; addFloat(u.q, u.r, zone, '#fde68a', 44, 16); }
+      await sleep(SPEEDS[state.coach.speed].mine); await coachGate(stale);
       if (stale() || state.gameOver) return;
       if (state.coach.take) { takeTurn(u); return; }
       await playUnit(u, true, stale);
@@ -3183,14 +3237,18 @@
       state.menuId = u.id; selectActive(); showBanner('✋', `${u.name.split(' ')[0]}, 직접 두는 차례`, '이 차례만 직접 움직이고, 마치면 다시 작전대로 싸워요');
     }
     function updateCoachBar() {
-      const b = document.getElementById('coachBar'), C = state.coach; b.classList.toggle('hidden', !C || state.gameOver);
+      const b = document.getElementById('coachBar'), C = state.coach; b.classList.toggle('hidden', !C || state.gameOver); document.body.classList.toggle('coaching', !!C && !state.gameOver);
       document.getElementById('endTurnBtn').disabled = !!C && C.manual !== state.activeId;
       if (!C || state.gameOver) return;
       const manual = C.manual === state.activeId, t = document.getElementById('coachTake');
       t.disabled = manual; t.classList.toggle('on', C.take);
-      t.innerHTML = manual ? '✋ 지금 직접 두는 중' : C.take ? '✋ 다음 내 차례를 받을게요' : '✋ 직접 두기';
-      document.getElementById('coachFast').textContent = C.fast ? '▶▶ 빠르게' : '▶ 보통';
-      document.getElementById('coachPlan').textContent = `📋 작전${C.swaps ? '' : ' 1회'}`; document.getElementById('coachPlan').disabled = !!C.swaps;
+t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받기' : '✋ 직접 두기';
+      document.getElementById('coachSpeed').textContent = SPEEDS[C.speed].name;
+      const ps = document.getElementById('coachPause'); ps.textContent = C.paused ? '▶ 계속' : '⏸ 멈춤'; ps.classList.toggle('on', C.paused); ps.disabled = manual;
+      const z = padZone(padNow()); document.getElementById('padName').textContent = z.name; const pt = document.getElementById('padText'); pt.textContent = pt.dataset.say ? pt.dataset.say : C.paused ? '멈춤. 작전을 고르고 계속을 누르세요' : z.text;
+      drawPad(document.getElementById('coachPad'));
+      for (const [id, k] of [['coachSpirit', 'spirit'], ['coachBoss', 'boss']]) { const o = PLAN[k].opts[planNow()[k]]; document.getElementById(id).textContent = `${o.icon} ${o.name}`; }
+      const ob = document.getElementById('coachOrders'), sig = ordersNow().join(); if (ob.dataset.sig !== sig || !ob.firstChild) { ob.dataset.sig = sig; ob.innerHTML = orderBtns(); wireOrders(ob, k => { state.coach.style = planStyle(planNow()); updateCoachBar(); coachSay(ORDERS[k].text); }); }
     }
     const planCards = (p, compact) => Object.keys(PLAN).map(k => `<div><div class="text-[14px] font-black text-amber-200 mb-1.5">${PLAN[k].q}</div><div class="grid gap-1.5 ${Object.keys(PLAN[k].opts).length === 2 ? 'grid-cols-2' : 'grid-cols-3'}">${Object.entries(PLAN[k].opts).map(([id, o]) => { const on = p[k] === id; return `<button data-plan="${k}:${id}" aria-pressed="${on}" class="plan-card game-btn ${on ? 'on' : ''}"><span class="text-[24px] leading-none">${o.icon}</span><b>${o.name}</b>${compact ? '' : `<small>${o.text}</small>`}</button>`; }).join('')}</div></div>`).join('');
     function wirePlan(box, redraw) { box.querySelectorAll('[data-plan]').forEach(b => { b.onclick = () => { const [k, id] = b.dataset.plan.split(':'); settings.plan = { ...planNow(), [k]: id }; saveSettings(); redraw(); }; }); }
@@ -3238,7 +3296,13 @@
         <div class="relative overflow-hidden rounded-xl border ${boss ? 'border-2 border-violet-300' : 'border-rose-400/60'} p-3"><div class="absolute inset-0 bg-cover bg-center" style="background-image:linear-gradient(90deg, rgba(2,6,23,.94) 45%, rgba(2,6,23,.45)), url(./assets/maps/${coachMatch.mapId}_bg.webp)"></div>
           <div class="relative flex items-center gap-3"><div class="min-w-0 flex-1"><div class="text-[12px] font-bold ${boss ? 'text-violet-200' : 'text-rose-300'}">${run ? `${R.wins + 1}번째 상대${boss ? ' · 강적! 이기면 카드 2장' : ''}` : '이번 상대'}</div><div class="text-[20px] font-black text-white leading-tight">${f.charName} <span class="text-[13px]" style="color:${E.color}">${E.icon} ${E.name}</span></div><div class="text-[13px] font-bold text-slate-100">${m.name}</div><div class="text-[12px] text-amber-200 leading-snug">${m.traitTitle}: ${m.traitDesc}</div>${run && R.wins ? `<div class="text-[12px] text-rose-200 mt-0.5">강해진 만큼: 체력 +${F.hp}${F.mp ? ` · MP +${F.mp}` : ''}${F.units ? ` · 정령 +${F.units}` : ''}</div>` : ''}</div><img src="./assets/sprites/${f.id}.webp" alt="" class="w-20 h-20 object-contain shrink-0"${boss ? ' style="filter:drop-shadow(0 0 9px #a78bfa)"' : ''}></div>
           ${run ? '' : `<div class="relative mt-2 flex gap-1.5"><button id="coachRoll" class="game-btn flex-1 h-10 rounded-lg bg-slate-800 border border-slate-500 text-white text-[13px] font-bold">🎲 다른 상대</button>${Object.entries(COACH_LEVELS).map(([id, l]) => `<button data-clv="${id}" aria-pressed="${id === lvl}" class="game-btn h-10 px-3 rounded-lg border text-[13px] font-bold ${id === lvl ? 'bg-rose-700 border-rose-200 text-white' : 'bg-slate-900 border-slate-600 text-slate-300'}">${l.name}</button>`).join('')}</div>`}</div>
-        <div class="text-[13px] text-slate-200">${run && !R.wins ? '첫 전투에서 고른 캐릭터로 질 때까지 도전합니다. 정령과 작전은 전투마다 바꿀 수 있어요.' : '상대와 맵을 보고 작전을 짜세요. 원할 때 한 차례씩 직접 둘 수 있어요.'}</div>${planCards(planNow())}`;
+        <div class="text-[13px] text-slate-200">${run && !R.wins ? '첫 전투에서 고른 캐릭터로 질 때까지 도전합니다. 정령과 작전은 전투마다 바꿀 수 있어요.' : '상대와 맵을 보고 작전을 짜세요. 원할 때 한 차례씩 직접 둘 수 있어요.'}</div>
+        <div><div class="text-[14px] font-black text-amber-200 mb-1.5">어떻게 싸울까요? <span class="font-bold text-slate-200 text-[12px]">노란 점을 끌어 보세요. 전투 중에도 바꿀 수 있어요</span></div><div class="flex gap-3 items-center"><div class="w-[176px] shrink-0">${padHtml('prePad')}</div><div class="min-w-0"><div id="preName" class="text-[17px] font-black text-white"></div><div id="preText" class="text-[13px] text-slate-100 leading-relaxed"></div></div></div></div>
+        <div><div class="text-[14px] font-black text-amber-200 mb-1.5">함께 내릴 지시 <span class="font-bold text-slate-200 text-[12px]">두 개까지</span></div><div id="preOrders"></div><div id="preOrderText" class="text-[13px] text-slate-100 leading-relaxed mt-1.5"></div></div>${planCards(planNow())}`;
+      const drawOrders = () => { const ob = document.getElementById('preOrders'); ob.innerHTML = orderBtns(); wireOrders(ob, drawOrders); document.getElementById('preOrderText').innerHTML = ordersNow().map(k => `${ORDERS[k].icon} ${ORDERS[k].text}`).join('<br>') || '지시 없이 작전판만 따라 싸워요'; };
+      drawOrders();
+      const tell = () => { const z = padZone(padNow()); document.getElementById('preName').textContent = z.name; document.getElementById('preText').textContent = z.text; };
+      wirePad(document.getElementById('prePad'), tell); tell();
       const roll = document.getElementById('coachRoll'); if (roll) roll.onclick = () => { rollMatch(); renderCoach(); };
       box.querySelectorAll('[data-ctab]').forEach(b => { b.onclick = () => { if (b.dataset.ctab === 'single' && run) rollMatch(); settings.coachTab = b.dataset.ctab; saveSettings(); renderCoach(); }; });
       box.querySelectorAll('[data-clv]').forEach(b => { b.onclick = () => { settings.coachLevel = b.dataset.clv; saveSettings(); renderCoach(); }; });
@@ -3308,7 +3372,7 @@
 
     // 이동할 칸과 공격 대상을 함께 고름
     async function planAction(u, canAttack, threat, budget) {
-      const W = AI_W, S = styleOf(u.team), foes = rivals(u.team), boss = foes.find(e => e.isMaster), here = state.map.get(hexKey(u.q, u.r));
+      const W = AI_W, S = styleOf(u.team), O = S.orders || [], land = O.includes('land'), line = O.includes('line'), weak = O.includes('weak'), pack = O.includes('pack'), flank = O.includes('flank'), foes = rivals(u.team), boss = foes.find(e => e.isMaster), here = state.map.get(hexKey(u.q, u.r));
       const tiles = [here, ...(u.hasMoved ? [] : [...getReachable(u).keys()].map(k => state.map.get(k)))];
       const allies = state.units.filter(a => a.hp > 0 && a.team === u.team && a !== u), me = u.isMaster ? null : masterUnit(u.team);
       const walkers = me ? foes.filter(e => !e.isFlying && hexDist(e, me) <= e.move + e.range + 1) : [];
@@ -3342,6 +3406,9 @@
         if (t.isCrystal && u.defId === 'gnome') v += W.hold;
         if (t.spring) v += W.spring;
         if (isPerched(u, t)) v += W.perch;
+        if (land) v += t.height * 0.9 + (isPerched(u, t) ? 1.5 : 0);
+        if (line) v += goodGround(u, t) * 3 + (me && walkers.some(e => hexDist(e, t) + hexDist(t, me) <= hexDist(e, me) + 1) ? 2 : 0);
+        if (pack && allies.length) { const D = allies.map(a => hexDist(a, t)).sort((a, b) => a - b); v -= (Math.max(0, D[0] - 1) + Math.max(0, (D[1] ?? D[0]) - 2) * 0.6) * 0.9; }
         if (S.camp && state.turn <= 8 && me) v -= Math.max(0, hexDist(t, me) - 2) * S.camp - t.height * 0.8; // 진지: 소환사 곁 두 칸 안과 높은 곳
         if (u.isMaster) v -= hexDist(t, boss) * 0.1 * (S.front || 1);
         else {
@@ -3360,7 +3427,7 @@
       };
       const strikeValue = e => { // u가 지금 놓인 칸에서 e를 때릴 때의 이득
         const f = forecast(u, e), et = state.map.get(hexKey(e.q, e.r));
-        let v = (Math.min(f.dmg, e.hp) * (e.isMaster ? W.bossDmg : W.dmg) + Math.min(1, f.dmg / e.hp) * W.softKill) * S.attack;
+        let v = (Math.min(f.dmg, e.hp) * (e.isMaster ? W.bossDmg * (S.aim || 1) : W.dmg) + Math.min(1, f.dmg / e.hp) * W.softKill) * S.attack;
         if (f.ko) v += e.isMaster ? W.killBoss : W.kill;
         if (et && et.isCrystal) v += W.holder;
         if (e.element && e.element !== 'none' && prime.some(a => ELEMENTS[e.element].beats === a.element)) v += W.nemesis;
@@ -3372,6 +3439,9 @@
             if (me && hexDist(e, me) <= e.move + e.range + 1 && hexDist(k.next, me) > hexDist(e, me)) v += W.knockAway;
           }
         }
+        if (land && f.kb && (f.kb.type === 'wall' || f.kb.dmg > 0)) v += 4;
+        if (weak) v += Math.min(1, f.dmg / e.hp) * W.softKill * 1.3 + (f.ko && !e.isMaster ? 4 : 0) + (1 - e.hp / e.maxHp) * 2.5;
+        if (flank) v += f.angLabel === '후면!' ? 5 : f.angLabel ? 2.5 : 0;
         v -= f.back * (u.isMaster ? W.counterBoss : W.counter);
         if (f.backKo) v -= u.isMaster ? W.killBoss : W.kill * 0.6;
         return { v, ko: f.ko };
@@ -3394,6 +3464,7 @@
           v += (foe ? 1 : -1.3) * ((h.dmg * (e.isMaster ? W.bossDmg : W.dmg) + h.dmg / e.hp * W.softKill) * S.attack + (h.ko ? (e.isMaster ? W.killBoss : W.kill) : 0));
           if (foe && h.ko) ko = e;
         }
+        if (v > 0 && land) v = v * 1.35 + 3;
         if (v > 0) offer({ tile: s.t, target: null, topple: o.p, v: v + s.p - (ko ? danger(s.t, ko) : s.d), danger: s.d });
       }
       if (canAttack) for (const s of spots) {
@@ -3591,7 +3662,7 @@
     async function runAiUnit(u) {
       const bid = state.battleId, stale = () => bid !== state.battleId;
       state.isBusy = true;
-      await sleep(260);
+      await sleep(state.coach ? SPEEDS[state.coach.speed].foe : 260); await coachGate(stale);
       if (stale() || state.gameOver) return;
       if (u.team === 'wild') { const e = wildTarget(u); if (e) await performAttack(u, e); }
       else await playUnit(u, Math.random() < state.foe.lv, stale);
@@ -3696,7 +3767,7 @@
       state.starved = { player: false, ai: false }; state.stats = newStats(); goalsDone = []; state.fx = []; state.freezeUntil = 0; state.log = []; state.mark = null; slowUntil = 0;
       state.turn = 1; state.timeOfDay = 'day'; state.timeCycle = MAP_PRESETS[mapId].cycle; state.timeCounter = state.timeCycle;
       state.currentTeam = 'player'; state.activeId = null; state.roundTimer = ROUND_TICKS; state.gameOver = false; state.isBusy = false;
-      state.coach = mode === 'coach' ? { style: planStyle(planNow()), take: false, hands: 0, manual: null, fast: !!settings.coachFast, swaps: 0, streak: !!arguments[0].streak } : null;
+      state.coach = mode === 'coach' ? { style: planStyle(planNow()), take: false, hands: 0, manual: null, speed: SPEEDS[settings.coachSpeed] ? settings.coachSpeed : 0, paused: false, hold: false, told: '', streak: !!arguments[0].streak } : null;
       state.called = []; state.ghost = null; state.callTurn = 0; const cs = mode === 'campaign' && CAMPAIGN_STAGES.find(x => x.id === stageId); state.calls = cs ? cs.calls || 1 : 0;
       state.decks = { player: [...(deck || deckFor(playerMasterId))], ai: [...MASTER_KIT[aiMasterId].deck] };
       state.boons = boons || (mode === 'campaign' ? { ...meta.boons } : {}); // 프리 배틀은 강화 없이 공평하게
@@ -3745,7 +3816,7 @@
 
       hubModal.classList.add('hidden');
       resultModal.classList.add('hidden');
-      summonMenu.classList.add('hidden'); document.getElementById('callMenu').classList.add('hidden'); document.getElementById('planSheet').classList.add('hidden'); document.getElementById('joinModal').classList.add('hidden'); state.menuId = null; state.summonView = null;
+      summonMenu.classList.add('hidden'); document.getElementById('callMenu').classList.add('hidden'); document.getElementById('joinModal').classList.add('hidden'); state.menuId = null; state.summonView = null;
       document.getElementById('elementChart').classList.add('hidden'); document.getElementById('goalPanel').classList.add('hidden');
       const hint = document.getElementById('modeBanner'); // 조작 안내는 잠깐만 표시
       hint.style.opacity = 1; clearTimeout(state.hintTimer); state.hintTimer = setTimeout(() => { hint.style.opacity = 0; }, 6000);
@@ -5337,17 +5408,18 @@
     cancelModeBtn.onclick = () => { state.summonDefId = null; state.skillTargeting = null; selectActive(); };
     document.getElementById('callBtn').onclick = openCallMenu;
     document.getElementById('menuCoach').onclick = () => { if (coachOpen()) openPage('coach'); };
-    document.getElementById('coachTake').onclick = () => { const C = state.coach; if (!C) return; C.take = !C.take; updateCoachBar(); };
-    document.getElementById('coachFast').onclick = () => { const C = state.coach; if (!C) return; C.fast = !C.fast; settings.coachFast = C.fast; saveSettings(); updateCoachBar(); };
-    document.getElementById('coachPlan').onclick = () => {
-      const box = document.getElementById('planSheet'), before = JSON.stringify(planNow());
-      const draw = () => {
-        box.innerHTML = `<div class="flex items-center justify-between mb-2"><b class="text-[15px] text-amber-200">작전 바꾸기</b><span class="text-[12px] text-slate-200">전투마다 한 번</span></div><div class="space-y-2 overflow-y-auto custom-scroll" style="max-height:min(52dvh,400px)">${planCards(planNow(), true)}</div><button id="planOk" class="game-btn mt-2 w-full h-11 rounded-xl bg-amber-500 text-slate-950 text-[15px] font-black">이 작전으로</button>`;
-        wirePlan(box, draw);
-        document.getElementById('planOk').onclick = () => { box.classList.add('hidden'); const C = state.coach; if (C && JSON.stringify(planNow()) !== before) { C.style = planStyle(planNow()); C.swaps++; showBanner('📋', '작전 변경', '다음 차례부터 새 작전대로 싸워요'); } updateCoachBar(); };
-      };
-      draw(); box.classList.remove('hidden');
-    };
+document.getElementById('coachPadBox').innerHTML = padHtml('coachPad');
+    let sayTimer = 0;
+    const say = text => { const t = document.getElementById('padText'); t.dataset.say = text; t.textContent = text; clearTimeout(sayTimer); sayTimer = setTimeout(() => { delete t.dataset.say; if (state.coach) updateCoachBar(); }, 2600); }; // 누른 단추의 뜻을 잠깐 보여 줌
+    coachSay = say;
+    const replan = () => { if (state.coach) state.coach.style = planStyle(planNow()); updateCoachBar(); };
+    wirePad(document.getElementById('coachPad'), () => { delete document.getElementById('padText').dataset.say; replan(); }, on => { if (state.coach) state.coach.hold = on; });
+    document.getElementById('coachTake').onclick = () => { const C = state.coach; if (!C) return; C.take = !C.take; if (C.take) C.paused = false; updateCoachBar(); };
+    document.getElementById('coachPause').onclick = () => { const C = state.coach; if (!C) return; C.paused = !C.paused; updateCoachBar(); };
+    document.getElementById('coachSpeed').onclick = () => { const C = state.coach; if (!C) return; C.speed = (C.speed + 1) % SPEEDS.length; settings.coachSpeed = C.speed; saveSettings(); updateCoachBar(); };
+const cyclePlan = k => { const o = Object.keys(PLAN[k].opts), p = planNow(); p[k] = o[(o.indexOf(p[k]) + 1) % o.length]; settings.plan = p; saveSettings(); replan(); say(PLAN[k].opts[p[k]].text); };
+    document.getElementById('coachSpirit').onclick = () => cyclePlan('spirit');
+    document.getElementById('coachBoss').onclick = () => cyclePlan('boss');
     skillBtn.onclick = () => {
       const sel = getUnitById(state.selectedId);
       if (!sel || !sel.skillId || sel.id !== state.activeId || state.currentTeam !== 'player' || state.isBusy || state.gameOver) return;
