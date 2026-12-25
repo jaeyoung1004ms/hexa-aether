@@ -475,13 +475,13 @@
     };
 
     const MASTER_CLASSES = [
-      { id: 'warlord',  name: '워로드',  charName: '가렌',   emoji: '🛡️', element: 'fire', hp: 26, mp: 20, atk: 8, def: 8, range: 1, move: 3, spd: 6, skillId: 'iron_cry',         skillName: '철벽의 함성', passive: '인접 아군 받는 피해 -1' },
-      { id: 'summoner', name: '서머너',  charName: '엘라',   emoji: '🧙‍♀️', element: 'water', hp: 18, mp: 34, atk: 5,  def: 4, range: 1, move: 3, spd: 7, skillId: 'aether_resonance', skillName: '에테르 공명', passive: '소환 MP -1' },
-      { id: 'thief',    name: '시프',    charName: '카이',   emoji: '🗡️', element: 'air', hp: 20, mp: 24, atk: 8,  def: 6, range: 1, move: 4, spd: 9, skillId: 'shadow_leap',      skillName: '그림자 도약', passive: '점령 시 HP+2 MP+1' },
-      { id: 'paladin',  name: '팔라딘',  charName: '세라피나', emoji: '⚜️', element: 'earth', hp: 25, mp: 26, atk: 8, def: 9, range: 1, move: 3, spd: 5, skillId: 'healing_light',    skillName: '치유의 빛',   passive: '턴 시작 인접 치유 +2' },
-      { id: 'mage',     name: '메이지',  charName: '발타자르', emoji: '🔮', element: 'fire', hp: 27, mp: 32, atk: 6, def: 6, range: 2, move: 3, spd: 6, skillId: 'arcane_nova',      skillName: '아케인 노바', passive: '상성 배율 +0.1' },
-      { id: 'ranger',   name: '레인저',  charName: '리네아', emoji: '🏹', element: 'air', hp: 21, mp: 24, atk: 9,  def: 5, range: 2, move: 3, spd: 8, skillId: 'piercing_arrow',   skillName: '관통 화살',   passive: '고지대 사거리+1' },
-      { id: 'assassin', name: '어쌔신',  charName: '녹스',   emoji: '🥷', element: 'earth', hp: 26, mp: 22, atk: 11, def: 6, range: 1, move: 4, spd: 10, skillId: 'backstab_ambush', skillName: '배후 강습',   passive: '후면 배율 1.55x' },
+      { id: 'warlord',  name: '워로드',  charName: '가렌',   emoji: '🛡️', element: 'fire', hp: 28, mp: 23, atk: 8, def: 8, range: 1, move: 3, spd: 6, skillId: 'iron_cry',         skillName: '철벽의 함성', passive: '인접 아군 받는 피해 -1' },
+      { id: 'summoner', name: '서머너',  charName: '엘라',   emoji: '🧙‍♀️', element: 'water', hp: 16, mp: 30, atk: 5,  def: 4, range: 1, move: 3, spd: 7, skillId: 'aether_resonance', skillName: '에테르 공명', passive: '소환 MP -1' },
+      { id: 'thief',    name: '시프',    charName: '카이',   emoji: '🗡️', element: 'air', hp: 18, mp: 21, atk: 8,  def: 6, range: 1, move: 4, spd: 9, skillId: 'shadow_leap',      skillName: '그림자 도약', passive: '점령 시 HP+2 MP+1' },
+      { id: 'paladin',  name: '팔라딘',  charName: '세라피나', emoji: '⚜️', element: 'earth', hp: 27, mp: 26, atk: 8, def: 9, range: 1, move: 3, spd: 5, skillId: 'healing_light',    skillName: '치유의 빛',   passive: '턴 시작 인접 치유 +2' },
+      { id: 'mage',     name: '메이지',  charName: '발타자르', emoji: '🔮', element: 'fire', hp: 28, mp: 32, atk: 7, def: 6, range: 2, move: 3, spd: 6, skillId: 'arcane_nova',      skillName: '아케인 노바', passive: '상성 배율 +0.1' },
+      { id: 'ranger',   name: '레인저',  charName: '리네아', emoji: '🏹', element: 'air', hp: 21, mp: 24, atk: 9,  def: 5, range: 2, move: 3, spd: 8, skillId: 'piercing_arrow',   skillName: '관통 화살',   passive: '고지에서 공격+2' },
+      { id: 'assassin', name: '어쌔신',  charName: '녹스',   emoji: '🥷', element: 'earth', hp: 28, mp: 23, atk: 11, def: 6, range: 1, move: 4, spd: 10, skillId: 'backstab_ambush', skillName: '배후 강습',   passive: '후면 배율 1.55x' },
       { id: 'eclipse',  name: '이클립스', charName: '솔라리스', emoji: '🌒', element: 'water', hp: 23, mp: 30, atk: 7, def: 6, range: 2, move: 3, spd: 7, skillId: 'eclipse_shift',    skillName: '일식/월식',   passive: '교대 시 MP+3' }
     ];
 
@@ -530,7 +530,7 @@
       thief:    { color: '#f59e0b', epithet: '바람을 훔친 자', role: '기동 · 점령', diff: 2, desc: '전장을 누비며 마정석을 먼저 차지하는 도적. 빠른 속도로 차례가 자주 옵니다.', skill: '3칸 안의 빈칸으로 순간 이동 (높이 무시)', passive: '마정석을 점령하면 HP +2, MP +1', tip: '마정석을 돌며 점령하고, 위험하면 도약으로 빠지세요.' },
       paladin:  { color: '#fde047', epithet: '꺼지지 않는 빛', role: '회복 · 방어', diff: 1, desc: '가장 단단한 방어력의 성기사. 오래 버틸수록 강해지는 지구전의 주인입니다.', skill: '2칸 안의 아군 하나의 HP를 7 회복', passive: '라운드마다 바로 옆 아군 HP +2', tip: '골렘과 나란히 서서 버티면 무너지지 않습니다.' },
       mage:     { color: '#a855f7', epithet: '금기의 불꽃', role: '광역 마법', diff: 3, desc: '원소를 지배하는 대마법사. 뭉친 적을 한 번에 태우고 상성 공격을 더 아프게 만듭니다.', skill: '3칸 안 한 지점과 주변 1칸의 적 모두에게 피해 5 (방어 무시)', passive: '나와 소환수의 상성 피해 1.3배 → 1.4배', tip: '적이 모이길 기다렸다가 노바로 마무리하세요.' },
-      ranger:   { color: '#84cc16', epithet: '바람골의 화살', role: '원거리 저격', diff: 2, desc: '높은 곳에서 더 강해지는 엘프 궁수. 반격이 닿지 않는 거리에서 싸웁니다.', skill: '3칸 안의 적을 방어 절반 무시로 공격, 반격 없음', passive: '높이 2 이상에서 사거리 +1', tip: '언덕을 먼저 차지하고 다가오는 적을 하나씩 쏘세요.' },
+      ranger:   { color: '#84cc16', epithet: '바람골의 화살', role: '원거리 저격', diff: 2, desc: '높은 곳에서 더 강해지는 엘프 궁수. 반격이 닿지 않는 거리에서 싸웁니다.', skill: '3칸 안의 적을 방어 절반 무시로 공격, 반격 없음', passive: '높이 2 이상에서 공격 +2 (사거리 +1도 받음)', tip: '언덕을 먼저 차지하고 다가오는 적을 하나씩 쏘세요.' },
       assassin: { color: '#64748b', epithet: '그림자의 칼날', role: '암살 · 폭딜', diff: 3, desc: '가장 빠르고 가장 날카로운 암살자. 등 뒤를 잡으면 적 마스터도 순식간에 쓰러집니다.', skill: '2칸 안의 적 뒤로 이동해 후면 공격', passive: '후면 피해 1.3배 → 1.55배. 호위에 막히면 한 번 더 공격', tip: '방어가 약하니 확실히 끝낼 수 있을 때만 뛰어드세요.' },
       eclipse:  { color: '#818cf8', epithet: '멈춘 황혼의 주인', role: '시간 조작', diff: 3, desc: '낮과 밤을 뒤집는 예언자. 낮엔 불과 하늘, 밤엔 물과 땅의 정령이 강해집니다.', skill: '낮/밤을 즉시 바꾸고 MP +3', passive: '낮/밤이 바뀔 때마다 MP +3', tip: '밤 군단(물·땅)이나 낮 군단(불·하늘) 중 하나로 맞추세요.' }
     };
@@ -1575,8 +1575,13 @@
     const onResonance = u => { if (!SUMMON_DEFS.some(d => d.id === u.defId && d.resonance)) return false; const t = state.map.get(hexKey(u.q, u.r)); return !!(t && t.isCrystal); };
     const moveOf = u => (u.move ? Math.max(1, getEffectiveStat(u, 'move')) : 0);
     const spdOf = u => Math.max(1, getEffectiveStat(u, 'spd'));
+    // 물의 힘: 닉스와 운디네는 물 칸에서 공격 +2·방어 +1, 물에서 느려지지 않음
+    const WATERFOLK = new Set(['nix', 'undine']), AFLOAT = { atk: 2, def: 1 };
+    const isAfloat = (u, t = state.map.get(hexKey(u.q, u.r))) => !!t && WATERFOLK.has(u.defId) && t.terrain === 'water';
     function getEffectiveStat(u, stat) {
       let v = u[stat] || 0;
+      if ((stat === 'atk' || stat === 'def') && isAfloat(u)) v += AFLOAT[stat];
+      if (stat === 'atk' && u.classId === 'ranger' && isPerched(u)) v += PERCH_ATK;
       for (const e of (u.effects || [])) if (e.stat === stat) v += e.value;
       if (stat === 'atk' && !u.isMaster && state.starved[u.team]) v = Math.max(1, Math.round(v * STARVE_ATK));
       if (stat === 'def' && onResonance(u)) v += RESONANCE_DEF;
@@ -1710,7 +1715,7 @@
       if (unit.isFlying) return 1;
       const diff = to.height - from.height;
       if (Math.abs(diff) >= 2) return Infinity;
-      let cost = to.terrain === 'water' ? 2 : 1;
+      let cost = to.terrain === 'water' && !WATERFOLK.has(unit.defId) ? 2 : 1;
       if (state.mapId === 'plains' && to.terrain === 'road') cost = Math.max(0.5, cost - 0.5);
       if (diff === 1) cost += 1;
       return cost;
@@ -1787,11 +1792,14 @@
       path.push(startTile);
       return path.reverse();
     }
+    // 고지 사격: 사거리 2 이상인 유닛(궁수·원거리 마법사)은 높이 2 이상에서 사거리 +1. 리네아는 공격도 +2
+    const PERCH_H = 2, PERCH_ATK = 2;
+    const isPerched = (u, t = state.map.get(hexKey(u.q, u.r))) => !!t && u.range > 1 && t.height >= PERCH_H;
     function getAttackRange(u) {
       let r = u.range || 1;
       const t = state.map.get(hexKey(u.q, u.r));
       if (t) {
-        if (u.classId === 'ranger' && t.height >= 2) r += 1;
+        if (isPerched(u, t)) r += 1;
         if (state.mapId === 'canyon' && t.height === 0 && !u.isFlying && r > 1) r -= 1;
       }
       return Math.max(1, r);
@@ -1847,9 +1855,9 @@
 
       let defVal = getEffectiveStat(def, 'def');
       if (dt) {
-        if (state.mapId === 'glacial_cave' && dt.terrain === 'water') defVal *= 0.8;
+        if (state.mapId === 'glacial_cave' && dt.terrain === 'water' && !isAfloat(def)) defVal *= 0.8;
         if (state.mapId === 'twin_bridges') {
-          if (dt.terrain === 'water') defVal *= 0.9;
+          if (dt.terrain === 'water' && !isAfloat(def)) defVal *= 0.9;
           if (dt.isBridge) defVal *= 1.15;
         }
         if (state.mapId === 'canyon' && getNeighbors(dt.q, dt.r).some(n => n.terrain === 'pillar')) {
@@ -2251,6 +2259,8 @@
         advanceTut(1);
       }
       captureCrystal(u);
+      if (isAfloat(u, targetTile)) { teach('afloat'); addFloat(u.q, u.r, '💧 공격 +2 방어 +1', '#7dd3fc', 34, 14); }
+      if (isPerched(u, targetTile)) { teach('perch'); addFloat(u.q, u.r, '🏹 사거리 +1', '#bef264', 34, 14); }
       if (u.team === 'player' && u.hp > 0) state.reachable = moveOptions(u);
       updateHUD();
     }
@@ -2363,6 +2373,8 @@
       magic:  ['호위 관통!', '마법 공격은 호위가 막지 못하고 소환사가 그대로 맞습니다'],
       behind: ['등 뒤가 비었다!', '호위가 보지 않는 뒤쪽에서 공격하면 막아 주지 못합니다. 호위의 방향도 신경 쓰세요'],
       assist: ['협공!', '소환사가 공격한 적이 닉스나 운디네의 사거리 안에 있으면 함께 쏩니다. 정령마다 라운드에 한 번, 피해는 절반이고 호위도 뚫어요'],
+      afloat: ['물의 힘!', '닉스와 운디네는 물 위에 서면 공격 +2, 방어 +1을 받고, 물에서도 느려지지 않습니다'],
+      perch: ['고지 사격!', '궁수와 원거리 마법사는 높이 2 이상에 서면 사거리가 1 늘어납니다. 활 표시가 있는 칸을 노려 보세요'],
       topple: ['무너뜨리기!', '근접 유닛은 옆의 기둥을 반대쪽으로 쓰러뜨립니다. 2칸 안의 모두가 피해 6, 방어도 호위도 소용없고 그 자리에 길이 열려요']
     };
     const teachGuard = gp => teach(gp.how);
@@ -2370,7 +2382,7 @@
       const seen = settings.guardSeen || (settings.guardSeen = []);
       if (state.tutStep || seen.includes(id)) return;
       seen.push(id); saveSettings();
-      showBanner({ topple: '💥', assist: '🤝' }[id] || '🛡️', ...GUARD_LESSONS[id]);
+      showBanner({ topple: '💥', assist: '🤝', perch: '🏹', afloat: '💧' }[id] || '🛡️', ...GUARD_LESSONS[id]);
     }
 
     async function performAttack(atk, def, opts = {}) {
@@ -2830,7 +2842,7 @@
       approach: 1.15, guard: 1, guardTank: 2.2,                     // 적 마스터로 전진, 길목 막기
       knockCrystal: 3, knockAway: 1.5, wait: 0.6,                  // 마정석에서 밀어내기, 아군 마스터에게서 떼어내기, 대기
       spring: 9,                                                   // 정령의 샘
-      assist: 1.5, openGuard: 2, bodyguard: 2.5,                                // 호위를 쓰게 만들기, 마스터 곁에서 호위
+      perch: 1.2, afloat: 2.2, assist: 1.5, openGuard: 2, bodyguard: 2.5,                                // 호위를 쓰게 만들기, 마스터 곁에서 호위
       hold: 5,                                                     // 노움이 마정석 위에서 버티기
       sumCost: 0.85, sumTight: 0.4, sumTop: 3.3, sumRest: 2       // 소환: 비싼 정령 선호, 여유 없을 때, 가장 위협적인 적/나머지 적과의 상성
     };
@@ -2934,11 +2946,12 @@
         return (exp * W.threat + (dead ? 0 : deadly ? W.deadly : heavy ? W.heavy : 0)) * S.threat / bold;
       };
       const place = t => {
-        let v = t.height * W.height * (u.range > 1 ? 1.5 : 1) - (t.terrain === 'water' && !u.isFlying ? W.water : 0);
+        let v = t.height * W.height * (u.range > 1 ? 1.5 : 1) - (t.terrain === 'water' && !u.isFlying ? (isAfloat(u, t) ? -W.afloat : W.water) : 0);
         if (t.isCrystal && t.owner !== u.team) v += (W.capture + (early && !t.owner ? W.opening : 0)) * S.capture;
         if (goals.length) v -= Math.min(9, ...goals.map(c => hexDist(c, t))) * W.toCrystal * S.capture * (early ? 1.6 : 1) * (u.isMaster ? 0.6 : 1);
         if (t.isCrystal && u.defId === 'gnome') v += W.hold;
         if (t.spring) v += W.spring;
+        if (isPerched(u, t)) v += W.perch;
         if (u.isMaster) v -= hexDist(t, boss) * 0.1;
         else {
           v -= hexDist(t, boss) * W.approach * S.approach * Math.min(1.5, bold);
@@ -3051,7 +3064,7 @@
       }
       if (!best) return null;
       const boss = foes.find(e => e.isMaster), d = best.d;
-      const spot = t => (t.isCrystal && t.owner !== team ? 6 : 0) + t.height * 0.5 - hexDist(t, boss) * (d.range > 1 ? 0.2 : 0.8)
+      const spot = t => (t.isCrystal && t.owner !== team ? 6 : 0) + (WATERFOLK.has(d.id) && t.terrain === 'water' ? 1.5 : 0) + t.height * 0.5 - hexDist(t, boss) * (d.range > 1 ? 0.2 : 0.8)
         - threat.list.filter(x => x.from.has(hexKey(t.q, t.r))).length * (d.def >= 6 ? 0.2 : 0.9);
       return { def: d, tile: slots.reduce((a, b) => (spot(b) > spot(a) ? b : a)) };
     }
@@ -3525,6 +3538,10 @@
         ctx.fillStyle = again ? (stop ? 'rgba(251,146,60,0.16)' : 'rgba(56,189,248,0.15)') : stop ? 'rgba(251,146,60,0.36)' : 'rgba(56,189,248,0.34)'; ctx.fill();
         ctx.strokeStyle = stop ? '#fb923c' : '#38bdf8'; ctx.lineWidth = again ? 1.5 : 2; if (again) ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
       }
+      if (state.reachable.has(k) && state.selectedId === state.activeId) { // 지금 유닛에게 좋은 칸: 고지, 물
+        const a = getUnitById(state.activeId), mark = a && !getUnitAt(t.q, t.r) && (isAfloat(a, t) ? '💧' : isPerched(a, t) ? '🏹' : '');
+        if (mark) { ctx.font = `${Math.round(hexSize * 0.5)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText(mark, p.x, p.y); ctx.textBaseline = 'alphabetic'; }
+      }
       if (summonKeys.has(k)) { ctx.fillStyle = 'rgba(52,211,153,0.32)'; ctx.fill(); ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2; ctx.stroke(); }
       if (skillKeys.has(k)) { ctx.fillStyle = 'rgba(192,132,252,0.32)'; ctx.fill(); ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2; ctx.stroke(); }
 
@@ -3840,7 +3857,7 @@
     // ============================================================
     // ---- 세력 막대: 지금 이대로 가면 이길 가능성(%) ----
     // 가중치는 AI 대전 1,536판의 라운드별 상태와 승패로 맞춘 값(tools/test/sim.py 기록 → fit.py)
-    const POWER_W = { hp: 2.25, army: 0.3, gem: 0.509, mp: 0.021 };
+    const POWER_W = { hp: 2.53, army: 0.315, gem: 0.487, mp: 0.027 };
     const POWER_NAME = { hp: '소환사 체력', army: '소환수 전력', gem: '마정석', mp: '모은 MP' };
     function powerState() {
       const side = t => {
@@ -4049,8 +4066,10 @@
       if (d.resonance) traits.push(`💎 <b>마정석 공명</b>: 마정석 위에 있으면 방어 +${RESONANCE_DEF}, 유지비 0`);
       if (d.knockback) traits.push(d.id === 'gnome' ? '⛏️ <b>바위 곡괭이</b>: 때린 적을 한 칸 밀어냄. 벽이나 유닛에 부딪히면 추가 피해' : '💥 <b>넉백</b>: 때린 적을 한 칸 밀어냄. 벽이나 유닛에 부딪히면 추가 피해');
       if (GUARDIANS.has(d.id)) traits.push('🛡️ <b>호위</b>: 바로 옆 소환사 대신 라운드마다 한 번 맞음. 마법과 등 뒤 공격은 못 막음');
+      if (WATERFOLK.has(d.id)) traits.push('💧 <b>물의 힘</b>: 물 위에서 공격 +2, 방어 +1, 느려지지 않음');
+      if (d.range > 1) traits.push('🏹 <b>고지 사격</b>: 높이 2 이상에서 사거리 +1');
       if (d.range > 1 && CASTS[d.id]) traits.push('🤝 <b>협공</b>: 소환사가 공격한 적이 사거리 안이면 함께 공격. 라운드마다 한 번, 피해 절반');
-      if (d.range > 1) traits.push(`🏹 <b>원거리</b>: ${d.range}칸 밖까지 공격. 사거리 1인 적에게 반격받지 않음`);
+      if (d.range > 1) traits.push(`🎯 <b>원거리</b>: ${d.range}칸 밖까지 공격. 사거리 1인 적에게 반격받지 않음`);
       if (!traits.length) traits.push('특별한 능력은 없지만 적은 MP로 부를 수 있습니다');
       const foes = rivals('player').map(e => {
         const good = E.beats === e.element, bad = ELEMENTS[e.element].beats === d.element;
@@ -4105,7 +4124,7 @@
       return `<div style="color:${e.color}" class="font-black">${e.icon} ${e.name} 속성 <span class="font-medium text-slate-300">· ${time}에 피해 증가</span></div>
         <div class="text-slate-200">강함 ${ELEMENTS[e.beats].icon}${ELEMENTS[e.beats].name} <span class="text-emerald-300">+30%</span> · 약함 ${weak.icon}${weak.name} <span class="text-rose-300">-20%</span></div>`;
     }
-    const traitLine = d => [d.isFlying ? '🪽 비행: 높이·지형·적의 길막기를 무시하고 이동' : '', d.resonance ? `💎 마정석 공명: 마정석 위에서 방어 +${RESONANCE_DEF}, 유지비 0` : '', d.knockback ? `${d.id === 'gnome' ? '⛏️ 바위 곡괭이' : '💥 넉백'}: 공격한 적을 한 칸 밀어냄` : '', GUARDIANS.has(d.defId || d.id) ? '🛡️ 호위: 바로 옆 소환사 대신 라운드마다 한 번 맞음 (마법과 등 뒤 공격은 못 막음)' : '', d.range > 1 && !d.isMaster && CASTS[d.defId || d.id] ? '🤝 협공: 소환사가 공격한 적이 사거리 안이면 함께 공격 (라운드마다 한 번, 피해 절반)' : ''].filter(Boolean).map(x => `<div class="text-amber-200">${x}</div>`).join('');
+    const traitLine = d => [d.isFlying ? '🪽 비행: 높이·지형·적의 길막기를 무시하고 이동' : '', d.resonance ? `💎 마정석 공명: 마정석 위에서 방어 +${RESONANCE_DEF}, 유지비 0` : '', d.knockback ? `${d.id === 'gnome' ? '⛏️ 바위 곡괭이' : '💥 넉백'}: 공격한 적을 한 칸 밀어냄` : '', GUARDIANS.has(d.defId || d.id) ? '🛡️ 호위: 바로 옆 소환사 대신 라운드마다 한 번 맞음 (마법과 등 뒤 공격은 못 막음)' : '', d.range > 1 && !d.isMaster && CASTS[d.defId || d.id] ? '🤝 협공: 소환사가 공격한 적이 사거리 안이면 함께 공격 (라운드마다 한 번, 피해 절반)' : '', d.range > 1 ? '🏹 고지 사격: 높이 2 이상에서 사거리 +1' : '', WATERFOLK.has(d.defId || d.id) ? '💧 물의 힘: 물 위에서 공격 +2, 방어 +1' : ''].filter(Boolean).map(x => `<div class="text-amber-200">${x}</div>`).join('');
 
     function showUnitInfo(u) {
       const mine = u.team === 'player', cls = u.isMaster && MASTER_CLASSES.find(c => c.id === u.classId), d = !u.isMaster && u.team !== 'wild' && SUMMON_DEFS.find(x => x.id === u.defId);
@@ -4139,6 +4158,7 @@
       if (id !== 'pillar') rows.push(t.height > 0 ? `<div>⛰️ 높이 <b>${t.height}</b> <span class="text-slate-400">· 낮은 적 공격 시 한 단계당 피해 +${step}%</span></div>` : '<div>⛰️ 높이 <b>0</b> <span class="text-slate-400">· 높은 곳의 적에게 불리</span></div>');
       const nearPillar = getNeighbors(t.q, t.r).some(n => n.terrain === 'pillar');
       const sp = [];
+      if (id === 'water') sp.push([`닉스·운디네: 공격 +${AFLOAT.atk}, 방어 +${AFLOAT.def}, 느려지지 않음`, 1]);
       if (id !== 'pillar') {
         if (state.mapId === 'twin_bridges' && id === 'water') sp.push(['방어 -10%', 0]);
         if (state.mapId === 'twin_bridges' && id === 'bridge') sp.push(['방어 +15%', 1]);
@@ -4146,7 +4166,7 @@
         if (state.mapId === 'canyon' && nearPillar) sp.push(['기둥 옆: 방어 +20%', 1]);
         if (state.mapId === 'eclipse_ruins' && nearPillar) sp.push(['기둥 옆: 방어 +1', 1]);
         if (state.mapId === 'canyon' && t.height === 0) sp.push(['협곡 아래: 원거리 사거리 -1', 0]);
-        if (t.height >= 2) sp.push(['리네아: 사거리 +1', 1]);
+        if (t.height >= 2) sp.push(['고지 사격: 궁수와 원거리 마법사 사거리 +1', 1]);
       }
       sp.forEach(([x, good]) => rows.push(`<div class="${good ? 'text-emerald-300' : 'text-rose-300'}">${good ? '▲' : '▼'} ${x}</div>`));
       if (t.isCrystal) rows.push(`<div class="text-cyan-300">💎 마정석 · ${t.owner === 'player' ? '아군 점령' : t.owner === 'ai' ? '적군 점령' : '주인 없음'}<br><span class="text-slate-300">점령하면 라운드마다 MP +2${state.mapId === 'crystal_altar' ? ', 위에 서 있으면 HP +2' : ''}</span></div>`);
