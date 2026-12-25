@@ -123,6 +123,13 @@ hexa-aether/
 **튜토리얼 캠페인 (2026-12-25, 재영 결정: 캠페인은 튜토리얼)**: 새 규칙은 배우는 장부터 열림(`RULES`, `stage.rule`, `rulesFor`, `ruleOn`). 2장 호위, 3장 고지 사격, 5장 무너뜨리기, 8장 물의 힘, 10장 협공. 이미 깬 장의 규칙은 앞 장을 다시 해도 열려 있고 프리 배틀은 전부 열림. 새 규칙을 만들면 규칙 함수에 `ruleOn` 확인을 넣을 것.
 - 첫 도전 흐름: 대화 → `runDemo`(적의 시범) → 설명·각오 대사 → 실습 카드(`state.drill`)와 화살표(`drawDrill`) → 해내면 "익혔다!". `gift`는 내 편, `ally`는 적에게 합류하는 정령.
 - 전략 목표 기록 추가: guarded, perch, topple, afloat, assist, mastery(다섯 중 써 본 가지 수, 12장). 시험은 `cp.py`, 난이도는 `sim.py camp`.
+**속성 전장 3종 (2026-12-25)** `ELEMENTAL_MAPS`. 프리 배틀 전용(캠페인에는 없음). 시험은 `nm.py`, 맵별 승률은 `elrep.py 결과.jsonl`.
+- 불의 분화구 `ember_crater`: 지형 `lava`. 이동을 마칠 때와 라운드 시작 때 피해 `LAVA_DMG` 4(스스로 들어가면 체력 1 남김, 밀려 빠지면 쓰러질 수 있음). 불 속성·비행은 안전. `knockbackResult`에 `burn`이 더해져 예상 피해에도 나옴. 적 AI는 스스로 들어가지 않음.
+- 물결치는 여울 `tidal_marsh`: 물 속성(닉스·운디네·엘라·솔라리스)은 물 칸 비용 0.5(`isSwimming`), 나머지는 2.
+- 바람의 언덕 `gale_ridge`: `state.wind.dir`, 2라운드마다 60도 회전(`turnWind`). 하늘 속성(카이·리네아·하피·그리핀)은 바람 방향 0.4, 양옆 0.7, 오르막 무시(`rides`). 오른쪽 위 `windPill`에 지금·다음 방향.
+- AI 대전 승률: 분화구 발타자르 62, 언덕 카이·리네아 65, 여울 엘라 65(물 비율을 줄여 76에서 낮춤).
+- 타일·배경은 기존 그림의 색을 바꾼 임시본(`tools/make_elemental_maps.py`). 제미나이 정식 그림이 오면 `make_tiles.py`로 교체.
+
 **세력 막대 (2026-12-25)**: `#powerBar`, `powerState`. AI 대전 1,536판의 라운드별 상태로 맞춘 승리 가능성(`POWER_W`). 체력이나 비용 규칙을 크게 바꾸면 `python3 sim.py duel 24 new.jsonl` → `python3 fit.py new.jsonl`로 다시 맞출 것. 누르면 이유 표시. 막대와 호위 시험은 `gd.py`.
 
 **차례 표시 (2026-12-25)**: `announceTurn`(내 차례에 이름 띠 `#turnBanner`와 소리, 주변 어둡게 `drawTurnSpot`), `drawTurnAura`(빛기둥·고리, 내 편 금색·적 붉은색), 튀는 화살표, 하단 왼쪽 `#turnFace`(차례 내내 표시). 시험은 `tn.py`.

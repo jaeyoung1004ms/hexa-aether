@@ -177,6 +177,7 @@
       <div id="eventBanner" class="absolute top-[56px] left-1/2 -translate-x-1/2 z-30 w-[290px] max-w-[88%] rounded-2xl border-2 border-amber-300/80 bg-slate-950/95 px-4 py-2.5 text-center pointer-events-none transition-opacity duration-500" style="opacity:0"></div>
       <div id="powerPanel" class="hidden"></div>
       <div id="goalPanel" class="hidden absolute top-[50px] left-2 z-20 w-[250px] rounded-xl border border-sky-400/50 bg-slate-950 px-3 py-1.5 text-[13px] leading-snug text-slate-100 shadow-xl"></div>
+      <button id="windPill" class="hidden game-btn absolute top-[52px] right-2 z-10 h-9 px-2.5 rounded-full bg-slate-950/80 border border-sky-200/60 text-sky-100 text-[11px] font-black flex items-center gap-1"></button>
       <button id="elementBtn" class="game-btn absolute top-2 right-2 z-10 h-9 px-2.5 rounded-full bg-slate-950/80 border border-amber-400/40 text-amber-200 text-[11px] font-black" title="속성 상성표">상성</button>
       <div id="elementChart" class="hidden absolute top-[50px] right-2 z-20 panel-glass border border-amber-400/40 rounded-xl p-0.5 shadow-lg">
         <!-- 화살표 방향으로 강함: 땅 → 물 → 불 → 하늘 → 땅 -->
@@ -580,8 +581,27 @@
       { title: '고유 스킬', desc: '마스터를 탭하면 옆에 메뉴가 나옵니다. 보라색 스킬을 써 보세요!' }
     ];
 
-    // 6종 HD-2D 테마 & 고유 맵 기믹
+    const ELEMENTAL_MAPS = ['ember_crater', 'tidal_marsh', 'gale_ridge']; // 속성마다 움직임이 달라지는 전장
+    // HD-2D 테마 & 고유 맵 기믹
     const MAP_PRESETS = {
+      ember_crater: {
+        id: 'ember_crater', name: '불의 분화구', cycle: 3,
+        traitTitle: '끓는 불구덩이', traitDesc: '불구덩이에 서면 피해 4 (불 속성과 비행은 안전) · 적을 밀어 넣을 수 있음',
+        palette: { daySky: [[70, 22, 20], [150, 52, 30], [240, 120, 50], [90, 30, 24]], nightSky: [[24, 8, 12], [60, 18, 20], [120, 40, 26], [30, 10, 14]],
+          grass: ['#5b4a4a', '#2f2426'], road: ['#6e5a55', '#3b2d2b'], water: ['#f97316', '#9a3412'], stone: ['#4f4345', '#292022'] }
+      },
+      tidal_marsh: {
+        id: 'tidal_marsh', name: '물결치는 여울', cycle: 3,
+        traitTitle: '첨벙첨벙', traitDesc: '물 속성은 물 칸을 절반 비용으로 이동 · 나머지는 물에서 이동력 2배 소모',
+        palette: { daySky: [[96, 186, 214], [168, 224, 226], [236, 240, 206], [110, 168, 160]], nightSky: [[12, 30, 52], [24, 58, 84], [48, 92, 108], [16, 34, 46]],
+          grass: ['#7fb48f', '#4b7561'], road: ['#cdbb8a', '#8d7a52'], water: ['#45b9d6', '#1f6f8e'], stone: ['#9aa79f', '#56635d'] }
+      },
+      gale_ridge: {
+        id: 'gale_ridge', name: '바람의 언덕', cycle: 3,
+        traitTitle: '돌풍', traitDesc: '하늘 속성은 바람 방향 이동 비용 0.4(양옆 0.7), 오르막 무시 · 바람은 2라운드마다 60도씩 돎',
+        palette: { daySky: [[108, 170, 220], [186, 216, 226], [248, 232, 190], [186, 164, 110]], nightSky: [[20, 28, 54], [44, 56, 90], [78, 82, 104], [28, 30, 44]],
+          grass: ['#c3b355', '#7c7032'], road: ['#d8c48e', '#94804f'], water: ['#5aa9c4', '#2a6077'], stone: ['#c4b69c', '#7b705c'] }
+      },
       plains: {
         id: 'plains', name: '평원의 결투장', cycle: 3,
         traitTitle: '바람의 길', traitDesc: '흙길(road) 타일 이동 시 이동 비용 -0.5',
@@ -778,6 +798,17 @@
         } else if (mapId === 'eclipse_ruins') {
           h = n1 > 0.57 ? 2 : 1;
           t = far && !onRoad && lucky(c, 0.11) ? 'pillar' : (far && n2 > 0.6 ? 'water' : (n2 < 0.4 ? 'stone' : 'grass'));
+        } else if (mapId === 'ember_crater') {
+          h = n1 > 0.64 ? 2 : 1;
+          t = far && !onRoad && n2 > 0.54 ? 'lava' : (h >= 2 ? 'stone' : 'grass');
+          if (t === 'lava') h = Math.min(h, 1) - (n1 < 0.45 ? 1 : 0);
+        } else if (mapId === 'tidal_marsh') {
+          h = n1 > 0.66 ? 1 : 0;
+          t = far && !onRoad && n2 > 0.52 ? 'water' : (h && n1 > 0.72 ? 'stone' : (onRoad ? 'road' : 'grass'));
+          if (t === 'water') h = 0;
+        } else if (mapId === 'gale_ridge') {
+          h = n1 > 0.74 ? 2 : (n1 > 0.58 ? 1 : 0);
+          t = h >= 2 ? 'stone' : (onRoad ? 'road' : 'grass');
         } else {
           h = n1 > 0.62 ? 2 : (n1 > 0.48 ? 1 : 0);
           t = far && !onRoad && lucky(c, 0.05) ? 'pillar' : (far && n2 > 0.52 ? 'water' : (n1 > 0.62 ? 'stone' : 'grass'));
@@ -812,7 +843,7 @@
         const useful = c => [0, 1, 2].some(i => { const d = HEX_DIRS[i]; return stand(at(c.q + d.q, c.r + d.r)) && stand(at(c.q - d.q, c.r - d.r)); });
         const hot = c => road.has(hexKey(c.q, c.r)) || c.isCrystal;
         let have = [...cells.values()].filter(c => c.terrain === 'pillar' && useful(c)).length;
-        const spots = [...cells.values()].filter(c => stand(c) && !hot(c) && !c.isBridge && c.terrain !== 'water' && Math.min(da.get(hexKey(c.q, c.r)), db.get(hexKey(c.q, c.r))) >= 3
+        const spots = [...cells.values()].filter(c => stand(c) && !hot(c) && !c.isBridge && c.terrain !== 'water' && c.terrain !== 'lava' && Math.min(da.get(hexKey(c.q, c.r)), db.get(hexKey(c.q, c.r))) >= 3
           && nbKeys(c).some(k => hot(cells.get(k))) && useful(c)).map(c => ({ c, v: rng() })).sort((a, b) => a.v - b.v).map(x => x.c);
         for (const c of spots) {
           if (have >= size.cols) break;
@@ -957,7 +988,10 @@
         canyon:        './assets/maps/canyon_bg.webp',
         crystal_altar: './assets/maps/crystal_altar_bg.webp',
         eclipse_ruins: './assets/maps/eclipse_ruins_bg.webp',
-        glacial_cave:  './assets/maps/glacial_cave_bg.webp'
+        glacial_cave:  './assets/maps/glacial_cave_bg.webp',
+        ember_crater: './assets/maps/ember_crater_bg.webp',
+        tidal_marsh: './assets/maps/tidal_marsh_bg.webp',
+        gale_ridge: './assets/maps/gale_ridge_bg.webp'
       },
       // 3x2 grid order: [0,0] grass/floor, [1,0] stone/cliff, [2,0] water,
       //                 [0,1] bridge,      [1,1] pillar,      [2,1] crystal
@@ -968,7 +1002,10 @@
         canyon:        './assets/tiles/canyon_tiles.webp',
         crystal_altar: './assets/tiles/crystal_altar_tiles.webp',
         eclipse_ruins: './assets/tiles/eclipse_ruins_tiles.webp',
-        glacial_cave:  './assets/tiles/glacial_cave_tiles.webp'
+        glacial_cave:  './assets/tiles/glacial_cave_tiles.webp',
+        ember_crater: './assets/tiles/ember_crater_tiles.webp',
+        tidal_marsh: './assets/tiles/tidal_marsh_tiles.webp',
+        gale_ridge: './assets/tiles/gale_ridge_tiles.webp'
       }
     };
 
@@ -1115,6 +1152,7 @@
           else { this.tone('square', 1250, 820, 0.09, 0.13 * v); this.tone('triangle', 2350, 1900, 0.2, 0.14 * v); this.noise('highpass', 4500, 2500, 0.09, 0.3 * v); }
           if (strong) this.noise('lowpass', 300, 60, 0.4, 0.7, 0.03);
         },
+        splash() { this.noise('bandpass', 900, 2200, 0.16, 0.22, 0, 1.2); this.tone('sine', 420, 190, 0.09, 0.12); },
         crash() { this.tone('square', 110, 32, 0.28, 0.4); this.noise('lowpass', 1400, 120, 0.4, 0.8); },
         ko() { this.tone('sawtooth', 420, 60, 0.5, 0.22, 0.05); this.tone('sine', 880, 1760, 0.5, 0.1, 0.18, 0.1); },
         turn() { [784, 1175].forEach((f, i) => this.tone('triangle', f, f, 0.22, 0.2, i * 0.09)); },
@@ -1723,13 +1761,37 @@
     // ============================================================
     // 6. 이동 / A* 길찾기 / 전투 / 넉백 / AI
     // ============================================================
+    // ---- 속성 전장 ----
+    const LAVA_DMG = 4, WIND_COST = 0.4, WIND_SIDE = 0.7, WIND_EVERY = 2; // 바람 방향 0.4, 그 양옆 0.7
+    const lavaHurts = (u, t) => !!t && t.terrain === 'lava' && u.element !== 'fire' && !u.isFlying;
+    const isSwimming = (unit, t) => state.mapId === 'tidal_marsh' && t.terrain === 'water' && unit.element === 'water';
+    function rides(unit, from, to) { // 바람을 타면 그 이동 비용, 아니면 0
+      if (!state.wind || unit.element !== 'air') return 0;
+      const k = (getDirIndex(from, to) - state.wind.dir + 6) % 6;
+      return k === 0 ? WIND_COST : (k === 1 || k === 5 ? WIND_SIDE : 0);
+    }
+    // 불구덩이에 서 있는 유닛이 데임. 스스로 들어갔을 때는 체력 1을 남김(밀려서 빠지면 쓰러질 수 있음)
+    function burnOnLava(u) {
+      const n = lavaHurts(u, state.map.get(hexKey(u.q, u.r))) ? Math.min(LAVA_DMG, u.hp - 1) : 0;
+      if (n <= 0) return;
+      const c = unitCenter(u); hurt(u, n); u.hitFlash = 0.8; fxBurst('fire', c.x, c.y + 6, 14, 1); Sfx.play('hit', 'fire'); teach('lava');
+      addFloat(u.q, u.r, `불구덩이 -${n}`, '#fb923c', 14, 16);
+    }
+    // 바람은 2라운드마다 60도씩 돎. 다음 방향을 미리 알 수 있음
+    function turnWind() {
+      if (!state.wind || (state.turn - 1) % WIND_EVERY) return;
+      state.wind.dir = (state.wind.dir + 1) % 6;
+      showBanner('🌬️', '바람이 바뀌었다', '하늘 속성은 바람 부는 쪽으로 멀리 날아갈 수 있어요'); Sfx.play('step', true);
+    }
     function moveCost(from, to, unit) {
       if (to.terrain === 'pillar') return Infinity;
-      if (unit.isFlying) return 1;
+      if (unit.isFlying) return rides(unit, from, to) || 1;
       const diff = to.height - from.height;
       if (Math.abs(diff) >= 2) return Infinity;
       let cost = to.terrain === 'water' && !(WATERFOLK.has(unit.defId) && ruleOn('afloat')) ? 2 : 1;
       if (state.mapId === 'plains' && to.terrain === 'road') cost = Math.max(0.5, cost - 0.5);
+      if (isSwimming(unit, to)) cost = 0.5;
+      if (rides(unit, from, to)) return Math.min(cost, rides(unit, from, to)); // 바람을 타면 오르막도 가뿐함
       if (diff === 1) cost += 1;
       return cost;
     }
@@ -1764,6 +1826,7 @@
           }
         }
       }
+      if (unit.team === 'ai') for (const k of [...costSoFar.keys()]) if (lavaHurts(unit, state.map.get(k))) costSoFar.delete(k); // 적은 스스로 불구덩이에 서지 않음
       costSoFar.delete(hexKey(unit.q, unit.r)); // 제자리는 이동으로 치지 않음
       for (const u of state.units) {
         if (u.hp > 0 && u.id !== unit.id) costSoFar.delete(hexKey(u.q, u.r));
@@ -1998,7 +2061,8 @@
       if (blk) return { type: 'unit', dmg: bump, blk, dir: d };
       const cur = state.map.get(hexKey(def.q, def.r));
       const fall = (cur ? cur.height : 0) - next.height >= 2 && !def.isFlying;
-      return { type: 'push', dmg: fall ? (state.mapId === 'sky_spire' ? 5 + boonOf(atk.team, 'knock') : bump) : 0, next, dir: d };
+      const burn = lavaHurts(def, next) ? LAVA_DMG : 0;
+      return { type: 'push', dmg: (fall ? (state.mapId === 'sky_spire' ? 5 + boonOf(atk.team, 'knock') : bump) : 0) + burn, burn, next, dir: d };
     }
     async function applyKnockback(atk, def) {
       const k = knockbackResult(atk, def);
@@ -2023,7 +2087,8 @@
       def.animActive = false;
       if (k.dmg) {
         hurt(def, k.dmg);
-        addFloat(def.q, def.r, `추락 -${k.dmg}`, '#f43f5e', 16);
+        addFloat(def.q, def.r, `${k.burn ? '불구덩이' : '추락'} -${k.dmg}`, '#f43f5e', 16);
+        if (k.burn) { fxBurst('fire', b.x, b.y, 22, 1.4); fxRing(b.x, b.y, '#fb923c', hexSize * 1.4, 0.45); }
         shake(9); Sfx.play('crash'); fxBurst('earth', b.x, b.y, 12, 1.2);
       }
     }
@@ -2183,6 +2248,8 @@
           u.hopZ = Math.sin(p * Math.PI) * 14;
           await sleep(16);
         }
+        if (path[i + 1].terrain === 'water' && !u.isFlying) { fxBurst('water', b.x, b.y - 2, 9, 0.8); fxRing(b.x, b.y, '#bae6fd', hexSize * 0.9, 0.35); Sfx.play('splash'); }
+        else if (rides(u, path[i], path[i + 1])) fxBurst('air', a.x, a.y - 12, 4, 0.7);
       }
       u.hopZ = 0; u.animActive = false;
     }
@@ -2273,7 +2340,7 @@
         updateAttackables(u);
         advanceTut(1);
       }
-      captureCrystal(u);
+      captureCrystal(u); burnOnLava(u);
       if (isAfloat(u, targetTile)) { teach('afloat'); addFloat(u.q, u.r, '💧 공격 +2 방어 +1', '#7dd3fc', 34, 14); }
       if (isPerched(u, targetTile)) { teach('perch'); addFloat(u.q, u.r, '🏹 사거리 +1', '#bef264', 34, 14); }
       if (u.team === 'player' && u.hp > 0) state.reachable = moveOptions(u);
@@ -2388,6 +2455,9 @@
       magic:  ['호위 관통!', '마법 공격은 호위가 막지 못하고 소환사가 그대로 맞습니다'],
       behind: ['등 뒤가 비었다!', '호위가 보지 않는 뒤쪽에서 공격하면 막아 주지 못합니다. 호위의 방향도 신경 쓰세요'],
       assist: ['협공!', '소환사가 공격한 적이 닉스나 운디네의 사거리 안에 있으면 함께 쏩니다. 정령마다 라운드에 한 번, 피해는 절반이고 호위도 뚫어요'],
+      lava: ['불구덩이!', '불구덩이에 서면 피해 4를 받아요. 불 속성과 나는 유닛은 괜찮습니다. 적을 밀어 넣어 보세요'],
+      tide: ['첨벙첨벙!', '물 속성은 물에서 두 배로 멀리 움직입니다. 다른 유닛은 물에서 느려져요'],
+      wind: ['돌풍이 분다!', '하늘 속성은 바람 부는 쪽으로 훨씬 멀리 움직입니다. 바람은 2라운드마다 60도씩 돌아요'],
       afloat: ['물의 힘!', '닉스와 운디네는 물 위에 서면 공격 +2, 방어 +1을 받고, 물에서도 느려지지 않습니다'],
       perch: ['고지 사격!', '궁수와 원거리 마법사는 높이 2 이상에 서면 사거리가 1 늘어납니다. 활 표시가 있는 칸을 노려 보세요'],
       topple: ['무너뜨리기!', '근접 유닛은 옆의 기둥을 반대쪽으로 쓰러뜨립니다. 2칸 안의 모두가 피해 6, 방어도 호위도 소용없고 그 자리에 길이 열려요']
@@ -2397,7 +2467,7 @@
       const seen = settings.guardSeen || (settings.guardSeen = []);
       if (state.tutStep || seen.includes(id)) return;
       seen.push(id); saveSettings();
-      showBanner({ topple: '💥', assist: '🤝', perch: '🏹', afloat: '💧' }[id] || '🛡️', ...GUARD_LESSONS[id]);
+      showBanner({ topple: '💥', assist: '🤝', perch: '🏹', afloat: '💧', lava: '🔥', tide: '🌊', wind: '🌬️' }[id] || '🛡️', ...GUARD_LESSONS[id]);
     }
 
     async function performAttack(atk, def, opts = {}) {
@@ -2716,6 +2786,8 @@
       processCrystalsAndUpkeep('player');
       processCrystalsAndUpkeep('ai');
       if (state.surge) { state.surge = false; state.event = null; }
+      turnWind();
+      for (const u of state.units) if (u.hp > 0) burnOnLava(u);
       for (const u of state.units) {
         if (u.hp <= 0) continue;
         const burn = Math.min(u.hp - 1, (u.effects || []).reduce((n, e) => n + (e.dot || 0), 0)); // 화상으로는 쓰러지지 않음
@@ -2736,7 +2808,7 @@
       // 두 마스터에게서 거리가 비슷하고 걸어서 갈 수 있는 빈칸
       const gap = t => Math.abs(hexDist(t, pm) - hexDist(t, am));
       const walkIn = t => getNeighbors(t.q, t.r).filter(n => n.terrain !== 'pillar' && moveCost(n, t, {}) < Infinity).length;
-      const free = state.tiles.filter(t => t.terrain !== 'pillar' && !t.isCrystal && !t.isBridge && !getUnitAt(t.q, t.r) && Math.min(hexDist(t, pm), hexDist(t, am)) >= 3 && walkIn(t) >= 3 && gap(t) <= 2)
+      const free = state.tiles.filter(t => t.terrain !== 'pillar' && t.terrain !== 'lava' && !t.isCrystal && !t.isBridge && !getUnitAt(t.q, t.r) && Math.min(hexDist(t, pm), hexDist(t, am)) >= 3 && walkIn(t) >= 3 && gap(t) <= 2)
         .sort((a, b) => gap(a) - gap(b) || (a.q * 7 + a.r) - (b.q * 7 + b.r)).filter((t, i, l) => gap(t) <= gap(l[0]) + 1);
       const pool = Object.keys(EVENTS).filter(k => k !== state.lastEvent && (k === 'surge' || free.length));
       const id = pool[Math.floor(Math.random() * pool.length)] || 'surge', t = free[Math.floor(Math.random() * free.length)];
@@ -2857,7 +2929,7 @@
       approach: 1.15, guard: 1, guardTank: 2.2,                     // 적 마스터로 전진, 길목 막기
       knockCrystal: 3, knockAway: 1.5, wait: 0.6,                  // 마정석에서 밀어내기, 아군 마스터에게서 떼어내기, 대기
       spring: 9,                                                   // 정령의 샘
-      perch: 1.2, afloat: 2.2, assist: 1.5, openGuard: 2, bodyguard: 2.5,                                // 호위를 쓰게 만들기, 마스터 곁에서 호위
+      lava: 9, perch: 1.2, afloat: 2.2, assist: 1.5, openGuard: 2, bodyguard: 2.5,                                // 호위를 쓰게 만들기, 마스터 곁에서 호위
       hold: 5,                                                     // 노움이 마정석 위에서 버티기
       sumCost: 0.85, sumTight: 0.4, sumTop: 3.3, sumRest: 2       // 소환: 비싼 정령 선호, 여유 없을 때, 가장 위협적인 적/나머지 적과의 상성
     };
@@ -2961,7 +3033,7 @@
         return (exp * W.threat + (dead ? 0 : deadly ? W.deadly : heavy ? W.heavy : 0)) * S.threat / bold;
       };
       const place = t => {
-        let v = t.height * W.height * (u.range > 1 ? 1.5 : 1) - (t.terrain === 'water' && !u.isFlying ? (isAfloat(u, t) ? -W.afloat : W.water) : 0);
+        let v = t.height * W.height * (u.range > 1 ? 1.5 : 1) - (t.terrain === 'water' && !u.isFlying ? (isAfloat(u, t) || isSwimming(u, t) ? -W.afloat : W.water) : 0) - (lavaHurts(u, t) ? W.lava * (u.isMaster ? 2 : 1) : 0);
         if (t.isCrystal && t.owner !== u.team) v += (W.capture + (early && !t.owner ? W.opening : 0)) * S.capture;
         if (goals.length) v -= Math.min(9, ...goals.map(c => hexDist(c, t))) * W.toCrystal * S.capture * (early ? 1.6 : 1) * (u.isMaster ? 0.6 : 1);
         if (t.isCrystal && u.defId === 'gnome') v += W.hold;
@@ -3079,7 +3151,7 @@
       }
       if (!best) return null;
       const boss = foes.find(e => e.isMaster), d = best.d;
-      const spot = t => (t.isCrystal && t.owner !== team ? 6 : 0) + (WATERFOLK.has(d.id) && t.terrain === 'water' ? 1.5 : 0) + t.height * 0.5 - hexDist(t, boss) * (d.range > 1 ? 0.2 : 0.8)
+      const spot = t => (t.isCrystal && t.owner !== team ? 6 : 0) + (WATERFOLK.has(d.id) && t.terrain === 'water' ? 1.5 : 0) - (lavaHurts(d, t) ? 12 : 0) + t.height * 0.5 - hexDist(t, boss) * (d.range > 1 ? 0.2 : 0.8)
         - threat.list.filter(x => x.from.has(hexKey(t.q, t.r))).length * (d.def >= 6 ? 0.2 : 0.9);
       return { def: d, tile: slots.reduce((a, b) => (spot(b) > spot(a) ? b : a)) };
     }
@@ -3312,6 +3384,7 @@
       state.mode = mode; state.stageId = stageId; state.mapId = mapId; state.size = size; state.foe = foe;
       state.playerMasterId = playerMasterId; state.aiMasterId = aiMasterId;
       state.map.clear(); state.tiles = []; state.units = []; state.floatingTexts = [];
+      state.wind = mapId === 'gale_ridge' ? { dir: seed % 6 } : null;
       state.starved = { player: false, ai: false }; state.stats = newStats(); goalsDone = []; state.fx = []; state.freezeUntil = 0;
       state.turn = 1; state.timeOfDay = 'day'; state.timeCycle = MAP_PRESETS[mapId].cycle; state.timeCounter = state.timeCycle;
       state.currentTeam = 'player'; state.activeId = null; state.roundTimer = ROUND_TICKS; state.gameOver = false; state.isBusy = false;
@@ -3379,6 +3452,7 @@
         }
         if (st && st.opening) { showDialogue([...st.opening, ...(st.lesson ? [{ s: '나', t: st.lesson.say }] : [])], nextTurn); return; }
       }
+      if (ELEMENTAL_MAPS.includes(mapId)) teach({ ember_crater: 'lava', tidal_marsh: 'tide', gale_ridge: 'wind' }[mapId]);
       nextTurn();
     }
 
@@ -3454,8 +3528,8 @@
 
     // 쓰러뜨리는 기둥: 맵 색에 맞춘 도트. 수정·얼음 맵은 타일 그림의 결정을 씀
     const CRYSTAL_MAPS = new Set(['crystal_altar', 'glacial_cave']);
-    const PAVED_MAPS = new Set(['plains', 'sky_spire', 'canyon', 'eclipse_ruins']); // 타일 시트의 기둥 칸이 빈 돌바닥인 맵
-    const COLUMN_AT = { plains: 0, twin_bridges: 0, sky_spire: 1, canyon: 2, eclipse_ruins: 3 }; // assets/fx/column.webp 안의 순서
+    const PAVED_MAPS = new Set(['plains', 'sky_spire', 'canyon', 'eclipse_ruins', 'ember_crater', 'tidal_marsh', 'gale_ridge']); // 타일 시트의 기둥 칸이 빈 돌바닥인 맵
+    const COLUMN_AT = { plains: 0, twin_bridges: 0, sky_spire: 1, canyon: 2, eclipse_ruins: 3, ember_crater: 3, tidal_marsh: 0, gale_ridge: 1 }; // assets/fx/column.webp 안의 순서
     const COLUMN_PAL = { canyon: ['#f3c9a0', '#cf8d62', '#96573c', '#4a241a'], eclipse_ruins: ['#d3ddd6', '#93a49c', '#5f706a', '#28332f'], sky_spire: ['#ffffff', '#d9d6d0', '#a09c98', '#4b4848'] };
     const columnCache = {};
     function columnArt() {
@@ -3499,6 +3573,26 @@
         drawColumnAt(p.x, p.y, 0, hide ? 0.6 : 1);
       }
     }
+    // 바람: 화면을 가로지르는 흰 줄기. 방향은 맵을 돌려도 맞음
+    const windAngle = dir => { const a = hexToPixel(0, 0, 0), d = HEX_DIRS[dir], b = hexToPixel(d.q, d.r, 0); return Math.atan2(b.y - a.y, b.x - a.x); };
+    function drawWind() {
+      if (!state.wind) return;
+      const ang = windAngle(state.wind.dir), W = viewW / camera.zoom, H = viewH / camera.zoom, L = Math.hypot(W, H) + 160, cx = -camera.x / camera.zoom, cy = -camera.y / camera.zoom;
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang); ctx.lineCap = 'round';
+      for (let i = 0; i < 22; i++) {
+        const v = 150 + seededRand(i * 9 + 1) * 190, x = ((state.animTime * v + seededRand(i * 5 + 2) * L) % L) - L / 2, y = (seededRand(i * 3 + 7) - 0.5) * L, len = 34 + seededRand(i + 40) * 60;
+        ctx.strokeStyle = `rgba(255,255,255,${0.12 + seededRand(i * 11) * 0.2})`; ctx.lineWidth = 1 + seededRand(i * 17) * 1.4;
+        ctx.beginPath(); ctx.moveTo(x - len, y); ctx.quadraticCurveTo(x - len * 0.5, y + 5 * Math.sin(state.animTime * 3 + i), x, y); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    function updateWindPill() {
+      const b = document.getElementById('windPill'); b.classList.toggle('hidden', !state.wind);
+      if (!state.wind) return;
+      const left = WIND_EVERY - (state.turn - 1) % WIND_EVERY, deg = d => Math.round(windAngle(d) * 180 / Math.PI), arrow = (d, px, o) => `<svg width="${px}" height="${px}" viewBox="0 0 24 24" style="transform:rotate(${deg(d)}deg);opacity:${o}"><path d="M3 12h15M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      b.innerHTML = `${arrow(state.wind.dir, 24, 1)}<span>바람</span><span class="text-slate-300">${left}R 뒤</span>${arrow((state.wind.dir + 1) % 6, 15, 0.7)}`;
+    }
+
     // 실습 화살표: 지금 유닛이 가면 배울 수 있는 칸(가까운 3곳)
     let drillSpots = { key: '', list: [] };
     function drawDrill() {
@@ -3561,7 +3655,7 @@
         const a = (Math.PI / 180) * (60 * i - 30);
         pts.push({ x: p.x + hexSize * Math.cos(a), y: p.y + hexSize * Math.sin(a) * ISO_Y });
       }
-      const pair = t.terrain === 'water' ? pal.water : (t.terrain === 'road' || t.isBridge ? pal.road : (t.terrain === 'stone' || t.terrain === 'pillar' ? pal.stone : pal.grass));
+      const pair = t.terrain === 'water' || t.terrain === 'lava' ? pal.water : (t.terrain === 'road' || t.isBridge ? pal.road : (t.terrain === 'stone' || t.terrain === 'pillar' ? pal.stone : pal.grass));
       const tileSheet = SpriteManager.get('tileSheets', state.mapId);
       const wall = Math.max(8, t.height * ELEV_STEP + 7);
 
@@ -3586,7 +3680,7 @@
         if (t.isBridge)        { col = 0; row = 1; }
         else if (t.isCrystal)  { col = 2; row = 1; }
         else if (t.terrain === 'pillar') { col = 1; row = CRYSTAL_MAPS.has(state.mapId) || PAVED_MAPS.has(state.mapId) ? 1 : 0; } // 돌 기둥은 drawColumn이 따로 세움
-        else if (t.terrain === 'water')  { col = 2; row = 0; }
+        else if (t.terrain === 'water' || t.terrain === 'lava') { col = 2; row = 0; }
         else if ((t.paved || t.terrain === 'road') && PAVED_MAPS.has(state.mapId)) { col = 1; row = 1; } // 깔린 돌바닥
         else if (t.terrain === 'stone' || t.terrain === 'road')  { col = 1; row = 0; }
         else                   { col = 0; row = 0; }
@@ -3621,6 +3715,15 @@
         ctx.restore();
       }
 
+      if (t.terrain === 'lava') { // 끓는 빛과 거품
+        const a = 0.16 + 0.12 * Math.sin(state.animTime * 2 + t.q * 1.7 + t.r * 2.3), g = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, hexSize * 0.85);
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; g.addColorStop(0, `rgba(255,190,70,${a + 0.14})`); g.addColorStop(1, 'rgba(255,80,0,0)'); ctx.fillStyle = g; ctx.fill();
+        for (let i = 0; i < 2; i++) { const q = (state.animTime * 0.55 + seededRand(t.q * 13 + t.r * 29 + i * 5)) % 1, x = p.x + (seededRand(t.q * 7 + t.r * 3 + i) - 0.5) * hexSize; ctx.fillStyle = `rgba(255,214,120,${0.75 * (1 - q)})`; ctx.fillRect(Math.round(x), Math.round(p.y - q * hexSize * 0.9), 2, 3); }
+        ctx.restore();
+      } else if (t.terrain === 'water' && state.mapId === 'tidal_marsh') { // 잔물결
+        const q = (state.animTime * 0.4 + seededRand(t.q * 13 + t.r * 29)) % 1; ctx.save(); ctx.strokeStyle = `rgba(224,250,255,${0.5 * (1 - q)})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(p.x, p.y, hexSize * 0.7 * q, hexSize * 0.35 * q, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        ctx.beginPath(); pts.forEach((pt, i) => i ? ctx.lineTo(pt.x, pt.y) : ctx.moveTo(pt.x, pt.y)); ctx.closePath();
+      }
       ctx.strokeStyle = tileSheet ? 'rgba(18,12,18,0.22)' : 'rgba(18,12,18,0.52)'; ctx.lineWidth = 1; ctx.stroke();
 
       const k = hexKey(t.q, t.r);
@@ -3632,8 +3735,9 @@
         ctx.strokeStyle = stop ? '#fb923c' : '#38bdf8'; ctx.lineWidth = again ? 1.5 : 2; if (again) ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
       }
       if (state.reachable.has(k) && state.selectedId === state.activeId) { // 지금 유닛에게 좋은 칸: 고지, 물
-        const a = getUnitById(state.activeId), mark = a && !getUnitAt(t.q, t.r) && (isAfloat(a, t) ? '💧' : isPerched(a, t) ? '🏹' : '');
-        if (mark) { ctx.font = `${Math.round(hexSize * 0.5)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText(mark, p.x, p.y); ctx.textBaseline = 'alphabetic'; }
+        const a = getUnitById(state.activeId), mark = a && !getUnitAt(t.q, t.r) && (lavaHurts(a, t) ? '🔥' : isAfloat(a, t) ? '💧' : isPerched(a, t) ? '🏹' : '');
+        if (mark === '🔥') { ctx.font = '900 13px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#1c1917'; ctx.strokeText(`-${LAVA_DMG}`, p.x, p.y + 4); ctx.fillStyle = '#fecaca'; ctx.fillText(`-${LAVA_DMG}`, p.x, p.y + 4); }
+        else if (mark) { ctx.font = `${Math.round(hexSize * 0.5)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText(mark, p.x, p.y); ctx.textBaseline = 'alphabetic'; }
       }
       if (summonKeys.has(k)) { ctx.fillStyle = 'rgba(52,211,153,0.32)'; ctx.fill(); ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2; ctx.stroke(); }
       if (skillKeys.has(k)) { ctx.fillStyle = 'rgba(192,132,252,0.32)'; ctx.fill(); ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2; ctx.stroke(); }
@@ -3868,7 +3972,7 @@
       for (const t of state.tiles) {
         const p = hexToPixel(t.q, t.r, 0);
         const mx = ox + p.x * scale, my = oy + p.y / ISO_Y * scale;
-        mctx.fillStyle = t.isCrystal ? (t.owner === 'player' ? '#38bdf8' : (t.owner === 'ai' ? '#f87171' : '#2dd4bf')) : (t.terrain === 'water' ? '#1e40af' : '#475569');
+        mctx.fillStyle = t.isCrystal ? (t.owner === 'player' ? '#38bdf8' : (t.owner === 'ai' ? '#f87171' : '#2dd4bf')) : (t.terrain === 'water' ? '#1e40af' : t.terrain === 'lava' ? '#ea580c' : '#475569');
         mctx.fillRect(mx - dot / 2, my - dot / 2, dot, dot);
       }
       for (const t of state.tiles) if (t.spring) { const p = hexToPixel(t.q, t.r, 0); mctx.fillStyle = '#fef08a'; mctx.beginPath(); mctx.arc(ox + p.x * scale, oy + p.y / ISO_Y * scale, 3, 0, Math.PI * 2); mctx.fill(); }
@@ -3928,6 +4032,7 @@
       drawTurnSpot();
       if (AI_DEBUG) drawAiDebug();
       drawFx(frozen ? 0 : dt);
+      drawWind();
       drawForecasts(); drawTopple(); drawDrill();
 
       for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
@@ -3982,7 +4087,7 @@
     const togglePower = on => { document.getElementById('powerPanel').classList.toggle('hidden', !on); if (on) updatePower(); };
 
     function updateHUD() {
-      updatePower();
+      updatePower(); updateWindPill();
       const pm = state.units.find(u => u.hp > 0 && u.team === 'player' && u.isMaster);
       const pc = countCrystals('player'), ac = countCrystals('ai');
       turnText.textContent = `R${state.turn}`;
@@ -4209,6 +4314,7 @@
       road:   { name: '흙길',   col: 1, row: 0, move: '0.5', desc: '빠르게 지나갈 수 있는 길' },
       stone:  { name: '바위',   col: 1, row: 0, move: '1', desc: '단단한 땅. 주로 높은 곳에 있음' },
       water:  { name: '물',     col: 2, row: 0, move: '2', desc: '걸어서 지나면 이동력을 2배로 씀' },
+      lava:   { name: '불구덩이', col: 2, row: 0, move: '1', desc: '서 있으면 들어설 때와 라운드마다 피해 4. 불 속성과 나는 유닛은 안전' },
       bridge: { name: '다리',   col: 0, row: 1, move: '1', desc: '강을 건너는 길목' },
       pillar: { name: '기둥',   col: 1, row: 1, move: '이동 불가', desc: '지나갈 수 없음. 밀려서 부딪히면 충돌 피해. 근접 유닛이 옆에서 무너뜨리면 반대쪽 2칸에 피해 6, 길이 열림' }
     };
@@ -4262,6 +4368,8 @@
       if (id !== 'pillar') rows.push(t.height > 0 ? `<div>⛰️ 높이 <b>${t.height}</b> <span class="text-slate-400">· 낮은 적 공격 시 한 단계당 피해 +${step}%</span></div>` : '<div>⛰️ 높이 <b>0</b> <span class="text-slate-400">· 높은 곳의 적에게 불리</span></div>');
       const nearPillar = getNeighbors(t.q, t.r).some(n => n.terrain === 'pillar');
       const sp = [];
+      if (id === 'lava') sp.push(['불 속성·비행: 피해 없음', 1], ['그 밖의 유닛: 피해 -4', 0]);
+      if (id === 'water' && state.mapId === 'tidal_marsh') sp.push(['물 속성: 이동 비용 0.5', 1]);
       if (id === 'water' && ruleOn('afloat')) sp.push([`닉스·운디네: 공격 +${AFLOAT.atk}, 방어 +${AFLOAT.def}, 느려지지 않음`, 1]);
       if (id !== 'pillar') {
         if (state.mapId === 'twin_bridges' && id === 'water') sp.push(['방어 -10%', 0]);
@@ -4540,7 +4648,7 @@
       const fm = document.getElementById('freeMapSelect');
       const fa = document.getElementById('freeAiSelect');
       if (!fm.options.length) {
-        Object.values(MAP_PRESETS).forEach(p => fm.add(new Option(`${p.name}`, p.id)));
+        Object.values(MAP_PRESETS).sort((a, b) => ELEMENTAL_MAPS.includes(a.id) - ELEMENTAL_MAPS.includes(b.id)).forEach(p => fm.add(new Option(`${p.name}`, p.id)));
         Object.entries(MAP_SHAPES).forEach(([k, v]) => document.getElementById('freeShapeSelect').add(new Option(v.name, k)));
         Object.entries(FOE_LEVELS).forEach(([k, v]) => document.getElementById('freeLevelSelect').add(new Option(v.name, k, k === 'normal', k === 'normal')));
         MASTER_CLASSES.forEach(m => fa.add(new Option(`${m.emoji} ${m.charName} (${m.name})`, m.id)));
@@ -4908,6 +5016,7 @@
     window.addEventListener('resize', resizeCanvas);
     if (window.ResizeObserver) new ResizeObserver(resizeCanvas).observe(canvas.parentElement);
 
+    document.getElementById('windPill').onclick = () => showBanner('🌬️', '돌풍', '하늘 속성(카이·리네아·하피·그리핀)은 큰 화살표 쪽 이동 비용이 0.4, 그 양옆은 0.7입니다. 작은 화살표는 다음 바람');
     document.getElementById('powerBar').onclick = () => togglePower(document.getElementById('powerPanel').classList.contains('hidden'));
     document.getElementById('powerPanel').onclick = () => togglePower(false);
     canvas.addEventListener('pointerdown', () => togglePower(false));
