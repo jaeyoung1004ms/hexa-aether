@@ -96,13 +96,11 @@
       to { opacity: 1; translate: 0 0; }
     }
     .logo { font-weight: 900; letter-spacing: -0.02em; background: linear-gradient(180deg, #fffbeb 15%, #fcd34d 55%, #d97706 95%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 6px rgba(0,0,0,.75)); }
-    /* 메인 메뉴: 타이틀의 제단에 고른 캐릭터가 서고, 버튼은 금테 두른 육각 조각 */
-    .mm{--art:url(./assets/maps/menu.webp);background:#0b1120;overflow:hidden}
-    .mm-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,12,28,.62) 0,rgba(8,12,28,.12) 15%,transparent 45%,rgba(8,12,28,.55) 68%,rgba(8,12,28,.95) 84%)}
-    .mm-hero{left:0;right:0;top:25.5%;height:44%;display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 100%;animation:mmBreath 3.8s ease-in-out infinite}
-    .mm-hero img{height:100%;max-width:88%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 0 16px rgba(165,180,252,.6)) drop-shadow(0 8px 8px rgba(0,0,0,.55))}
-    .mm-foot{left:32%;top:66.6%;width:36%;height:4.4%;background:radial-gradient(closest-side,rgba(4,6,18,.8),transparent)}
-    @keyframes mmBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.008,.992)}}
+    /* 메인 메뉴: 타이틀 그림이 그대로 이어지고 버튼만 떠오름. 버튼은 금테 두른 육각 조각 */
+    .mm{--art:url(./assets/maps/title.webp);background:#0b1120;overflow:hidden}
+    .mm-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,12,28,.4) 0,transparent 14%,transparent 56%,rgba(8,12,28,.6) 72%,rgba(8,12,28,.95) 86%)}
+    .mm-ui{animation:mmUp .45s cubic-bezier(.2,.8,.3,1) both}
+    @keyframes mmUp{from{opacity:0;transform:translateY(36px)}}
     .mm-go{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:70px;padding:9px 12px 9px 16px;text-align:left;color:#fff;border-radius:6px;background-size:cover;background-position:center;border:2px solid #e9b949;box-shadow:0 0 0 2px #1a1230,0 0 0 3px rgba(233,185,73,.55),0 6px 22px rgba(233,185,73,.28)}
     .mm-go b{display:block;font-size:19px;font-weight:900;line-height:1.2;color:#ffeab6;text-shadow:0 2px 4px #000}
     .mm-go small{display:block;margin-top:2px;font-size:12px;font-weight:700;color:#e2e8f0;text-shadow:0 1px 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -124,7 +122,7 @@
     .mm-hex:focus-visible,.mm-go:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}
     .mm svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
     @media (max-height:680px){.mm-go{min-height:60px}.mm-row{max-width:320px}.mm-hex small{display:none}}
-    @media (prefers-reduced-motion:reduce){.mm-hero{animation:none}}
+    @media (prefers-reduced-motion:reduce){.mm-ui{animation:none}}
     .set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(15,23,42,.9); border: 1px solid #334155; }
     .set-row b { display: block; font-size: 14px; color: #f1f5f9; } .set-row small { font-size: 11.5px; color: #94a3b8; }
     @keyframes ken { from { transform: scale(1.04); } to { transform: scale(1.16) translateY(-2%); } }
@@ -358,17 +356,17 @@
     <div id="page-menu" class="hub-page mm hidden absolute inset-0">
       <div class="tt-back"></div>
       <div class="tt-stage" id="menuStage">
-        <div class="mm-foot"></div>
-        <div class="mm-hero"><img id="menuHero" alt="" draggable="false"></div>
+        <div class="tt-gem"></div>
+        <div class="tt-glow"></div>
       </div>
       <div class="mm-shade"></div>
       <div class="relative h-full max-w-md mx-auto px-4 flex flex-col justify-between" style="padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))">
         <div class="flex items-center gap-2">
-          <img src="./assets/maps/logo.webp" alt="테세리아" draggable="false" class="h-9 mr-auto">
-          <span class="shard text-[13px] font-black text-amber-200 bg-slate-950/75 border border-amber-400/50 px-3 py-1.5 rounded-xl">✨ 0</span>
+          <h1 class="sr-only">테세리아</h1>
+          <span class="ml-auto shard text-[13px] font-black text-amber-200 bg-slate-950/75 border border-amber-400/50 px-3 py-1.5 rounded-xl">✨ 0</span>
           <button data-page-to="settings" aria-label="설정" class="game-btn grid place-items-center w-11 h-11 rounded-xl text-amber-200 bg-slate-950/75 border border-amber-400/50"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/><circle cx="12" cy="12" r="6.4"/></svg></button>
         </div>
-        <div class="space-y-3">
+        <div class="mm-ui space-y-3">
           <button id="closeHubBtn" class="hidden mm-back game-btn"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M10 6l-6 6 6 6M4 12h16"/></svg>전투로 돌아가기</button>
           <button data-page-to="campaign" id="menuGo" class="mm-go game-btn"><span class="flex-1 min-w-0"><b id="menuGoText">모험 시작</b><small id="menuStageName"></small><span class="mm-bar block"><span id="menuBar"></span></span><small id="menuProgress"></small></span><i><svg viewBox="0 0 24 24" width="24" height="24" style="stroke-width:3"><path d="M9 5l7 7-7 7"/></svg></i></button>
           <div class="mm-row">
@@ -5097,7 +5095,6 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       const cm = document.getElementById('menuCoach'), open = coachOpen(); cm.style.opacity = open ? '' : 0.6; cm.setAttribute('aria-disabled', !open); document.getElementById('menuCoachNote').textContent = open ? (meta.run && meta.run.wins && !meta.run.over ? `${meta.run.wins}연승 도전 중` : `최고 ${meta.bestRun || 0}연승`) : PART1 ? '2부에서 공개' : '🔒 최종장을 깨면 열려요';
       document.getElementById('menuProgress').textContent = `${cleared} / ${CAMPAIGN_STAGES.length} 클리어 · ★ ${CAMPAIGN_STAGES.reduce((n, x) => n + stageStars(x), 0)}`;
       const hero = MASTER_CLASSES.find(c => c.id === chosenMaster());
-      document.getElementById('menuHero').src = `./assets/portraits/${CLASS_TO_SPRITE_KEY[hero.id]}.webp`;
       document.getElementById('menuHeroName').textContent = hero.charName;
       const nx = CAMPAIGN_STAGES.find(x => x.id === nextId) || CAMPAIGN_STAGES[CAMPAIGN_STAGES.length - 1];
       document.getElementById('menuGoText').textContent = !cleared ? '모험 시작' : cleared < CAMPAIGN_STAGES.length ? '모험 이어하기' : '모험 다시 보기';
