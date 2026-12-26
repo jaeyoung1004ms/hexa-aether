@@ -130,6 +130,13 @@ hexa-aether/
 - 역전: 내 차례에 판세가 42 이하에서 52 이상으로, 14 넘게 오르면(`FLIP`) 맞는 순간 느려지고(`slowUntil`) "판을 뒤집었다!" 띠. AI 대전에서 2~3판에 한 번.
 - 결과 화면 `momentCard`: 판세 그래프와 승부가 갈린 차례(`keyMoment`). 마지막 일격은 지고 있다가 끝냈을 때만 인정.
 
+**안드로이드 앱 (2026-12-26)** `app/`: Capacitor 9(노드 24 필요). 게임을 앱 안에 통째로 넣어 인터넷 없이 돌아감. 인터넷 권한도 뺌(수집하는 정보 없음).
+- 이 작업 공간에서는 안드로이드 도구를 받을 수 없어 **GitHub Actions**(`.github/workflows/android.yml`)가 만듦. `app/`이 바뀐 채 main에 올라가면 자동 실행. 게임만 고쳤을 때는 `app/android/app/build.gradle`의 versionCode를 올리면 됨(스토어에 올릴 때마다 어차피 올려야 함).
+- 결과는 `app-build` 갈래에 덮어써서 올림: 시험판 APK, 서명 안 된 스토어용 AAB, 가상 기기 화면(`app/try.sh`), 기록. `git fetch origin app-build`로 받음.
+- 앱 번호 `com.hexaaether.game`(스토어에 한 번 올리면 못 바꿈), 시험판은 `.trial`이 붙어 나란히 깔림. `trial.keystore`는 시험판 전용이라 공개돼도 됨. **스토어용 열쇠는 저장소에 절대 넣지 않음.**
+- 웹 묶음은 `build_release.py <폴더>`가 만듦. 글꼴은 `app/fonts`(게임에 쓰인 글자만). 글에 새 글자가 생기면 만들기가 멈추므로 `tools/make_fonts.py` 다시 실행. 아이콘·시작 화면은 `app/make_icons.py`.
+- 뒤로 가기는 index.html의 `appBack()`. 새 창을 만들면 여기에도 넣고 `bk.py`로 확인.
+
 **출시 계획과 판 나누기 (2026-12-25)** 1부(1~5장)+프리 배틀을 무료로 먼저 출시 → 2부와 감독 모드는 업데이트에서 한 번 결제로 엶(가격 미정, 4,900원 안팎 제안).
 - 원본은 `index.html` 하나(`EDITION='full'`). `tools/build_release.py`가 2부 이야기를 빼고 `EDITION='part1'`로 바꿔 `play/index.html`(웹 미리보기, 저장 키 `hexa_aether_p1_`)을 만듦. 폴더를 주면 그림까지 담은 앱용 묶음(저장 키는 원본과 같아 2부 업데이트 때 기록이 이어짐). `play/`를 직접 고치지 말 것. 시험은 `p1.py`.
 - `TRY_ALL`: 개발용에서 감독 모드를 늘 열어 둠. 2부 출시 때 false.

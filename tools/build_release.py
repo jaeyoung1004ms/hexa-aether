@@ -14,7 +14,12 @@ bad=[w for w in ("'stage_6'","그림자 가렌","그림자 엘라","바로 너�
 if len(sys.argv)>1:
     D=sys.argv[1];shutil.rmtree(D,ignore_errors=True);os.makedirs(D)
     for d in('assets','icons'):shutil.copytree(f'{R}/{d}',f'{D}/{d}')
-    for f in('tailwind.css','manifest.json'):shutil.copy(f'{R}/{f}',D)
+    shutil.copy(R+'/tailwind.css',D);shutil.copytree(R+'/app/fonts',D+'/fonts',ignore=shutil.ignore_patterns('chars.txt'))
+    # 앱은 인터넷에 접속하지 않음: 글꼴은 안에 넣은 것을 쓰고, 웹 전용 줄은 뺌
+    s,n=re.subn(r'<link href="https://fonts\.googleapis[^>]*>','<link href="./fonts/fonts.css" rel="stylesheet">',s);assert n==1
+    r('  <link rel="manifest" href="./manifest.json" />\n','')
+    left=re.findall(r'https?://[^"\' )]+',s);assert not left,('인터넷 주소가 남음',left)
+    miss={c for c in s if '가'<=c<='힣'}-set(open(R+'/app/fonts/chars.txt',encoding='utf-8').read());assert not miss,('글꼴에 없는 글자: tools/make_fonts.py 다시 실행',miss)
 else:
     D=R+'/play';os.makedirs(D,exist_ok=True);r("<head>",'<head>\n  <base href="../" />\n  <meta name="robots" content="noindex" />');s=s.replace("'hexa_aether_","'hexa_aether_p1_")
 open(D+'/index.html','w',encoding='utf-8').write(s);print('1부 판',D,round(len(s.encode())/1024),'KB')

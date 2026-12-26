@@ -1,0 +1,17 @@
+{
+  "name": "hexa-aether-app",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "web": "python3 ../tools/build_release.py www",
+    "sync": "npm run web && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1"
+  }
+}

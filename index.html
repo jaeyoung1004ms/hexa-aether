@@ -5423,6 +5423,33 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
     if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', init);
     else init();
 
+    // ---- 안드로이드 뒤로 가기 ----
+    // 열린 창 닫기 → 고르던 행동 취소 → 이전 화면 → 전투 중이면 메뉴, 첫 화면이면 두 번 눌러 종료. 돌려주는 값이 true면 앱을 닫음
+    let backAt = 0;
+    const isOpen = id => !document.getElementById(id).classList.contains('hidden');
+    function appBack() {
+      if (isOpen('assetModal')) { document.getElementById('closeAssetBtn').click(); return false; }
+      if (isOpen('resultModal') || isOpen('joinModal') || isOpen('boonModal') || isOpen('dialogueOverlay')) return false; // 고르거나 읽어야 넘어가는 창
+      if (!hubModal.classList.contains('hidden')) {
+        if (page === 'intro') { document.getElementById('introSkip').click(); return false; }
+        if (PAGES[page]) { goBack(); return false; }
+        if (inBattle()) { closeHubBtn.onclick(); return false; }
+        if (Date.now() - backAt < 2000) return true;
+        backAt = Date.now(); appToast('한 번 더 누르면 게임을 끝냅니다'); return false;
+      }
+      if (!summonMenu.classList.contains('hidden')) { closeSummonMenu(); return false; }
+      if (isOpen('callMenu')) { document.getElementById('callMenu').classList.add('hidden'); return false; }
+      if (state.summonDefId || state.skillTargeting) { cancelModeBtn.onclick(); return false; }
+      openPage('menu'); return false;
+    }
+    function appToast(t) {
+      let el = document.getElementById('appToast');
+      if (!el) { el = document.createElement('div'); el.id = 'appToast'; document.body.appendChild(el); el.style.cssText = 'position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;padding:10px 18px;border-radius:999px;background:#020617;border:1px solid #64748b;color:#fff;font-size:14px;font-weight:700;white-space:nowrap;pointer-events:none'; }
+      el.textContent = t; el.style.display = ''; clearTimeout(appToast.t); appToast.t = setTimeout(() => { el.style.display = 'none'; }, 2000);
+    }
+    const CapApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+    if (CapApp) CapApp.addListener('backButton', () => { if (appBack()) CapApp.exitApp(); });
+
     // 홈 화면 앱/오프라인 실행 지원
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', async () => {

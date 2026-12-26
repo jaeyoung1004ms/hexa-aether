@@ -1,0 +1,11 @@
+{
+  "appId": "com.hexaaether.game",
+  "appName": "헥사 에테르",
+  "webDir": "www",
+  "backgroundColor": "#0b1120",
+  "loggingBehavior": "none",
+  "android": { "webContentsDebuggingEnabled": false },
+  "plugins": {
+    "SystemBars": { "style": "DARK", "initialViewportFitValueHint": "cover" }
+  }
+}
