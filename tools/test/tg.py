@@ -23,7 +23,7 @@ try:
             r=g.evaluate(SET,[w,sd]);bad+=r['bad'];n+=r['now'];l+=r['later']
     chk('표시 = 실제 규칙',not bad and n>30 and l>30,(n,l,bad[:4]))
     for sd in range(3,40): # 전투 시작에 무작위가 섞여, 닿을 적이 있는 판을 고름
-        if (r:=g.evaluate(SET,['mage',sd]))['later'] and r['now'] and g.evaluate("(()=>{const i=[...__g.state.strike.keys()][0],[x,y]=("+XY+")(i);return x>40&&x<350&&y>150&&y<560})()"):break
+        if (r:=g.evaluate(SET,['mage',sd]))['later'] and r['now'] and g.evaluate("(()=>{const i=[...__g.state.strike.keys()][0],[x,y]=("+XY+")(i);return x>40&&x<350&&y>150&&y<350})()"):break
     g.wait_for_timeout(1800);shot();i=g.evaluate("[...__g.state.strike.keys()][0]");g.touchscreen.tap(*g.evaluate(XY,i));g.wait_for_timeout(500);shot()
     chk('적을 누르면 칠 수 있는 칸',g.evaluate("__g.state.aimId")==i and g.evaluate("__g.state.selectedId===__g.state.activeId&&__g.state.reachable.size>0"))
     g.touchscreen.tap(*g.evaluate(XY,i));g.wait_for_timeout(300);chk('한 번 더 누르면 정보',g.evaluate("__g.state.aimId")is None and g.is_visible('#infoCard'));g.touchscreen.tap(*g.evaluate(XY,i));g.wait_for_timeout(200)
