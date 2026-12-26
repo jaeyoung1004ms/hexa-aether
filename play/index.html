@@ -129,8 +129,73 @@
     .mm svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
     @media (max-height:680px){.mm-go{min-height:60px}.mm-row{max-width:320px}.mm-hex small{display:none}}
     @media (prefers-reduced-motion:reduce){.mm-ui,.mm-flame,.mm-warm{animation:none}}
-    .set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(15,23,42,.9); border: 1px solid #334155; }
-    .set-row b { display: block; font-size: 14px; color: #f1f5f9; } .set-row small { font-size: 11.5px; color: #94a3b8; }
+    /* 안쪽 화면: 같은 서재. 나무 바탕 + 금테, 캠페인은 양피지 여정, 캐릭터는 인물 책 */
+    #subPages{background:linear-gradient(180deg,rgba(18,9,4,.35),rgba(12,6,3,.72)),url(./assets/maps/wood.webp) center/cover #1d1008}
+    .sp-head{display:flex;align-items:center;flex-shrink:0;min-height:54px;padding:0 6px;background:linear-gradient(180deg,#3a2314,#24140a);border-bottom:2px solid #c98a1e;box-shadow:0 1px 0 #ffe9a855 inset,0 6px 16px rgba(0,0,0,.45);z-index:1}
+    .sp-head button{display:flex;align-items:center;gap:4px;height:46px;padding:0 10px;color:#ffe9b0;font-size:15px;font-weight:900}
+    .sp-head svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+    #pageTitle{flex:1;text-align:center;font-size:18px;font-weight:900;color:transparent;background:linear-gradient(180deg,#fff3c4,#f3c14d 60%,#c98a1e);-webkit-background-clip:text;background-clip:text}
+    .sp-foot{flex-shrink:0;padding:10px;background:linear-gradient(180deg,#2c190d,#1a0e06);border-top:2px solid #c98a1e}
+    #subPages,#boonModal{word-break:keep-all;overflow-wrap:anywhere}
+    #boonModal{background:rgba(14,7,3,.92)}
+    .btn-gold,:is(#subPages,#boonModal) .bg-amber-500{color:#2f1a03;background:linear-gradient(180deg,#fff0b8,#f3c14d 52%,#cf8f22);border:1px solid #ffe9a8;box-shadow:0 0 0 1px #5a3808,0 3px 8px rgba(0,0,0,.4)}
+    .btn-wood{color:#ffe9b0;background:linear-gradient(180deg,#6b452a,#3f2614);border:1px solid #a9793a}
+    #subPages button:disabled{filter:grayscale(.7) brightness(.72)}
+    .panel{border-radius:8px;border:1.5px solid #a9793a;background:linear-gradient(180deg,rgba(66,40,23,.96),rgba(38,22,12,.96));box-shadow:0 0 0 1px #160b05,0 4px 10px rgba(0,0,0,.35);color:#f8ecd6}
+    /* 전에 남색으로 칠하던 칸들을 나무색으로 */
+    :is(#subPages,#boonModal) [class*="bg-slate-"]{background-color:rgba(44,26,14,.94)}
+    :is(#subPages,#boonModal) [class*="border-slate-"]{border-color:#8a6333}
+    :is(#subPages,#boonModal) [class*="text-slate-2"],:is(#subPages,#boonModal) [class*="text-slate-3"]{color:#ecdcc0}
+    :is(#subPages,#boonModal) [class*="text-slate-4"]{color:#cbb48e}
+    :is(#subPages,#boonModal) [class*="text-slate-6"]{color:#7d6242}
+    #subPages .bg-sky-950{background-color:#2a2418;border-color:#c98a1e}
+    #subPages .text-sky-200,#subPages .text-sky-300{color:#ffd98a}
+    #subPages select{appearance:auto;min-height:46px;color:#fff3dc;color-scheme:dark}
+    .set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;border-radius:8px;border:1.5px solid #8a6333;background:linear-gradient(180deg,rgba(66,40,23,.96),rgba(38,22,12,.96));box-shadow:0 0 0 1px #160b05}
+    .set-row b{display:block;font-size:15px;color:#fff3dc}.set-row small{font-size:12px;color:#d9c3a0}
+    /* 양피지 */
+    .paper{position:relative;color:#3a2210;border-radius:4px;background:url(./assets/maps/paper.webp) center top/100% auto #dec498;box-shadow:inset 0 0 26px rgba(107,62,18,.6),inset 0 0 4px rgba(74,40,10,.8),0 8px 22px rgba(0,0,0,.55)}
+    .ink2{color:#6b4520}
+    .way{padding:16px 12px 18px 14px}
+    .way-part{display:flex;align-items:baseline;justify-content:space-between;margin:2px 2px 10px;padding-bottom:7px;border-bottom:2px double #8a5a26;font-size:18px;font-weight:900}
+    .way-part small{font-size:13px;font-weight:700;color:#6b4520}
+    .way-node{position:relative;display:flex;align-items:center;width:100%;min-height:112px;text-align:left;color:inherit}
+    .way-line{position:absolute;left:0;top:56px;width:116px;height:100%;pointer-events:none;overflow:visible}
+    .way-hex{position:relative;flex:none;width:80px;height:90px;filter:drop-shadow(0 3px 3px rgba(58,34,16,.55))}
+    .way-hex>*{position:absolute;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+    .way-hex .rim{inset:0;background:linear-gradient(160deg,#c9a678,#8a6333)}
+    .way-hex .pic{inset:4px;background-size:cover;background-position:center}
+    .way-hex img{clip-path:none;left:8px;bottom:9px;width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
+    .way-node.done .rim{background:linear-gradient(160deg,#fff0b0,#d99a22 45%,#8a5510 75%,#ecc04e)}
+    .way-node.next .rim{background:linear-gradient(160deg,#fff,#ffb52e 40%,#c2410c)}
+    .way-node.next .way-hex{animation:wayNow 1.8s ease-in-out infinite}
+    @keyframes wayNow{0%,100%{filter:drop-shadow(0 0 3px #f59e0b)}50%{filter:drop-shadow(0 0 12px #ea7a0c)}}
+    .way-node.far .pic,.way-node.far img{filter:sepia(.85) brightness(.8)}
+    .way-text{position:absolute;left:126px;right:0}
+    .way-text b{display:block;font-size:16px;font-weight:900;line-height:1.25}
+    .way-text p{font-size:12.5px;line-height:1.45;font-weight:600;color:#6b4520}
+    .way-text .rule{color:#8f2f0a;font-weight:800}
+    .way-stars{font-size:16px;letter-spacing:1px;color:#b9a076}.way-stars i{font-style:normal;color:#c2620a}
+    .way-go{display:inline-block;margin-top:4px;padding:4px 12px;border-radius:5px;font-size:13px;font-weight:900;color:#fff4d6;background:linear-gradient(180deg,#a83a12,#7c230a);box-shadow:0 2px 4px rgba(58,34,16,.5)}
+    /* 인물 책 */
+    .tabs8{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;padding:0 6px}
+    .tab8{position:relative;display:flex;flex-direction:column;align-items:center;padding:3px 0 4px;border-radius:7px 7px 0 0;border:1.5px solid #8a6333;border-bottom:0;color:#e6d2ab;background:linear-gradient(180deg,#5a3820,#2f1b0e);margin-top:7px}
+    .tab8.on{margin-top:0;padding-bottom:11px;color:#3a2210;background:#e6cfa4;border-color:#f3c14d}
+    .book{padding:16px 14px 16px 20px;box-shadow:inset 14px 0 16px -10px rgba(74,40,10,.75),inset 0 0 26px rgba(107,62,18,.5),3px 3px 0 #cfb283,5px 5px 0 #8a6a3e,7px 7px 0 #cfb283,9px 10px 20px rgba(0,0,0,.6);margin-right:7px}
+    .plate{position:relative;border:3px solid #a9793a;outline:1px solid #5a3808;box-shadow:inset 0 0 22px rgba(0,0,0,.65),0 3px 6px rgba(58,34,16,.4);overflow:hidden}
+    .plate-art{scale:1.45}@media (min-width:640px){.plate-art{scale:1.08}}
+    .stat{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800}
+    .stat span:first-child{width:36px;color:#6b4520}.stat div{flex:1;height:7px;border-radius:2px;background:#b7986a;overflow:hidden}.stat div i{display:block;height:100%}
+    .stat span:last-child{width:18px;text-align:right}
+    .note{padding:8px 11px;border-left:4px solid;background:rgba(255,248,226,.5);font-size:13px;line-height:1.5}
+    .note b{display:block;font-size:13.5px}
+    /* 상점 */
+    .shop-h{display:flex;align-items:center;gap:10px;margin:4px 2px 8px;font-size:15px;font-weight:900;color:#ffe08a}.shop-h::after{content:'';flex:1;height:1.5px;background:linear-gradient(90deg,#c98a1e,transparent)}
+    .shop-i{flex:none;display:grid;place-items:center;width:44px;height:50px;font-size:20px;background:linear-gradient(160deg,#ffe9a8,#c98a1e 45%,#6b4310);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+    .shop-i span{display:grid;place-items:center;width:39px;height:45px;background:radial-gradient(circle at 50% 25%,#6b452a,#25140a);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+    .shop-i svg{width:22px;height:22px;fill:none;stroke:#ffe08a;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .pips{display:flex;gap:4px;margin-top:4px}.pips i{width:16px;height:6px;border-radius:2px;background:#1a0e06;border:1px solid #8a6333}.pips i.on{background:linear-gradient(90deg,#ffe08a,#e09c2a)}
+    @media (prefers-reduced-motion:reduce){.way-node.next .way-hex{animation:none}}
     @keyframes ken { from { transform: scale(1.04); } to { transform: scale(1.16) translateY(-2%); } }
     .ken { animation: ken 24s ease-in-out infinite alternate; }
     .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -388,24 +453,24 @@
 
     <!-- 하위 화면 공통 -->
     <div id="subPages" class="hidden absolute inset-0 flex flex-col" style="padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)">
-      <div class="flex items-center gap-1 px-1.5 py-1 border-b border-slate-700/80 bg-slate-900/90 shrink-0">
-        <button id="pageBack" aria-label="뒤로" class="game-btn h-11 px-3 text-slate-100 text-[15px] font-black">◀ 뒤로</button>
-        <div id="pageTitle" class="flex-1 text-center text-[16px] font-black text-amber-200"></div>
-        <span id="hubShardCount" class="shard text-[13px] font-black text-amber-300 px-3">✨ 0</span>
+      <div class="sp-head">
+        <button id="pageBack" aria-label="뒤로" class="game-btn"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7"/></svg>뒤로</button>
+        <div id="pageTitle"></div>
+        <span id="hubShardCount" class="shard text-[14px] font-black text-amber-200 px-3 min-w-[72px] text-right">✨ 0</span>
       </div>
       <div id="pageScroll" class="flex-1 min-h-0 overflow-y-auto custom-scroll"><div class="max-w-2xl mx-auto p-3">
-        <div id="page-chars" class="hub-page hidden"><p class="text-[12px] text-slate-300 mb-2">여기서 고른 캐릭터가 출전 화면에 먼저 선택됩니다.</p></div>
-        <div id="page-campaign" class="hub-page hidden"><div id="stageList" class="space-y-2"></div></div>
+        <div id="page-chars" class="hub-page hidden"><p class="text-[13px] text-slate-200 mb-2">여기서 고른 캐릭터가 출전 화면에 먼저 선택됩니다.</p></div>
+        <div id="page-campaign" class="hub-page hidden"><div id="stageList"></div></div>
         <div id="page-pick" class="hub-page hidden space-y-3"><div id="pickSummary"></div><div id="deckBox"></div><div class="text-[13px] font-black text-amber-200">출전할 캐릭터를 고르세요</div></div>
         <div id="page-coach" class="hub-page hidden"><div id="coachBox" class="space-y-3"></div></div>
         <div id="page-free" class="hub-page hidden space-y-3">
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 bg-slate-900/60 p-3 rounded-xl border border-slate-700">
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 panel p-3">
             <div>
-              <label class="block text-[11px] font-bold text-amber-300 mb-1">맵 (10종 · 고유 특성)</label>
+              <label class="block text-[13px] font-bold text-amber-200 mb-1">맵 (10종 · 고유 특성)</label>
               <select id="freeMapSelect" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 py-2.5 text-sm font-bold text-slate-100"></select>
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-amber-300 mb-1">맵 크기</label>
+              <label class="block text-[13px] font-bold text-amber-200 mb-1">맵 크기</label>
               <select id="freeSizeSelect" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 py-2.5 text-sm font-bold text-slate-100">
                 <option value="S">소형 (약 100칸)</option>
                 <option value="M" selected>중형 (약 170칸)</option>
@@ -414,51 +479,43 @@
               </select>
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-amber-300 mb-1">맵 모양</label>
+              <label class="block text-[13px] font-bold text-amber-200 mb-1">맵 모양</label>
               <select id="freeShapeSelect" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 py-2.5 text-sm font-bold text-slate-100"><option value="random">🎲 랜덤</option></select>
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-amber-300 mb-1">난이도</label>
+              <label class="block text-[13px] font-bold text-amber-200 mb-1">난이도</label>
               <select id="freeLevelSelect" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 py-2.5 text-sm font-bold text-slate-100"></select>
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-amber-300 mb-1">상대 AI 마스터</label>
+              <label class="block text-[13px] font-bold text-amber-200 mb-1">상대 AI 마스터</label>
               <select id="freeAiSelect" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 py-2.5 text-sm font-bold text-slate-100"></select>
             </div>
           </div>
-          <div id="freeMapTraitDesc" class="text-[11px] text-amber-200 bg-slate-900/70 border border-amber-400/25 px-3 py-2 rounded-xl"></div>
+          <div id="freeMapPic" class="panel h-36 bg-cover bg-center" role="img" aria-label="고른 맵 풍경"></div>
+          <div id="freeMapTraitDesc" class="paper px-4 py-3 text-[13px] font-bold"></div>
         </div>
-        <div id="page-shop" class="hub-page hidden space-y-3">
-          <div class="flex items-center justify-between bg-slate-900/70 p-2.5 rounded-xl border border-slate-700">
-            <span class="text-xs text-slate-300 font-medium">전투에서 얻은 마정석 조각으로 영구 강화</span>
-            <button id="resetMetaBtn" class="game-btn bg-rose-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">100% 환불 초기화</button>
+        <div id="page-shop" class="hub-page hidden space-y-4">
+          <div class="panel flex items-center justify-between gap-2 p-3">
+            <span class="text-[13px] text-slate-200">전투에서 얻은 마정석 조각으로 영구히 강해집니다</span>
+            <button id="resetMetaBtn" class="game-btn btn-wood shrink-0 text-[12px] font-bold px-3 h-10 rounded-lg">모두 환불</button>
           </div>
-          <div>
-            <div class="text-xs font-bold text-amber-300 mb-1.5">마스터 공명 강화</div>
-            <div id="shopMasterList" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
-          </div>
-          <div>
-            <div class="text-xs font-bold text-amber-300 mb-1.5">4속성 소환수 제단</div>
-            <div id="shopElementList" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
-          </div>
-          <div>
-            <div class="text-xs font-bold text-amber-300 mb-1.5">전투 유물 (1개 장착)</div>
-            <div id="shopRelicList" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
-          </div>
+          <div><div class="shop-h">마스터 강화</div><div id="shopMasterList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div></div>
+          <div><div class="shop-h">정령 제단</div><div id="shopElementList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div></div>
+          <div><div class="shop-h">전투 유물 <span class="text-[12px] font-bold text-slate-300">하나만 장착</span></div><div id="shopRelicList" class="grid grid-cols-1 gap-2"></div></div>
         </div>
         <div id="page-settings" class="hub-page hidden space-y-2">
-          <div class="set-row"><div><b>소리</b><small>효과음 켜기/끄기</small></div><button id="soundBtn" class="game-btn w-16 h-10 rounded-lg bg-slate-700 border border-slate-500 text-lg">🔊</button></div>
+          <div class="set-row"><div><b>소리</b><small>효과음 켜기/끄기</small></div><button id="soundBtn" class="game-btn w-16 h-10 rounded-lg btn-wood text-lg">🔊</button></div>
           <label class="set-row"><div><b>소리 크기</b><small id="volText"></small></div><input id="volRange" type="range" min="10" max="100" step="5" class="w-40 h-10 accent-amber-400"></label>
           <div class="set-row"><div><b>자동 턴 종료</b><small>할 수 있는 행동이 없으면 차례를 넘김</small></div><button id="autoEndBtn" class="game-btn w-16 h-10 rounded-lg border text-[13px] font-black"></button></div>
-          <div class="set-row"><div><b>튜토리얼</b><small>기본 조작을 5단계로 배우기</small></div><button id="startTutBtn" class="game-btn w-16 h-10 rounded-lg bg-emerald-700 border border-emerald-400/60 text-white text-[13px] font-black">시작</button></div>
-          <div class="set-row"><div><b>인트로</b><small>이야기 다시 보기</small></div><button id="introBtn" class="game-btn w-16 h-10 rounded-lg bg-slate-700 border border-slate-500 text-white text-[13px] font-black">보기</button></div>
+          <div class="set-row"><div><b>튜토리얼</b><small>기본 조작을 5단계로 배우기</small></div><button id="startTutBtn" class="game-btn w-16 h-10 rounded-lg btn-gold text-[13px] font-black">시작</button></div>
+          <div class="set-row"><div><b>인트로</b><small>이야기 다시 보기</small></div><button id="introBtn" class="game-btn w-16 h-10 rounded-lg btn-wood text-[13px] font-black">보기</button></div>
           <div class="set-row"><div><b>캠페인 처음부터</b><small id="resetText">깬 장, 별, 강화를 지우고 1장부터</small></div><button id="resetCampBtn" class="game-btn w-16 h-10 rounded-lg bg-rose-900 border border-rose-400/60 text-white text-[13px] font-black">초기화</button></div>
           <div class="set-row"><div><b>버전</b><small id="verText"></small></div></div>
-          <div id="assetRow" class="set-row"><div><b>그림 파일 상태</b><small>불러온 이미지 <span id="assetCountMini">0/67</span></small></div><button id="openAssetsBtn" class="game-btn w-16 h-10 rounded-lg bg-slate-700 border border-slate-500 text-white text-[13px] font-black">확인</button></div>
+          <div id="assetRow" class="set-row"><div><b>그림 파일 상태</b><small>불러온 이미지 <span id="assetCountMini">0/67</span></small></div><button id="openAssetsBtn" class="game-btn w-16 h-10 rounded-lg btn-wood text-[13px] font-black">확인</button></div>
         </div>
         <div id="masterPicker"></div>
       </div></div>
-      <div id="pageAction" class="hidden shrink-0 p-2.5 border-t border-slate-700 bg-slate-900/90"><button id="pageGo" class="game-btn w-full max-w-2xl mx-auto block min-h-[50px] rounded-xl bg-amber-500 text-slate-950 text-[16px] font-black"></button></div>
+      <div id="pageAction" class="hidden sp-foot"><button id="pageGo" class="game-btn btn-gold w-full max-w-2xl mx-auto block min-h-[52px] rounded-lg text-[17px] font-black"></button></div>
     </div>
   </div>
 
@@ -706,7 +763,7 @@
       },
       plains: {
         id: 'plains', name: '평원의 결투장', cycle: 3,
-        traitTitle: '바람의 길', traitDesc: '흙길(road) 타일 이동 시 이동 비용 -0.5',
+        traitTitle: '바람의 길', traitDesc: '흙길 타일 이동 시 이동 비용 -0.5',
         palette: {
           daySky: [[124, 179, 224], [190, 224, 232], [244, 226, 174], [164, 146, 98]],
           nightSky: [[22, 30, 56], [42, 54, 88], [64, 72, 102], [24, 28, 44]],
@@ -3306,7 +3363,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       const tab = (id, t) => `<button data-ctab="${id}" aria-pressed="${(id === 'run') === run}" class="game-btn flex-1 h-11 rounded-lg text-[14px] font-black border ${(id === 'run') === run ? 'bg-amber-600 border-amber-200 text-white' : 'bg-slate-900 border-slate-600 text-slate-200'}">${t}</button>`;
       box.innerHTML = `<div class="flex gap-1.5">${tab('run', '🏅 연승 도전')}${tab('single', '한 판')}</div>
         ${run ? `<div class="flex items-center gap-3 rounded-xl border border-amber-300/60 bg-slate-950 p-3"><div class="text-center shrink-0 w-20"><div class="text-[34px] font-black text-amber-300 leading-none">${R.wins}</div><div class="text-[12px] font-bold text-slate-100">연승 중</div><div class="text-[12px] text-slate-300">최고 ${meta.bestRun || 0}</div></div><div class="min-w-0 flex-1"><div class="text-[12px] font-bold text-amber-200 mb-1">모은 작전 카드</div>${cardChips(R)}</div></div>` : ''}
-        <div class="relative overflow-hidden rounded-xl border ${boss ? 'border-2 border-violet-300' : 'border-rose-400/60'} p-3"><div class="absolute inset-0 bg-cover bg-center" style="background-image:linear-gradient(90deg, rgba(2,6,23,.94) 45%, rgba(2,6,23,.45)), url(./assets/maps/${coachMatch.mapId}_bg.webp)"></div>
+        <div class="relative overflow-hidden rounded-xl border ${boss ? 'border-2 border-violet-300' : 'border-rose-400/60'} p-3"><div class="absolute inset-0 bg-cover bg-center" style="background-image:linear-gradient(90deg, rgba(33,18,9,.94) 45%, rgba(33,18,9,.4)), url(./assets/maps/${coachMatch.mapId}_bg.webp)"></div>
           <div class="relative flex items-center gap-3"><div class="min-w-0 flex-1"><div class="text-[12px] font-bold ${boss ? 'text-violet-200' : 'text-rose-300'}">${run ? `${R.wins + 1}번째 상대${boss ? ' · 강적! 이기면 카드 2장' : ''}` : '이번 상대'}</div><div class="text-[20px] font-black text-white leading-tight">${f.charName} <span class="text-[13px]" style="color:${E.color}">${E.icon} ${E.name}</span></div><div class="text-[13px] font-bold text-slate-100">${m.name}</div><div class="text-[12px] text-amber-200 leading-snug">${m.traitTitle}: ${m.traitDesc}</div>${run && R.wins ? `<div class="text-[12px] text-rose-200 mt-0.5">강해진 만큼: 체력 +${F.hp}${F.mp ? ` · MP +${F.mp}` : ''}${F.units ? ` · 정령 +${F.units}` : ''}</div>` : ''}</div><img src="./assets/sprites/${f.id}.webp" alt="" class="w-20 h-20 object-contain shrink-0"${boss ? ' style="filter:drop-shadow(0 0 9px #a78bfa)"' : ''}></div>
           ${run ? '' : `<div class="relative mt-2 flex gap-1.5"><button id="coachRoll" class="game-btn flex-1 h-10 rounded-lg bg-slate-800 border border-slate-500 text-white text-[13px] font-bold">🎲 다른 상대</button>${Object.entries(COACH_LEVELS).map(([id, l]) => `<button data-clv="${id}" aria-pressed="${id === lvl}" class="game-btn h-10 px-3 rounded-lg border text-[13px] font-bold ${id === lvl ? 'bg-rose-700 border-rose-200 text-white' : 'bg-slate-900 border-slate-600 text-slate-300'}">${l.name}</button>`).join('')}</div>`}</div>
         <div class="text-[13px] text-slate-200">${run && !R.wins ? '첫 전투에서 고른 캐릭터로 질 때까지 도전합니다. 정령은 전투마다 바꿀 수 있어요. 싸움은 알아서 하고, 원할 때 한 차례씩 직접 둡니다.' : '상대의 속성과 맵을 보고 정령을 고르세요. 싸움은 알아서 하고, 원할 때 한 차례씩 직접 둡니다.'}</div>`;
@@ -4848,39 +4905,38 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       const box = document.getElementById('masterPicker');
       const m = MASTER_CLASSES.find(c => c.id === chosenMaster()), info = MASTER_INFO[m.id];
       const art = id => `./assets/portraits/${CLASS_TO_SPRITE_KEY[id]}.webp`;
-      const bar = (label, v, max) => `<div class="flex items-center gap-1.5"><span class="w-7 text-[10px] text-slate-300">${label}</span><div class="flex-1 h-1.5 rounded-full bg-slate-950/70 overflow-hidden"><div class="h-full rounded-full" style="width:${Math.round(v / max * 100)}%;background:${info.color}"></div></div><span class="w-5 text-right text-[10px] font-black text-slate-100">${v}</span></div>`;
+      const ink = `color-mix(in srgb, ${info.color} 48%, #1f0e04)`, bar = (label, v, max) => `<div class="stat"><span>${label}</span><div><i style="width:${Math.min(100, Math.round(v / max * 100))}%;background:${ink}"></i></div><span>${v}</span></div>`;
       const spdLv = m.spd + (meta.master.spd || 0), hpLv = m.hp + (meta.master.hp || 0) * 2;
       box.innerHTML = `
-        <div id="masterThumbs" class="grid grid-cols-8 gap-1 mb-2"></div>${runLead() ? '<div class="text-[12px] text-amber-200 mb-2">연승이 끝날 때까지 이 캐릭터로 싸워요. 정령은 바꿀 수 있어요.</div>' : ''}${leadStage() && MASTER_CLASSES.some(c => !canLead(c.id)) ? `<div id="leadNote" class="text-[12px] text-amber-200 mb-2">${leadStage().only ? '최종장은 엘라가 직접 나섭니다. 동료는 세 번 부를 수 있어요.' : '🔒 상대를 이기면 동료가 되어 앞장설 수 있어요.'}</div>` : ''}
-        <div class="relative overflow-hidden rounded-2xl border" style="border-color:${info.color}88;background:radial-gradient(circle at 76% 42%, ${info.color}66 0%, ${info.color}1f 38%, #0b1120 74%)">
-          <div class="absolute right-[4%] top-[34%] w-[46%] max-w-[230px] aspect-square rounded-full border-2 border-dashed" style="border-color:${info.color}55;transform:translateY(-38%)"></div>
-          <img src="${art(m.id)}" onerror="this.style.display='none'" alt="${m.charName}" draggable="false" class="fade-up absolute right-[-3%] sm:right-[4%] top-1 h-[238px] w-[238px] object-contain" style="filter:drop-shadow(0 10px 14px rgba(0,0,0,.65))">
-          <div class="relative p-3.5 min-h-[246px] w-[50%] sm:w-1/2">
-            <div class="text-[10px] font-bold tracking-widest" style="color:${info.color}">${info.epithet}</div>
-            <div class="text-2xl sm:text-3xl font-black text-white leading-tight">${m.charName}</div>
-            <div class="text-[11px] font-bold text-slate-200">${m.emoji} ${m.name} · ${info.role}</div>
-            <div class="text-[12px] font-black mt-0.5" style="color:${ELEMENTS[m.element].color}">${ELEMENTS[m.element].icon} ${ELEMENTS[m.element].name} 속성</div>
-            <div class="text-[10px] text-amber-300 mt-0.5 mb-2">조작 난이도 ${'★'.repeat(info.diff)}${'☆'.repeat(3 - info.diff)}</div>
-            <div class="space-y-1.5">${bar('체력', hpLv, 30)}${bar('공격', m.atk, 12)}${bar('방어', m.def, 10)}${bar('속도', spdLv, 13)}${bar('이동', m.move, 5)}${bar('사거리', m.range, 3)}</div>
-          </div>
-          <div class="relative bg-slate-950/75 border-t px-3.5 py-3 space-y-2 text-[11px] leading-snug" style="border-color:${info.color}55">
-            <p class="text-slate-200">${info.desc}</p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-              <div class="rounded-lg bg-violet-950/70 border border-violet-400/30 px-2.5 py-1.5"><div class="font-black text-violet-200">스킬 · ${m.skillName} <span class="font-medium text-violet-300/80">${SKILL_REGISTRY[m.skillId].mpCost}MP / 재사용 ${SKILL_REGISTRY[m.skillId].cooldown}라운드</span></div><div class="text-slate-200">${info.skill}</div></div>
-              <div class="rounded-lg bg-emerald-950/70 border border-emerald-400/30 px-2.5 py-1.5"><div class="font-black text-emerald-200">패시브</div><div class="text-slate-200">${info.passive}</div></div>
+        ${runLead() ? '<div class="text-[13px] text-amber-200 mb-2">연승이 끝날 때까지 이 캐릭터로 싸워요. 정령은 바꿀 수 있어요.</div>' : ''}${leadStage() && MASTER_CLASSES.some(c => !canLead(c.id)) ? `<div id="leadNote" class="text-[12px] text-amber-200 mb-2">${leadStage().only ? '최종장은 엘라가 직접 나섭니다. 동료는 세 번 부를 수 있어요.' : '🔒 상대를 이기면 동료가 되어 앞장설 수 있어요.'}</div>` : ''}
+        <div id="masterThumbs" class="tabs8"></div>
+        <div class="paper book">
+          <div class="flex gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="text-[12px] font-bold" style="color:${ink}">${info.epithet}</div>
+              <div class="text-[28px] font-black leading-tight">${m.charName}</div>
+              <div class="text-[13px] font-bold ink2">${m.name} · ${info.role}</div>
+              <div class="text-[13px] font-black mt-0.5" style="color:${ink}">${ELEMENTS[m.element].icon} ${ELEMENTS[m.element].name} 속성</div>
+              <div class="text-[12px] font-bold ink2 mt-0.5 mb-2.5">조작 난이도 ${'★'.repeat(info.diff)}${'☆'.repeat(3 - info.diff)}</div>
+              <div class="space-y-1.5">${bar('체력', hpLv, 30)}${bar('공격', m.atk, 12)}${bar('방어', m.def, 10)}${bar('속도', spdLv, 13)}${bar('이동', m.move, 5)}${bar('사거리', m.range, 3)}</div>
             </div>
-            <div class="rounded-lg bg-amber-950 border border-amber-400/40 px-2.5 py-1.5"><div class="font-black text-amber-200">${ELEMENTS[m.element].icon} 속성기 · ${MASTER_KIT[m.id].name}</div><div class="text-slate-200">${MASTER_KIT[m.id].text}</div></div>
-            <div class="flex items-center gap-2 text-slate-200">${unitIcon(MASTER_KIT[m.id].mate, '', 32)}<span>시작 동료 <b class="text-white">${SUMMON_DEFS.find(d => d.id === MASTER_KIT[m.id].mate).name}</b></span></div>
-            <div class="text-amber-200">💡 ${info.tip}</div>
+            <div class="plate shrink-0 w-[46%] max-w-[240px] self-stretch min-h-[236px]" style="background:radial-gradient(circle at 50% 42%, ${info.color}cc 0%, ${info.color}55 45%, #1d1008 100%)"><img src="${art(m.id)}" onerror="this.style.display='none'" alt="${m.charName}" draggable="false" class="plate-art fade-up absolute inset-0 w-full h-full object-contain" style="filter:drop-shadow(0 8px 8px rgba(0,0,0,.55))"></div>
           </div>
+          <p class="text-[14px] font-medium leading-relaxed mt-3 mb-3">${info.desc}</p>
+          <div class="space-y-2">
+            <div class="note" style="border-color:#6d3aa8"><b style="color:#4f2483">스킬 · ${m.skillName}</b>${info.skill} <span class="ink2">(${SKILL_REGISTRY[m.skillId].mpCost}MP, ${SKILL_REGISTRY[m.skillId].cooldown}라운드마다)</span></div>
+            <div class="note" style="border-color:#2f7d4a"><b style="color:#1d5a33">패시브</b>${info.passive}</div>
+            <div class="note" style="border-color:#b4530f"><b style="color:#8a3a06">${ELEMENTS[m.element].icon} 속성기 · ${MASTER_KIT[m.id].name}</b>${MASTER_KIT[m.id].text}</div>
+          </div>
+          <div class="flex items-center gap-2 mt-3 text-[13px]">${unitIcon(MASTER_KIT[m.id].mate, '', 40)}<span>시작 동료 <b>${SUMMON_DEFS.find(d => d.id === MASTER_KIT[m.id].mate).name}</b></span></div>
+          <p class="text-[13px] font-bold mt-2 pt-2.5" style="border-top:1.5px dashed #8a5a26">${info.tip}</p>
         </div>`;
       const row = document.getElementById('masterThumbs');
       MASTER_CLASSES.forEach(c => {
-        const on = c.id === m.id, col = MASTER_INFO[c.id].color, b = document.createElement('button');
-        b.className = 'game-btn relative rounded-lg border-2 overflow-hidden flex flex-col items-center pb-0.5';
-        b.style.cssText = `border-color:${on ? col : 'rgba(71,85,105,.6)'};background:linear-gradient(180deg, ${col}${on ? '66' : '22'}, #0f172a)`;
-        b.setAttribute('aria-label', `${c.charName} 선택`);
-        b.innerHTML = `<img src="./assets/sprites/${c.id}.webp" alt="" draggable="false" class="w-full aspect-square object-contain ${on ? '' : 'opacity-70'}"><span class="absolute top-0 right-0 text-[10px] leading-none p-0.5">${ELEMENTS[c.element].icon}</span><span class="text-[9px] font-bold ${on ? 'text-white' : 'text-slate-400'} whitespace-nowrap">${c.charName}</span>`;
+        const on = c.id === m.id, b = document.createElement('button');
+        b.className = `game-btn tab8 ${on ? 'on' : ''}`;
+        b.setAttribute('aria-label', `${c.charName} 선택`); b.setAttribute('aria-pressed', on);
+        b.innerHTML = `<img src="./assets/sprites/${c.id}.webp" alt="" draggable="false" class="w-full aspect-square object-contain"><span class="text-[10px] font-bold whitespace-nowrap tracking-tighter">${c.charName}</span>`;
         if (canLead(c.id)) b.onclick = () => { selectMaster(c.id); };
         else { b.disabled = true; b.style.filter = 'grayscale(1) brightness(.55)'; b.setAttribute('aria-label', `${c.charName}, 아직 동료가 아니에요`); b.insertAdjacentHTML('beforeend', '<span class="absolute inset-0 grid place-items-center text-[16px]">🔒</span>'); }
         row.appendChild(b);
@@ -4903,8 +4959,9 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       box.classList.toggle('hidden', !usePicker);
       document.getElementById('pageAction').classList.toggle('hidden', name !== 'pick' && name !== 'free' && name !== 'coach'); if (name === 'coach') renderCoach();
       renderHub(); renderSettings(); renderPick();
-      document.getElementById('pageScroll').scrollTop = 0;
       hubModal.classList.remove('hidden');
+      const sc = document.getElementById('pageScroll'), now = name === 'campaign' && document.querySelector('.way-node.next'); sc.scrollTop = 0;
+      if (now) sc.scrollTop = Math.max(0, now.getBoundingClientRect().top - sc.getBoundingClientRect().top - sc.clientHeight * 0.45); // 다음 장이 바로 보이게
     }
     function goBack() { openPage(page === 'pick' ? (pick && pick.mode === 'campaign' ? 'campaign' : pick.mode === 'coach' ? 'coach' : 'free') : 'menu'); }
     function selectMaster(id) {
@@ -4925,7 +4982,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       if (page !== 'pick' || !pick) return;
       const st = CAMPAIGN_STAGES.find(x => x.id === pick.stageId), map = MAP_PRESETS[pick.mapId], foe = MASTER_CLASSES.find(c => c.id === pick.aiMasterId);
       document.getElementById('pickSummary').innerHTML = `<div class="relative overflow-hidden rounded-xl border border-amber-400/50 flex items-center gap-3 p-3">
-        <div class="absolute inset-0 bg-cover bg-center" style="background-image:linear-gradient(90deg, rgba(2,6,23,.92) 45%, rgba(2,6,23,.4)), url(./assets/maps/${pick.mapId}_bg.webp)"></div>
+        <div class="absolute inset-0 bg-cover bg-center" style="background-image:linear-gradient(90deg, rgba(33,18,9,.93) 45%, rgba(33,18,9,.35)), url(./assets/maps/${pick.mapId}_bg.webp)"></div>
         <div class="relative flex-1 min-w-0"><div class="text-[16px] font-black text-white">${st ? st.title : pick.streak ? `연승 도전 ${runNow().wins + 1}번째` : pick.mode === 'coach' ? '감독 모드' : '프리 배틀'}</div><div class="text-[12px] text-slate-200">${map.name} · ${MAP_SIZES[pick.size].name}</div><div class="text-[11px] text-amber-200">${map.traitTitle}: ${map.traitDesc}</div></div>
         <div class="relative text-center shrink-0"><img src="./assets/sprites/${foe.id}.webp" alt="" class="w-16 h-16 object-contain"><div class="text-[11px] font-bold text-rose-300">상대 ${st && st.shadow ? '그림자 ' : ''}${foe.charName}</div></div></div><div class="mt-2 flex items-center gap-1.5 rounded-xl border border-slate-600 bg-slate-900 px-3 py-1.5 text-[12px] text-slate-200"><span class="flex-1"><b style="color:${ELEMENTS[foe.element].color}">${ELEMENTS[foe.element].icon} ${ELEMENTS[foe.element].name} 속성</b><br>부르는 정령</span>${MASTER_KIT[foe.id].deck.map(x => unitIcon(x, '', 34)).join('')}</div>${st && st.lesson ? `<div class="mt-2 rounded-xl border border-sky-400/50 bg-sky-950 px-3 py-2.5"><div class="text-[14px] font-black text-sky-200">${st.rule ? `<span class="mr-1.5 rounded bg-amber-400 px-1.5 py-0.5 text-[11px] text-slate-950">새 규칙 ${RULES[st.rule].icon} ${RULES[st.rule].name}</span>` : ''}${st.lesson.t}</div><div class="mt-0.5 text-[13px] leading-relaxed text-slate-100">${st.lesson.tip}</div>${st.gift ? `<div class="mt-1 text-[12px] font-bold text-emerald-300">함께 싸우는 정령: ${st.gift.map(id => SUMMON_DEFS.find(d => d.id === id).name.split(' ')[0]).join(', ')}</div>` : ''}${(st.goals || []).map((g, i) => { const ok = (meta.goals[st.id] || []).includes(i); return `<div class="mt-1.5 flex items-center gap-2 text-[13px]"><span class="${ok ? "text-amber-300" : "text-slate-500"} text-[16px] leading-none">★</span><span class="flex-1 font-bold text-white">${g.t}</span><span class="text-[12px] font-bold text-amber-300">${ok ? "달성" : `+${GOAL_REWARD}✨`}</span></div>`; }).join("")}</div>` : ""}`;
       renderDeck();
@@ -5068,31 +5125,33 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       const mine = boonList(), owed = boonsOwed();
       if (mine.length || owed) {
         const h = document.createElement('div');
-        h.className = 'rounded-xl border border-amber-400/50 bg-slate-900 px-3 py-2.5';
+        h.className = 'panel px-3 py-2.5 mb-3';
         h.innerHTML = `<div class="flex items-center justify-between"><span class="text-[14px] font-black text-amber-200">모은 강화 ${mine.reduce((n, b) => n + meta.boons[b.id], 0)}개</span>${mine.length ? '<button id="boonReset" class="text-[12px] font-bold text-sky-300 px-2 py-1">다시 고르기</button>' : ''}</div>${mine.map(b => `<div class="text-[12px] text-slate-200">${b.icon} <b>${b.name}${meta.boons[b.id] > 1 ? ` ×${meta.boons[b.id]}` : ''}</b> · ${b.text}</div>`).join('')}${owed ? `<button id="boonPick" class="game-btn mt-2 w-full h-11 rounded-lg bg-amber-500 text-slate-950 text-[14px] font-black">강화 ${owed}개 고르기</button>` : ''}`;
         sList.appendChild(h);
         if (owed) h.querySelector('#boonPick').onclick = () => openBoon(renderHub);
         if (mine.length) h.querySelector('#boonReset').onclick = () => { meta.boons = {}; meta.boonOffer = null; saveMeta(); renderHub(); };
       }
       const nextId = (CAMPAIGN_STAGES.find(x => !meta.cleared.includes(x.id)) || {}).id;
-      let part = 0;
-      CAMPAIGN_STAGES.forEach(st => {
+      let part = 0, sheet = null, step = 0;
+      const shift = [0, 22, 34, 22, 0, 8]; // 길이 구불구불하게 이어지는 정도
+      CAMPAIGN_STAGES.forEach((st, si) => {
         if ((st.part || 1) !== part) {
           part = st.part || 1;
           const all = CAMPAIGN_STAGES.filter(x => (x.part || 1) === part), h = document.createElement('div');
-          h.className = 'flex items-baseline justify-between pt-1 text-amber-200';
-          h.innerHTML = `<span class="text-[15px] font-black">${PART_NAMES[part]}</span><span class="text-[12px] font-bold text-slate-400">별 ${all.reduce((n, x) => n + stageStars(x), 0)} / ${all.length * 3}</span>`;
-          sList.appendChild(h);
+          sheet = document.createElement('div'); sheet.className = 'paper way mb-4'; sList.appendChild(sheet); step = 0;
+          h.className = 'way-part';
+          h.innerHTML = `<span>${PART_NAMES[part]}</span><small>별 ${all.reduce((n, x) => n + stageStars(x), 0)} / ${all.length * 3}</small>`;
+          sheet.appendChild(h);
         }
-        const done = meta.cleared.includes(st.id), next = st.id === nextId, b = document.createElement('button');
-        b.className = `game-btn relative w-full overflow-hidden rounded-xl border text-left flex items-center gap-2.5 p-2.5 min-h-[76px] ${next ? 'border-amber-300' : 'border-slate-600'}`;
+        const done = meta.cleared.includes(st.id), next = st.id === nextId, b = document.createElement('button'), n = stageStars(st), foe = MASTER_CLASSES.find(c => c.id === st.bossId);
+        const x0 = shift[step % 6], x1 = shift[(step + 1) % 6], after = CAMPAIGN_STAGES[si + 1], last = !after || (after.part || 1) !== part; step++;
+        b.className = `way-node ${done ? 'done' : next ? 'next' : 'far'}`;
         b.dataset.stage = st.id;
-        b.innerHTML = `<div class="absolute inset-0 bg-cover bg-center" style="background-image:linear-gradient(90deg, rgba(2,6,23,.93) 35%, rgba(2,6,23,.45)), url(./assets/maps/${st.mapId}_bg.webp)"></div>
-          <img src="./assets/sprites/${st.bossId}.webp" alt="" class="relative w-14 h-14 object-contain shrink-0"${st.shadow ? ' style="filter:grayscale(.6) brightness(.6) hue-rotate(40deg) drop-shadow(0 0 5px #8b5cf6)"' : ''}>
-          <div class="relative min-w-0 flex-1"><div class="flex items-baseline justify-between gap-2"><span class="text-[14px] font-black text-white">${st.title}</span><span class="text-[14px] shrink-0">${starRow(stageStars(st))}</span></div><div class="text-[11px] text-slate-300">상대 ${st.shadow ? '그림자 ' : ''}${MASTER_CLASSES.find(c => c.id === st.bossId).charName} · ${MAP_PRESETS[st.mapId].name} · ${MAP_SIZES[st.size].name}</div><div class="text-[11px] font-bold text-sky-200">${st.rule ? `<span class="text-amber-300">새 규칙 ${RULES[st.rule].icon}</span> ` : '배우기: '}${st.lesson ? st.lesson.t : "자유"}</div><div class="text-[11px] font-bold text-amber-300">${done ? '클리어' : `첫 클리어 보상 ${st.reward}✨`}</div></div>
-          <span class="relative shrink-0 text-[12px] font-black ${next ? 'text-amber-200' : done ? 'text-emerald-300' : 'text-slate-300'}">${next ? '다음 ▶' : done ? '✔' : '▶'}</span>`;
+        b.innerHTML = `${last ? '' : `<svg class="way-line" viewBox="0 0 116 112" preserveAspectRatio="none"><path d="M${x0 + 40} 0C${x0 + 40 + (x1 >= x0 ? 26 : -20)} 40 ${x1 + 40 - (x1 >= x0 ? 20 : -26)} 72 ${x1 + 40} 112" fill="none" stroke="${done ? '#a8480f' : '#9a7a4c'}" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 10"/></svg>`}
+          <span class="way-hex" style="margin-left:${x0}px"><span class="rim"></span><span class="pic" style="background-image:url(./assets/maps/${st.mapId}_bg.webp)"></span><img src="./assets/sprites/${st.bossId}.webp" alt=""${st.shadow ? ' style="filter:grayscale(.6) brightness(.6) hue-rotate(40deg) drop-shadow(0 0 5px #8b5cf6)"' : ''}></span>
+          <span class="way-text"><b>${st.title}</b><p>상대 ${st.shadow ? '그림자 ' : ''}${foe.charName} · ${MAP_PRESETS[st.mapId].name}</p><p class="${st.rule ? 'rule' : ''}">${st.rule ? `새 규칙 ${RULES[st.rule].icon} ` : '배우기: '}${st.lesson ? st.lesson.t : '자유'}</p>${done ? `<span class="way-stars" aria-label="별 ${n}개"><i>${'★'.repeat(n)}</i>${'★'.repeat(3 - n)}</span>` : next ? `<span class="way-go">다음 전투 · 조각 ${st.reward}</span>` : `<p>첫 클리어 보상 조각 ${st.reward}</p>`}</span>`;
         b.onclick = () => openPick(stageBattle(st));
-        sList.appendChild(b);
+        sheet.appendChild(b);
       });
       if (PART1) {
         const end = CAMPAIGN_STAGES.every(x => meta.cleared.includes(x.id)), d = document.createElement('div');
@@ -5117,62 +5176,46 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
         Object.entries(MAP_SHAPES).forEach(([k, v]) => document.getElementById('freeShapeSelect').add(new Option(v.name, k)));
         Object.entries(FOE_LEVELS).forEach(([k, v]) => document.getElementById('freeLevelSelect').add(new Option(v.name, k, k === 'normal', k === 'normal')));
         MASTER_CLASSES.forEach(m => fa.add(new Option(`${m.emoji} ${m.charName} (${m.name})`, m.id)));
-        fm.onchange = () => {
-          const p = MAP_PRESETS[fm.value];
-          document.getElementById('freeMapTraitDesc').textContent = `🗺️ [${p.traitTitle}] ${p.traitDesc}`;
-        };
       }
       const curP = MAP_PRESETS[fm.value] || MAP_PRESETS.plains;
-      document.getElementById('freeMapTraitDesc').textContent = `🗺️ [${curP.traitTitle}] ${curP.traitDesc}`;
+      const showMap = p => { document.getElementById('freeMapTraitDesc').textContent = `${p.traitTitle}: ${p.traitDesc}`; document.getElementById('freeMapPic').style.backgroundImage = `url(./assets/maps/${p.id}_bg.webp)`; };
+      showMap(curP); fm.onchange = () => showMap(MAP_PRESETS[fm.value]);
 
+      // 상점 한 칸: 육각 그림, 이름, 단계, 값
+      const shopCard = (box, icon, name, note, btnText, gold, off, buy) => {
+        const card = document.createElement('div'), b = document.createElement('button');
+        card.className = 'panel flex items-center gap-3 p-2.5';
+        card.innerHTML = `<div class="shop-i"><span>${icon}</span></div><div class="min-w-0 flex-1"><div class="text-[15px] font-black leading-tight">${name}</div>${note}</div>`;
+        b.className = `game-btn shrink-0 min-w-[78px] h-11 px-3 rounded-lg text-[14px] font-black ${gold ? 'btn-gold' : 'btn-wood'}`;
+        b.textContent = btnText; b.disabled = off; b.onclick = buy;
+        card.appendChild(b); box.appendChild(card);
+      };
+      const pips = lv => `<div class="pips" aria-label="${lv}단계">${[0, 1, 2].map(i => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</div>`;
+      const line = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
       const sm = document.getElementById('shopMasterList');
       sm.innerHTML = '';
-      [['hp', '최대 HP +2'], ['mp', '시작 MP +2'], ['spd', '속도(SPD) +1']].forEach(([k, label]) => {
-        const lv = meta.master[k] || 0, cost = (lv + 1) * 20;
-        const card = document.createElement('div');
-        card.className = 'flex items-center justify-between bg-slate-800/80 border border-slate-700 p-2.5 rounded-xl';
-        card.innerHTML = `<div><div class="text-xs font-bold text-slate-100">${label}</div><div class="text-[10px] text-amber-300">Lv.${lv}/3</div></div>`;
-        const buy = document.createElement('button');
-        buy.disabled = lv >= 3 || meta.shards < cost;
-        buy.className = 'game-btn bg-amber-500 text-slate-950 text-xs font-black px-2.5 py-1 rounded-lg';
-        buy.textContent = lv >= 3 ? 'MAX' : `${cost}✨`;
-        buy.onclick = () => { meta.shards -= cost; meta.master[k]++; saveMeta(); renderHub(); updateHUD(); };
-        card.appendChild(buy); sm.appendChild(card);
+      [['hp', '최대 HP +2', 'M12 20.500S3.500 15.500 3.500 9.300C3.500 6.300 5.800 4.500 8 4.500c1.900 0 3.200 1.100 4 2.500.8-1.400 2.100-2.500 4-2.500 2.200 0 4.500 1.800 4.500 4.800 0 6.200-8.500 11.200-8.500 11.200z'], ['mp', '시작 MP +2', 'M12 3l6 8-6 10-6-10zM6 11h12'], ['spd', '속도 +1', 'M13 3L5 13.500h6L10 21l9-11h-6.500z']].forEach(([k, label, d]) => {
+        const lv = meta.master[k] || 0, cost = (lv + 1) * 20, max = lv >= 3;
+        shopCard(sm, line(d), label, pips(lv), max ? '완성' : `조각 ${cost}`, !max, max || meta.shards < cost, () => { meta.shards -= cost; meta.master[k]++; saveMeta(); renderHub(); updateHUD(); });
       });
 
       const se = document.getElementById('shopElementList');
       se.innerHTML = '';
       ['earth', 'water', 'fire', 'air'].forEach(el => {
-        const lv = meta.elements[el] || 0, cost = (lv + 1) * 25;
-        const card = document.createElement('div');
-        card.className = 'bg-slate-800/80 border border-slate-700 p-2 rounded-xl text-center';
-        card.innerHTML = `<div class="text-sm">${ELEMENTS[el].icon}</div><div class="text-[11px] font-bold">${ELEMENTS[el].name} 제단 Lv.${lv}/3</div>`;
-        const buy = document.createElement('button');
-        buy.disabled = lv >= 3 || meta.shards < cost;
-        buy.className = 'mt-1 w-full game-btn bg-sky-600 text-white text-[10px] font-bold py-1 rounded-lg';
-        buy.textContent = lv >= 3 ? 'MAX' : `강화 (${cost}✨)`;
-        buy.onclick = () => { meta.shards -= cost; meta.elements[el]++; saveMeta(); renderHub(); updateHUD(); };
-        card.appendChild(buy); se.appendChild(card);
+        const lv = meta.elements[el] || 0, cost = (lv + 1) * 25, max = lv >= 3;
+        shopCard(se, ELEMENTS[el].icon, `${ELEMENTS[el].name} 제단`, pips(lv), max ? '완성' : `조각 ${cost}`, !max, max || meta.shards < cost, () => { meta.shards -= cost; meta.elements[el]++; saveMeta(); renderHub(); updateHUD(); });
       });
 
-      const sr = document.getElementById('shopRelicList');
+      const sr = document.getElementById('shopRelicList'), RD = { hourglass: 'M7 3h10M7 21h10M8 3c0 5 8 6 8 9s-8 4-8 9M16 3c0 5-8 6-8 9s8 4 8 9', charm: 'M12 9l5 5-5 7-5-7zM12 9V6M8 3.500c1 2 7 2 8 0', shield: 'M12 3l8 3v5.500c0 5-3.500 8-8 9.500-4.500-1.500-8-4.500-8-9.500V6z' };
       sr.innerHTML = '';
       RELICS.forEach(rel => {
-        const owned = meta.relics.includes(rel.id);
-        const eq = meta.equippedRelic === rel.id;
-        const card = document.createElement('div');
-        card.className = `bg-slate-800/80 border p-2.5 rounded-xl flex flex-col justify-between gap-2 ${eq ? 'border-amber-400' : 'border-slate-700'}`;
-        card.innerHTML = `<div><div class="text-xs font-bold text-amber-200">${rel.name}</div><div class="text-[10px] text-slate-400">${rel.desc}</div></div>`;
-        const btn = document.createElement('button');
-        btn.className = `game-btn text-[10px] font-black py-1 rounded-lg ${eq ? 'bg-emerald-600 text-white' : (owned ? 'bg-slate-600 text-white' : 'bg-amber-500 text-slate-950')}`;
-        btn.disabled = !owned && meta.shards < rel.cost;
-        btn.textContent = eq ? '장착 중' : (owned ? '장착하기' : `구매 (${rel.cost}✨)`);
-        btn.onclick = () => {
+        const owned = meta.relics.includes(rel.id), eq = meta.equippedRelic === rel.id;
+        shopCard(sr, line(RD[rel.id]), rel.name, `<div class="text-[12.5px] text-slate-300 leading-snug mt-0.5">${rel.desc}</div>`, eq ? '장착 중' : owned ? '장착' : `조각 ${rel.cost}`, !owned, !owned && meta.shards < rel.cost, () => {
           if (!owned) { meta.shards -= rel.cost; meta.relics.push(rel.id); }
           meta.equippedRelic = rel.id;
           saveMeta(); renderHub(); updateHUD();
-        };
-        card.appendChild(btn); sr.appendChild(card);
+        });
+        if (eq) sr.lastChild.style.borderColor = '#ffe08a';
       });
       document.querySelectorAll('.shard').forEach(el => { el.textContent = `✨ ${meta.shards}`; });
     }
