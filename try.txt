@@ -1,0 +1,17 @@
+Performing Streamed Install
+Success
+    versionCode=4 minSdk=26 targetSdk=37
+    versionName=1.0.0-trial
+    versionName=133.0.6943.137
+Status: ok
+TotalTime: 5675
+뒤로 1번: 앞에 떠 있음
+이어서 뒤로 2번: 닫힘
+Status: ok
+TotalTime: 1798
+Status: ok
+TotalTime: 1317
+Status: ok
+TotalTime: 1077
+Status: ok
+TotalTime: 736

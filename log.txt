@@ -1,0 +1,60 @@
+12-26 12:56:25.070  3792  3825 I chromium: [INFO:audio_latency.cc(180)] audioHardwareBufferSize = 4360
+12-26 12:56:32.783  1784  2108 W eqfk    : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@252635038@25.26.35 (260800-0):3)
+12-26 12:57:19.270  3792  3792 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 12:57:19.279   586  1764 I ActivityManager: Killing 3792:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a216i1 (adj 0): isolated not needed
+12-26 12:57:20.532  4235  4235 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-11 (caller=/data/app/~~nLIolePhJlfrw63oILi8mg==/com.google.android.webview-1DJ25oeZWpUbOeWGEoDpMQ==/WebViewGoogle.apk): ok
+12-26 12:57:20.545  4235  4255 E chromium: [1226/125720.533790:ERROR:variations_seed_loader.cc(39)] Seed missing signature.
+12-26 12:57:20.547  4235  4255 I chromium: [1226/125720.547780:INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-26 12:57:20.585   586  1691 I ActivityManager: Start proc 4257:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i2 for  {com.tesseria.game.trial/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 12:57:20.594  4235  4267 W chromium: [WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-26 12:57:20.608  4257  4257 I cr_WebViewApkApp: version=133.0.6943.137 (694313738) minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-26 12:57:20.612  4235  4268 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.tesseria.game.trial/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-26 12:57:20.612  4235  4268 E chromium: [ERROR:simple_index_file.cc(613)] Could not reconstruct index from disk
+12-26 12:57:20.635  4235  4235 D Capacitor: Starting BridgeActivity
+12-26 12:57:20.685  4257  4288 W chromium: [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+12-26 12:57:20.686  4257  4288 W chromium: [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+12-26 12:57:20.686  4257  4288 W chromium: [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+12-26 12:57:20.781  4235  4291 W chromium: [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+12-26 12:57:20.832  1340  3060 W FontLog : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@252635038@25.26.35 (260800-0):3)
+12-26 12:57:21.272  1340  3060 W FontLog : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@252635038@25.26.35 (260800-0):3)
+12-26 12:57:41.686  4235  4235 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(195)] Invalid first_paint (unset) for first_meaningful_paint 1.183 s
+12-26 12:57:41.781  4235  4235 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(195)] Invalid first_paint 2.053 s for first_meaningful_paint 1.183 s
+12-26 12:57:42.098   586  1685 I ActivityManager: Killing 4257:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a216i2 (adj 0): isolated not needed
+12-26 12:57:42.783  4404  4404 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-11 (caller=/data/app/~~nLIolePhJlfrw63oILi8mg==/com.google.android.webview-1DJ25oeZWpUbOeWGEoDpMQ==/WebViewGoogle.apk): ok
+12-26 12:57:42.787  4404  4423 E chromium: [1226/125742.786914:ERROR:variations_seed_loader.cc(39)] Seed missing signature.
+12-26 12:57:42.787  4404  4423 I chromium: [1226/125742.787164:INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-26 12:57:42.824   586   683 I ActivityManager: Start proc 4432:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i3 for  {com.tesseria.game.trial/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 12:57:42.825  4404  4428 W chromium: [WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-26 12:57:42.846  4432  4432 I cr_WebViewApkApp: version=133.0.6943.137 (694313738) minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-26 12:57:42.864  4404  4428 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.tesseria.game.trial/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-26 12:57:42.864  4404  4428 E chromium: [ERROR:simple_index_file.cc(613)] Could not reconstruct index from disk
+12-26 12:57:42.865  4404  4427 E chromium: [ERROR:simple_version_upgrade.cc(151)] Failed to write a new fake index.
+12-26 12:57:42.894  4404  4404 D Capacitor: Starting BridgeActivity
+12-26 12:57:42.982  4432  4452 W chromium: [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+12-26 12:57:42.982  4432  4452 W chromium: [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+12-26 12:57:42.982  4432  4452 W chromium: [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+12-26 12:57:43.081  4404  4459 W chromium: [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+12-26 12:57:43.103  1340  3665 W FontLog : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@252635038@25.26.35 (260800-0):3)
+12-26 12:57:43.148  1340  3060 W HeterodyneSyncer: 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@252635038@25.26.35 (260800-0):3)
+12-26 12:57:43.170  1340  3060 W PhBaseOp: 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@252635038@25.26.35 (260800-0):3)
+12-26 12:57:43.603  1340  3060 W FontLog : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@252635038@25.26.35 (260800-0):3)
+12-26 12:57:44.619  4119  4507 W chromium: [1226/125744.618622:WARNING:net/dns/dns_config_service_android.cc:69] Failed to read DnsConfig.
+12-26 12:57:44.620  4119  4509 W chromium: [1226/125744.620391:WARNING:components/cronet/url_request_context_config.cc:769] Unrecognized Cronet experimental option "enable_telemetry" with params "false
+12-26 12:57:44.620  4119  4509 W chromium: 
+12-26 12:57:44.644  4119  4155 W eqfk    : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@252635038@25.26.35 (260800-0):3)
+12-26 12:58:08.644  4432  4432 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 12:58:08.646   586   640 I ActivityManager: Killing 4432:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a216i3 (adj 0): isolated not needed
+12-26 12:58:09.058  4551  4551 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-11 (caller=/data/app/~~nLIolePhJlfrw63oILi8mg==/com.google.android.webview-1DJ25oeZWpUbOeWGEoDpMQ==/WebViewGoogle.apk): ok
+12-26 12:58:09.063  4551  4569 E chromium: [1226/125809.063148:ERROR:variations_seed_loader.cc(39)] Seed missing signature.
+12-26 12:58:09.063  4551  4569 I chromium: [1226/125809.063792:INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-26 12:58:09.098   586  1710 I ActivityManager: Start proc 4579:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i4 for  {com.tesseria.game.trial/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 12:58:09.108  4551  4576 W chromium: [WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-26 12:58:09.118  4579  4579 I cr_WebViewApkApp: version=133.0.6943.137 (694313738) minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-26 12:58:09.182  4551  4551 D Capacitor: Starting BridgeActivity
+12-26 12:58:09.231  4579  4598 W chromium: [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+12-26 12:58:09.236  4579  4598 W chromium: [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+12-26 12:58:09.237  4579  4598 W chromium: [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+12-26 12:58:09.286  1340  3060 W FontLog : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@252635038@25.26.35 (260800-0):3)
+12-26 12:58:09.299  4551  4604 W chromium: [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+12-26 12:58:09.786  1340  3060 W FontLog : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@252635038@25.26.35 (260800-0):3)
+12-26 12:58:34.327  4119  4167 W eqfk    : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@252635038@25.26.35 (260800-0):3)
