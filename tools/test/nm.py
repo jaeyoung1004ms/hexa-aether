@@ -8,7 +8,7 @@ RULE=r"""()=>{const g=__g,s=g.state,o={bad:[],share:{},reach:{}},M=['ember_crate
 for(const m of M)for(const z of ['S','M','L']){let sp=0,n=0,cut=0;for(const sh of Object.keys(g.MAP_SHAPES))for(let k=0;k<6;k++){const x=g.generateMap(m,sh,z,977*k+13),t=x.tiles;n+=t.length;sp+=t.filter(a=>a.terrain==='lava'||a.terrain==='water').length;
  const by=new Map(t.map(a=>[a.q+','+a.r,a])),ok=a=>a.terrain!=='pillar'&&a.terrain!=='lava',F=t.filter(ok),q=[F[0]],v=new Set([F[0]]);while(q.length){const a=q.pop();for(const d of g.HEX_DIRS){const b=by.get((a.q+d.q)+','+(a.r+d.r));if(b&&ok(b)&&!v.has(b)&&Math.abs(b.height-a.height)<2){v.add(b);q.push(b)}}}if(v.size<F.length*0.8)cut++}
  o.share[m+z]=[Math.round(sp/n*100)+'%','막힘',cut]}
-const start=(m,seed)=>{g.startBattle({mode:'free',mapId:m,size:'M',shapeId:'random',seed,foe:g.FOE_LEVELS.easy,playerMasterId:'warlord',aiMasterId:'mage'});s.battleId++;s.isBusy=false;s.activeId=null};
+const SH=Object.keys(g.MAP_SHAPES);const start=(m,seed)=>{g.startBattle({mode:'free',mapId:m,size:'M',shapeId:SH[seed%SH.length],seed,foe:g.FOE_LEVELS.easy,playerMasterId:'warlord',aiMasterId:'mage'});s.battleId++;s.isBusy=false;s.activeId=null};
 const D=id=>g.SUMMON_DEFS.find(d=>d.id===id),free=t=>t.terrain!=='pillar'&&!s.units.some(u=>u.hp>0&&u.q===t.q&&u.r===t.r);
 let burn=0,push=0;for(let i=1;i<60;i++){start('ember_crater',i);if(s.units.some(u=>g.lavaHurts(u,s.map.get(u.q+','+u.r))))o.bad.push('시작 칸 용암');
  const L=s.tiles.filter(t=>t.terrain==='lava'&&free(t));if(!L.length)continue;const t=L[i%L.length];
