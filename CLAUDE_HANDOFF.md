@@ -130,6 +130,8 @@ hexa-aether/
 - 역전: 내 차례에 판세가 42 이하에서 52 이상으로, 14 넘게 오르면(`FLIP`) 맞는 순간 느려지고(`slowUntil`) "판을 뒤집었다!" 띠. AI 대전에서 2~3판에 한 번.
 - 결과 화면 `momentCard`: 판세 그래프와 승부가 갈린 차례(`keyMoment`). 마지막 일격은 지고 있다가 끝냈을 때만 인정.
 
+**공격할 수 있는 적 표시 (2026-12-26, 요청)** 빨간 모서리=지금 닿음, 주황 모서리+"이동하면 ⚔"=이번에 움직이면 닿음(`updateStrike`, `state.strike`: 적→칠 수 있는 칸, `drawTargets`). 주황 적을 누르면 칠 수 있는 칸이 빨갛게(`state.aimId`), 한 번 더 누르면 정보. 마법은 곧게 날아감(포물선 제거, 화살만 살짝 휨). 시험 `tg.py`.
+
 **안드로이드 앱 (2026-12-26)** `app/`: Capacitor 9(노드 24 필요). 게임을 앱 안에 통째로 넣어 인터넷 없이 돌아감. 인터넷 권한도 뺌(수집하는 정보 없음).
 - 이 작업 공간에서는 안드로이드 도구를 받을 수 없어 **GitHub Actions**(`.github/workflows/android.yml`)가 만듦. `app/`이 바뀐 채 main에 올라가면 자동 실행. 게임만 고쳤을 때는 `app/android/app/build.gradle`의 versionCode를 올리면 됨(스토어에 올릴 때마다 어차피 올려야 함).
 - 결과는 `app-build` 갈래에 덮어써서 올림: 시험판 APK, 서명 안 된 스토어용 AAB, 가상 기기 화면(`app/try.sh`), 기록. `git fetch origin app-build`로 받음.

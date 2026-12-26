@@ -1307,11 +1307,11 @@
       ctx.restore();
     }
     const MAGIC_FX = {
-      fire:    { el: 'fire',  size: 1.15, spin: 0,  shots: 1, time: 0.34, arc: 0.12 },
-      moon:    { el: 'nova',  size: 1.1,  spin: 0,  shots: 1, time: 0.40, arc: 0.22 },
-      crystal: { el: 'water', size: 0.8,  spin: 0,  shots: 5, time: 0.24, arc: 0.05 },
-      water:   { el: 'water', size: 0.95, spin: 0,  shots: 1, time: 0.34, arc: 0.16 },
-      bubble:  { el: 'water', size: 0.8,  spin: 0,  shots: 1, time: 0.32, arc: 0.12 }
+      fire:    { el: 'fire',  size: 1.15, spin: 0,  shots: 1, time: 0.26 },
+      moon:    { el: 'nova',  size: 1.1,  spin: 0,  shots: 1, time: 0.30 },
+      crystal: { el: 'water', size: 0.8,  spin: 0,  shots: 5, time: 0.24 },
+      water:   { el: 'water', size: 0.95, spin: 0,  shots: 1, time: 0.26 },
+      bubble:  { el: 'water', size: 0.8,  spin: 0,  shots: 1, time: 0.26 }
     };
     // 캐릭터별 마법. c=모으는 자리(앞쪽+, 위), m=쏘는 자리. 단위는 타일 크기
     const CASTS = {
@@ -1332,7 +1332,7 @@
       drawFxFrame(f.kind, f.x, f.y, Math.floor(f.t * 14) % 2, m.spin ? f.t * m.spin : (f.left ? 0 : Math.PI), m.size * Math.min(1, 0.25 + Math.floor(p * 6) / 6) * 0.8);
     }
     function drawMagic(f, p) {
-      const m = MAGIC_FX[f.kind], at = q => [lerp(f.x0, f.x1, q), lerp(f.y0, f.y1, q) - Math.sin(q * Math.PI) * f.arc];
+      const m = MAGIC_FX[f.kind], at = q => [lerp(f.x0, f.x1, q), lerp(f.y0, f.y1, q)]; // 마법은 곧게 날아감
       const [x, y] = at(p), [bx, by] = at(p - 0.05), rot = m.spin ? f.t * m.spin : Math.atan2(y - by, x - bx) + Math.PI; // 그림은 왼쪽을 보고 있음
       if (m.spin) for (const k of [0.2, 0.1]) if (p > k) { const [gx, gy] = at(p - k); drawFxFrame(f.kind, gx, gy, 0, (f.t - k * f.dur) * m.spin, m.size * 0.92, 0.3); }
       if (Math.random() < 0.7) { const cols = FX_COLORS[m.el]; state.fx.push({ k: 'dot', shape: 'dot', x, y: y + (Math.random() - 0.5) * hexSize * 0.3, vx: (f.x0 - f.x1) * 0.25, vy: (Math.random() - 0.5) * 40, g: f.kind === 'fire' ? -120 : 60, size: hexSize * 0.045, color: cols[1 + Math.floor(Math.random() * 3)], glow: false, t: 0, dur: 0.35 }); }
@@ -1644,7 +1644,7 @@
       map: new Map(), tiles: [], units: [],
       turn: 1, timeOfDay: 'day', timeCounter: 3, timeCycle: 3,
       currentTeam: 'player', playerMp: 10, aiMp: 10,
-      selectedId: null, reachable: new Map(), attackable: new Set(),
+      selectedId: null, reachable: new Map(), attackable: new Set(), strike: new Map(), aimId: null,
       hoverTile: null, hoverPath: [],
       summonDefId: null, skillTargeting: null, facingUnitId: null,
       isBusy: false, gameOver: false, nextUid: 1, battleId: 0, undo: null, inspect: null,
@@ -2004,6 +2004,19 @@
         if (e.hp > 0 && e.team !== u.team && hexDist(u, e) <= range) state.attackable.add(e.id);
       }
     }
+    // 지금은 안 닿지만 이동하면 칠 수 있는 적 → 그 적을 칠 수 있는 칸들
+    function updateStrike(u) {
+      state.strike = new Map(); state.aimId = null;
+      if (!u || u.hasActed) return;
+      const foes = state.units.filter(e => e.hp > 0 && e.team !== u.team && !state.attackable.has(e.id));
+      if (!foes.length) return;
+      for (const k of state.reachable.keys()) {
+        const t = state.map.get(k); if (!t || (t.q === u.q && t.r === u.r)) continue;
+        const range = getAttackRange({ ...u, q: t.q, r: t.r });
+        for (const e of foes) if (hexDist(t, e) <= range) { if (!state.strike.has(e.id)) state.strike.set(e.id, new Set()); state.strike.get(e.id).add(k); }
+      }
+    }
+    const aimTiles = () => (state.aimId && state.selectedId === state.activeId && state.reachable.size && state.strike.get(state.aimId)) || null;
     function getSummonableTiles(team) {
       const m = state.units.find(u => u.hp > 0 && u.team === team && u.isMaster);
       if (!m) return [];
@@ -2306,6 +2319,30 @@
       ctx.strokeStyle = '#1c1206'; ctx.lineWidth = 4; ctx.strokeText(tag, tx, ty); ctx.fillStyle = col; ctx.fillText(tag, tx, ty);
       ctx.restore();
     }
+    // 칠 수 있는 적을 감싸는 모서리 표시. 빨강=지금, 주황=이동하면
+    function drawTargets() {
+      const u = getUnitById(state.activeId);
+      if (!u || u.team !== 'player' || state.isBusy || state.gameOver || state.summonDefId || state.skillTargeting || state.selectedId !== u.id) return;
+      for (const e of rivals(u.team)) {
+        const now = state.attackable.has(e.id), later = !now && state.reachable.size && state.strike.has(e.id);
+        if (!now && !later) continue;
+        const c = unitCenter(e), on = now || state.aimId === e.id, pul = on ? 2.5 * Math.sin(state.animTime * 5) : 0;
+        const w = hexSize * 0.82 + pul, foot = c.y + hexSize * 0.78 + pul, top = c.y + hexSize * 0.7 - spriteHeight(e.isMaster ? e.classId : e.defId) * 0.92 - pul, L = hexSize * 0.3;
+        ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        for (const [col, lw] of [['rgba(15,5,5,0.85)', 5.5], [now ? '#ef4444' : '#fb923c', 3]]) {
+          ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
+          for (const [x, y, dx, dy] of [[c.x - w, top, 1, 1], [c.x + w, top, -1, 1], [c.x - w, foot, 1, -1], [c.x + w, foot, -1, -1]]) { ctx.moveTo(x + dx * L, y); ctx.lineTo(x, y); ctx.lineTo(x, y + dy * L); }
+          ctx.stroke();
+        }
+        if (later) {
+          const txt = '이동하면 ⚔'; ctx.font = '900 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          const tw = ctx.measureText(txt).width + 10, ty = foot + 3;
+          ctx.fillStyle = 'rgba(67,20,7,0.95)'; ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.rect(c.x - tw / 2, ty - 8, tw, 16); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ffedd5'; ctx.fillText(txt, c.x, ty + 0.5);
+        }
+        ctx.restore();
+      }
+    }
     let forecastBoxes = []; // 예상 표시가 놓인 자리(행동 메뉴가 피해 감)
     function drawForecasts() {
       forecastBoxes = [];
@@ -2412,10 +2449,10 @@
         if (bow) state.fx.push({ k: 'arrow', el, x0: a.x + ux * hexSize * 0.5, y0: a.y + uy * hexSize * 0.5 - hexSize * 0.34, x1: d.x, y1: d.y, arc: len * 0.05, t: 0, dur });
         else if (mf) {
           const x0 = a.x + side * Math.min(cast.m[0] * hexSize, Math.abs(vx) * 0.45), y0 = a.y - cast.m[1] * hexSize;
-          for (let i = 0; i < mf.shots; i++) { const o = mf.shots > 1 ? (i - 2) * hexSize * 0.24 * (i % 2 ? -1 : 1) : 0; state.fx.push({ k: 'magic', kind: cast.kind, x0, y0: y0 + o, x1: d.x, y1: d.y + o * 0.5, arc: len * mf.arc, t: -i * gap, dur: mf.time }); }
+          for (let i = 0; i < mf.shots; i++) { const o = mf.shots > 1 ? (i - 2) * hexSize * 0.24 * (i % 2 ? -1 : 1) : 0; state.fx.push({ k: 'magic', kind: cast.kind, x0, y0: y0 + o, x1: d.x, y1: d.y + o * 0.5, t: -i * gap, dur: mf.time }); }
         } else {
           fxBurst(el, a.x + ux * 12, a.y + uy * 12, 6, 0.6, dir);
-          state.fx.push({ k: 'proj', el, x0: a.x + ux * 10, y0: a.y + uy * 10, x1: d.x, y1: d.y, arc: len * 0.14, t: 0, dur });
+          state.fx.push({ k: 'proj', el, x0: a.x + ux * 10, y0: a.y + uy * 10, x1: d.x, y1: d.y, arc: 0, t: 0, dur });
         }
         const t0 = performance.now();
         await tween(3, p => pose(2 - 8 * p));                        // 쏘는 순간 뒤로 반동
@@ -2462,7 +2499,7 @@
       captureCrystal(u); burnOnLava(u);
       if (isAfloat(u, targetTile)) { teach('afloat'); addFloat(u.q, u.r, '💧 공격 +2 방어 +1', '#7dd3fc', 34, 14); }
       if (isPerched(u, targetTile)) { teach('perch'); addFloat(u.q, u.r, '🏹 사거리 +1', '#bef264', 34, 14); }
-      if (u.team === 'player' && u.hp > 0) state.reachable = moveOptions(u);
+      if (u.team === 'player' && u.hp > 0) { state.reachable = moveOptions(u); updateStrike(u); }
       updateHUD();
     }
 
@@ -2977,7 +3014,7 @@
       skillCtx.gainMp(u.team, -sk.mpCost); u.cooldowns[sk.id] = sk.cooldown; u.hasActed = true;
       state.skillTargeting = null; state.attackable.clear();
       captureCrystal(u); // 그림자 도약으로 마정석에 착지한 경우
-      if (u.team === 'player') { state.reachable = u.hasMoved ? new Map() : getReachable(u); advanceTut(5); }
+      if (u.team === 'player') { state.reachable = u.hasMoved ? new Map() : getReachable(u); updateStrike(u); advanceTut(5); }
       checkVictory(); updateHUD();
     }
 
@@ -3113,8 +3150,8 @@
       if (u && u.team === 'player') {
         state.selectedId = u.id;
         state.reachable = moveOptions(u);
-        updateAttackables(u);
-      } else { state.selectedId = null; state.reachable.clear(); state.attackable.clear(); }
+        updateAttackables(u); updateStrike(u);
+      } else { state.selectedId = null; state.reachable.clear(); state.attackable.clear(); updateStrike(null); }
       updateHUD();
     }
 
@@ -4056,12 +4093,13 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       ctx.strokeStyle = tileSheet ? 'rgba(18,12,18,0.22)' : 'rgba(18,12,18,0.52)'; ctx.lineWidth = 1; ctx.stroke();
 
       const k = hexKey(t.q, t.r);
-      const foe = state.attackable.size ? getUnitAt(t.q, t.r) : null;
-      if (foe && state.attackable.has(foe.id)) { ctx.fillStyle = 'rgba(248,113,113,0.42)'; ctx.fill(); ctx.strokeStyle = '#f87171'; ctx.lineWidth = 2; ctx.stroke(); }
+      const foe = state.attackable.size ? getUnitAt(t.q, t.r) : null, aim = aimTiles();
+      if (foe && state.attackable.has(foe.id)) { ctx.fillStyle = `rgba(239,68,68,${0.5 + 0.2 * Math.sin(state.animTime * 5)})`; ctx.fill(); ctx.strokeStyle = '#fecaca'; ctx.lineWidth = 2.5; ctx.stroke(); }
       if (state.reachable.has(k)) { // 주황색: 적의 지배 영역이라 들어서면 멈추는 칸
         const stop = zocView.has(k), again = !!state.undo; // 이미 이동했으면 옅은 점선: 다시 고를 수 있는 칸
         ctx.fillStyle = again ? (stop ? 'rgba(251,146,60,0.16)' : 'rgba(56,189,248,0.15)') : stop ? 'rgba(251,146,60,0.36)' : 'rgba(56,189,248,0.34)'; ctx.fill();
         ctx.strokeStyle = stop ? '#fb923c' : '#38bdf8'; ctx.lineWidth = again ? 1.5 : 2; if (again) ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
+        if (aim && aim.has(k)) { ctx.fillStyle = `rgba(239,68,68,${0.42 + 0.14 * Math.sin(state.animTime * 5)})`; ctx.fill(); ctx.strokeStyle = '#fecaca'; ctx.lineWidth = 2.5; ctx.stroke(); } // 고른 적을 칠 수 있는 칸
       }
       if (state.reachable.has(k) && state.selectedId === state.activeId) { // 지금 유닛에게 좋은 칸: 고지, 물
         const a = getUnitById(state.activeId), mark = a && !getUnitAt(t.q, t.r) && (lavaHurts(a, t) ? '🔥' : isAfloat(a, t) ? '💧' : isPerched(a, t) ? '🏹' : '');
@@ -4379,7 +4417,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
         ctx.restore();
       }
       drawWind();
-      drawForecasts(); drawTopple(); drawDrill();
+      drawTargets(); drawForecasts(); drawTopple(); drawDrill();
 
       for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
         const f = state.floatingTexts[i];
@@ -5197,6 +5235,11 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
         return;
       }
       if (sel && canRemove(sel) && state.reachable.has(hexKey(tile.q, tile.r))) { changeMove(sel, tile); return; }
+      if (sel && clicked && sel.id === state.activeId && state.reachable.size && state.strike.has(clicked.id)) { // 이동하면 칠 수 있는 적: 어느 칸에서 닿는지 보여 줌
+        state.aimId = state.aimId === clicked.id ? null : clicked.id; state.menuId = null;
+        if (state.aimId) { hideInfo(); addFloat(clicked.q, clicked.r, '빨간 칸에서 닿아요', '#fecaca', 30, 13); } else showUnitInfo(clicked); // 한 번 더 누르면 정보
+        updateHUD(); return;
+      }
       if (clicked && clicked.id !== state.activeId) { // 다른 유닛은 정보만 표시
         state.selectedId = clicked.id;
         state.reachable.clear(); state.attackable.clear(); state.hoverPath = [];
