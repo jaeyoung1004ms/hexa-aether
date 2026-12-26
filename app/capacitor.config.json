@@ -1,6 +1,6 @@
 {
-  "appId": "com.hexaaether.game",
-  "appName": "헥사 에테르",
+  "appId": "com.tesseria.game",
+  "appName": "테세리아",
   "webDir": "www",
   "backgroundColor": "#0b1120",
   "loggingBehavior": "none",

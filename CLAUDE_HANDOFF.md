@@ -130,12 +130,17 @@ hexa-aether/
 - 역전: 내 차례에 판세가 42 이하에서 52 이상으로, 14 넘게 오르면(`FLIP`) 맞는 순간 느려지고(`slowUntil`) "판을 뒤집었다!" 띠. AI 대전에서 2~3판에 한 번.
 - 결과 화면 `momentCard`: 판세 그래프와 승부가 갈린 차례(`keyMoment`). 마지막 일격은 지고 있다가 끝냈을 때만 인정.
 
+**제목 변경: 테세리아 (Tesseria) (2026-12-26 재영 결정)** 헥사 에테르 → (소환의 계약, 게임에는 안 들어감) → 테세리아. tessera(모자이크 조각)+리아, "조각들의 땅" = 하늘 대륙의 이름.
+- 바꾼 것: 화면에 보이는 이름 전부, 앱 이름·앱 번호. **안 바꾼 것(바꾸지 말 것)**: 저장 키 `hexa_aether_*`(기록이 사라짐), 저장소·주소·manifest id·캐시 이름, 맵 번호와 타일 파일 이름, 기술 번호 `aether_resonance`.
+- 세계관 낱말: 에테르 코어 → 대륙의 심장, 에테르 공명 → 마정석 공명, 그 밖의 에테르 → 마력, 코어 붕괴 → 대륙 붕괴. 새 글에 "에테르"를 쓰지 않음(`ti.py`가 확인).
+- 타이틀 `assets/maps/title.webp`(1080x1920): 드라이브 `title_screen_pact_of_summons.png`에서 옛 글자·탭 문구·✦를 지우고 문양을 다시 그린 뒤 로고(Hahmlet 900, Cinzel 900, 둘 다 OFL)를 그려 넣음. 효과는 `.tt-*` CSS와 `TitleFx`(메뉴로 가면 멈춤). 마정석 부유는 같은 그림을 타원으로 오려 겹친 것이라 그림을 바꾸면 `.tt-gem` 좌표도 맞춰야 함.
+
 **공격할 수 있는 적 표시 (2026-12-26, 요청)** 빨간 모서리=지금 닿음, 주황 모서리+"이동하면 ⚔"=이번에 움직이면 닿음(`updateStrike`, `state.strike`: 적→칠 수 있는 칸, `drawTargets`). 주황 적을 누르면 칠 수 있는 칸이 빨갛게(`state.aimId`), 한 번 더 누르면 정보. 마법은 곧게 날아감(포물선 제거, 화살만 살짝 휨). 시험 `tg.py`.
 
 **안드로이드 앱 (2026-12-26)** `app/`: Capacitor 9(노드 24 필요). 게임을 앱 안에 통째로 넣어 인터넷 없이 돌아감. 인터넷 권한도 뺌(수집하는 정보 없음).
 - 이 작업 공간에서는 안드로이드 도구를 받을 수 없어 **GitHub Actions**(`.github/workflows/android.yml`)가 만듦. `app/`이 바뀐 채 main에 올라가면 자동 실행. 게임만 고쳤을 때는 `app/android/app/build.gradle`의 versionCode를 올리면 됨(스토어에 올릴 때마다 어차피 올려야 함).
 - 결과는 `app-build` 갈래에 덮어써서 올림: 시험판 APK, 서명 안 된 스토어용 AAB, 가상 기기 화면(`app/try.sh`), 기록. `git fetch origin app-build`로 받음.
-- 앱 번호 `com.hexaaether.game`(스토어에 한 번 올리면 못 바꿈), 시험판은 `.trial`이 붙어 나란히 깔림. `trial.keystore`는 시험판 전용이라 공개돼도 됨. **스토어용 열쇠는 저장소에 절대 넣지 않음.**
+- 앱 번호 `com.tesseria.game`(스토어에 한 번 올리면 못 바꿈), 시험판은 `.trial`이 붙어 나란히 깔림. `trial.keystore`는 시험판 전용이라 공개돼도 됨. **스토어용 열쇠는 저장소에 절대 넣지 않음.**
 - 웹 묶음은 `build_release.py <폴더>`가 만듦. 글꼴은 `app/fonts`(게임에 쓰인 글자만). 글에 새 글자가 생기면 만들기가 멈추므로 `tools/make_fonts.py` 다시 실행. 아이콘·시작 화면은 `app/make_icons.py`.
 - 뒤로 가기는 index.html의 `appBack()`. 새 창을 만들면 여기에도 넣고 `bk.py`로 확인.
 

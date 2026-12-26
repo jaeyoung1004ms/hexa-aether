@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">헥사 에테르</string>
-    <string name="title_activity_main">헥사 에테르</string>
-    <string name="package_name">com.hexaaether.game</string>
-    <string name="custom_url_scheme">com.hexaaether.game</string>
+    <string name="app_name">테세리아</string>
+    <string name="title_activity_main">테세리아</string>
+    <string name="package_name">com.tesseria.game</string>
+    <string name="custom_url_scheme">com.tesseria.game</string>
 </resources>

@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>헥사 에테르 (Hexa Aether)</title>
+  <title>테세리아 (Tesseria)</title>
+  <meta name="description" content="밀리고 있어도, 한 수가 남아 있다. 정령을 부르고 지형을 읽어 판을 뒤집는 턴제 전략 RPG" />
   <meta name="theme-color" content="#0b1120" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="헥사 에테르" />
+  <meta name="apple-mobile-web-app-title" content="테세리아" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icons/icon-192.png" />
@@ -101,6 +102,24 @@
     .set-row b { display: block; font-size: 14px; color: #f1f5f9; } .set-row small { font-size: 11.5px; color: #94a3b8; }
     @keyframes ken { from { transform: scale(1.04); } to { transform: scale(1.16) translateY(-2%); } }
     .ken { animation: ken 24s ease-in-out infinite alternate; }
+    .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    /* 타이틀: 9:16 그림 상자 안에 효과를 % 좌표로 얹음 */
+    .tt{background:#0b1120;--art:url(./assets/maps/title.webp)}
+    .tt-back{position:absolute;inset:-40px;background:var(--art) center/cover;filter:blur(24px) brightness(.45)}
+    .tt-stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);aspect-ratio:9/16;width:max(100vw,56.25vh);width:max(100vw,56.25dvh);background:var(--art) center/100% 100%}
+    @media (min-aspect-ratio:3/4){.tt-stage{width:auto;height:100%;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}}
+    .tt-stage>*{position:absolute;pointer-events:none}
+    .tt-gem{inset:0;background:inherit;-webkit-mask:radial-gradient(ellipse 14.5% 7.6% at 50% 50.6%,#000 72%,transparent 100%);mask:radial-gradient(ellipse 14.5% 7.6% at 50% 50.6%,#000 72%,transparent 100%);animation:ttFloat 4.6s ease-in-out infinite;will-change:transform}
+    .tt-glow{left:26%;top:41.5%;width:48%;height:19%;background:radial-gradient(closest-side,rgba(147,140,255,.55),rgba(96,165,250,.18) 55%,transparent);mix-blend-mode:screen;animation:ttGlow 4.6s ease-in-out infinite}
+    .tt-dust{inset:0;width:100%;height:100%}
+    .tt-cta{left:0;right:0;top:89.6%;text-align:center;font:900 clamp(15px,2.35vh,24px)/1.4 'Noto Sans KR',sans-serif;color:#fdeec4;text-shadow:0 0 14px rgba(251,191,36,.55),0 2px 6px #000;animation:ttPulse 2s ease-in-out infinite}
+    @keyframes ttFloat{0%,100%{transform:translateY(.12%)}50%{transform:translateY(-.55%)}}
+    @keyframes ttGlow{0%,100%{opacity:.35}50%{opacity:.95}}
+    @keyframes ttPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.985)}}
+    @media (prefers-reduced-motion:reduce){.tt-gem,.tt-glow,.tt-cta{animation:none}.tt-dust{display:none}}
+    #titleFlash{position:fixed;inset:0;z-index:70;pointer-events:none;background:radial-gradient(circle at 50% 50%,#fff,#c7d2fe 35%,#818cf8);animation:ttFlash .6s ease-out both}
+    @keyframes ttFlash{from{opacity:.85}to{opacity:0}}
+    @media (prefers-reduced-motion:reduce){#titleFlash{display:none}}
     @keyframes blink { 50% { opacity: .35; } }
     .blink { animation: blink 1.8s ease-in-out infinite; text-shadow: 0 2px 8px #000; }
     @media (prefers-reduced-motion: reduce) { .ken, .blink { animation: none; } }
@@ -297,20 +316,15 @@
     </div>
 
     <!-- 타이틀 -->
-    <div id="page-title" class="hub-page absolute inset-0 cursor-pointer select-none overflow-hidden">
-      <div class="absolute inset-0 bg-cover bg-center ken" style="background-image:url(./assets/maps/sky_spire_bg.webp)"></div>
-      <div class="absolute inset-0 bg-gradient-to-b from-slate-950/60 via-transparent to-slate-950"></div>
-      <div class="absolute inset-x-0 bottom-[19%] h-[46%] max-w-xl mx-auto">
-        <img src="./assets/portraits/garen.webp" alt="" draggable="false" class="absolute bottom-[6%] left-[-9%] h-[76%] object-contain" style="filter:brightness(.72)">
-        <img src="./assets/portraits/nox.webp" alt="" draggable="false" class="absolute bottom-[6%] right-[-9%] h-[76%] object-contain" style="filter:brightness(.72)">
-        <img src="./assets/portraits/ella.webp" alt="" draggable="false" class="absolute bottom-0 left-1/2 -translate-x-1/2 h-full object-contain" style="filter:drop-shadow(0 12px 22px rgba(0,0,0,.7))">
+    <div id="page-title" class="hub-page tt absolute inset-0 cursor-pointer select-none overflow-hidden">
+      <div class="tt-back"></div>
+      <div class="tt-stage">
+        <h1 class="sr-only">테세리아 (Tesseria)</h1>
+        <div class="tt-gem"></div>
+        <div class="tt-glow"></div>
+        <canvas id="titleDust" class="tt-dust"></canvas>
+        <div class="tt-cta">화면을 탭하면 시작합니다</div>
       </div>
-      <div class="absolute inset-x-0 top-[11%] text-center">
-        <svg viewBox="0 0 100 100" class="absolute left-1/2 -translate-x-1/2 -top-10 w-44 h-44 opacity-70" aria-hidden="true"><path d="M50 4L90 27V73L50 96L10 73V27Z" fill="rgba(15,23,42,.45)" stroke="#fbbf24" stroke-width="1.6"/><path d="M50 14L81 32V68L50 86L19 68V32Z" fill="none" stroke="#7dd3fc" stroke-width=".7"/></svg>
-        <h1 class="relative logo text-[46px] sm:text-7xl leading-none">헥사 에테르</h1>
-        <div class="relative mt-2 text-[12px] font-bold tracking-[0.42em] text-sky-100 pl-[0.42em]" style="text-shadow:0 1px 6px #000">HEXA AETHER</div>
-      </div>
-      <div class="absolute inset-x-0 bottom-[9%] text-center text-[15px] font-black text-amber-100 blink">화면을 탭하면 시작합니다</div>
     </div>
 
     <!-- 메인 메뉴 -->
@@ -318,7 +332,7 @@
       <div class="absolute inset-0 bg-cover bg-center" style="background-image:url(./assets/maps/plains_bg.webp)"></div>
       <div class="absolute inset-0 bg-gradient-to-b from-slate-950/55 via-slate-950/35 to-slate-950/95"></div>
       <div class="relative h-full max-w-md mx-auto px-4 flex flex-col" style="padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))">
-        <div class="flex items-center justify-between shrink-0"><div class="logo text-[28px] leading-none">헥사 에테르</div><span class="shard text-[13px] font-black text-amber-200 bg-slate-950/75 border border-amber-400/40 px-3 py-1.5 rounded-xl">✨ 0</span></div>
+        <div class="flex items-center justify-between shrink-0"><div class="logo text-[28px] leading-none">테세리아</div><span class="shard text-[13px] font-black text-amber-200 bg-slate-950/75 border border-amber-400/40 px-3 py-1.5 rounded-xl">✨ 0</span></div>
         <div class="flex-1 min-h-0 relative"><img id="menuHero" alt="" draggable="false" class="absolute inset-0 w-full h-full object-contain object-bottom" style="filter:drop-shadow(0 12px 18px rgba(0,0,0,.65))"></div>
         <div class="space-y-2 shrink-0">
           <button id="closeHubBtn" class="hidden menu-item game-btn menu-resume"><span class="text-xl w-8 text-center">⚔️</span><span class="flex-1 text-left text-[16px] font-black">전투로 돌아가기</span></button>
@@ -513,7 +527,7 @@
 
     const MASTER_CLASSES = [
       { id: 'warlord',  name: '워로드',  charName: '가렌',   emoji: '🛡️', element: 'fire', hp: 28, mp: 23, atk: 8, def: 8, range: 1, move: 3, spd: 6, skillId: 'iron_cry',         skillName: '철벽의 함성', passive: '인접 아군 받는 피해 -1' },
-      { id: 'summoner', name: '서머너',  charName: '엘라',   emoji: '🧙‍♀️', element: 'water', hp: 16, mp: 30, atk: 5,  def: 4, range: 1, move: 3, spd: 7, skillId: 'aether_resonance', skillName: '에테르 공명', passive: '소환 MP -1' },
+      { id: 'summoner', name: '서머너',  charName: '엘라',   emoji: '🧙‍♀️', element: 'water', hp: 16, mp: 30, atk: 5,  def: 4, range: 1, move: 3, spd: 7, skillId: 'aether_resonance', skillName: '마정석 공명', passive: '소환 MP -1' },
       { id: 'thief',    name: '시프',    charName: '카이',   emoji: '🗡️', element: 'air', hp: 18, mp: 21, atk: 8,  def: 6, range: 1, move: 4, spd: 9, skillId: 'shadow_leap',      skillName: '그림자 도약', passive: '점령 시 HP+2 MP+1' },
       { id: 'paladin',  name: '팔라딘',  charName: '세라피나', emoji: '⚜️', element: 'earth', hp: 27, mp: 26, atk: 8, def: 9, range: 1, move: 3, spd: 5, skillId: 'healing_light',    skillName: '치유의 빛',   passive: '턴 시작 인접 치유 +2' },
       { id: 'mage',     name: '메이지',  charName: '발타자르', emoji: '🔮', element: 'fire', hp: 28, mp: 32, atk: 7, def: 6, range: 2, move: 3, spd: 6, skillId: 'arcane_nova',      skillName: '아케인 노바', passive: '상성 배율 +0.1' },
@@ -543,7 +557,7 @@
       { id: 'air', icon: '🌪️', name: '빠른 바람', text: '하늘 정령(하피·그리핀) 속도 +1', max: 2 },
       { id: 'half', icon: '✨', name: '첫 부름', text: '전투마다 첫 소환 비용 -3', max: 1 },
       { id: 'mp', icon: '🔵', name: '넘치는 마나', text: '시작 MP +4', max: 2 },
-      { id: 'income', icon: '💎', name: '에테르 샘물', text: '라운드마다 MP +1', max: 1 },
+      { id: 'income', icon: '💎', name: '마력 샘물', text: '라운드마다 MP +1', max: 1 },
       { id: 'heal', icon: '💚', name: '마정석의 축복', text: '마정석을 점령한 유닛 HP +3', max: 1 },
       { id: 'mhp', icon: '❤️', name: '굳은 의지', text: '마스터 체력 +3', max: 2 },
       { id: 'matk', icon: '⚔️', name: '벼린 무기', text: '마스터 공격 +1', max: 1 },
@@ -569,14 +583,14 @@
     const EVENTS = {
       spring: { icon: '⛲', name: '정령의 샘', text: '먼저 밟은 유닛 HP +6, 그 진영 MP +4' },
       guard:  { icon: '👁️', name: '떠도는 정령', text: '가까이 온 유닛을 공격. 쓰러뜨린 진영은 MP +6, 마스터 HP +4' },
-      surge:  { icon: '💎', name: '에테르 범람', text: '다음 라운드의 마정석 수입이 두 배' }
+      surge:  { icon: '💎', name: '마력 범람', text: '다음 라운드의 마정석 수입이 두 배' }
     };
     const EVENT_FIRST = 3, EVENT_EVERY = 4;
 
     // 캐릭터 선택창 소개
     const MASTER_INFO = {
       warlord:  { color: '#ef4444', epithet: '섬의 철벽', role: '방어 · 근접', diff: 1, desc: '두꺼운 갑옷으로 전선을 지키는 기사. 공격이 적중하면 적을 한 칸 밀어내 절벽이나 기둥에 부딪히게 합니다.', skill: '2칸 안의 모든 아군 방어 +2 (2라운드)', passive: '바로 옆 아군이 받는 피해 -1. 호위를 치면 소환사와 반반 피해', tip: '소환수를 옆에 붙여 두고 천천히 전진하세요.' },
-      summoner: { color: '#38bdf8', epithet: '에테르의 노래', role: '소환 · 지원', diff: 1, desc: '정령과 교감하는 소녀. 본인은 약하지만 누구보다 빨리 군단을 불러냅니다.', skill: 'MP를 3 즉시 회복 (소모 없음)', passive: '모든 소환 비용 -1', tip: '초반부터 스킬로 MP를 모아 큰 정령을 먼저 꺼내세요.' },
+      summoner: { color: '#38bdf8', epithet: '정령의 노래', role: '소환 · 지원', diff: 1, desc: '정령과 교감하는 소녀. 본인은 약하지만 누구보다 빨리 군단을 불러냅니다.', skill: 'MP를 3 즉시 회복 (소모 없음)', passive: '모든 소환 비용 -1', tip: '초반부터 스킬로 MP를 모아 큰 정령을 먼저 꺼내세요.' },
       thief:    { color: '#f59e0b', epithet: '바람을 훔친 자', role: '기동 · 점령', diff: 2, desc: '전장을 누비며 마정석을 먼저 차지하는 도적. 빠른 속도로 차례가 자주 옵니다.', skill: '3칸 안의 빈칸으로 순간 이동 (높이 무시)', passive: '마정석을 점령하면 HP +2, MP +1', tip: '마정석을 돌며 점령하고, 위험하면 도약으로 빠지세요.' },
       paladin:  { color: '#fde047', epithet: '꺼지지 않는 빛', role: '회복 · 방어', diff: 1, desc: '가장 단단한 방어력의 성기사. 오래 버틸수록 강해지는 지구전의 주인입니다.', skill: '2칸 안의 아군 하나의 HP를 7 회복', passive: '라운드마다 바로 옆 아군 HP +2', tip: '골렘과 나란히 서서 버티면 무너지지 않습니다.' },
       mage:     { color: '#a855f7', epithet: '금기의 불꽃', role: '광역 마법', diff: 3, desc: '원소를 지배하는 대마법사. 뭉친 적을 한 번에 태우고 상성 공격을 더 아프게 만듭니다.', skill: '3칸 안 한 지점과 주변 1칸의 적 모두에게 피해 5 (방어 무시)', passive: '나와 소환수의 상성 피해 1.3배 → 1.4배', tip: '적이 모이길 기다렸다가 노바로 마무리하세요.' },
@@ -688,7 +702,7 @@
       },
       crystal_altar: {
         id: 'crystal_altar', name: '마정석의 제단', cycle: 3,
-        traitTitle: '에테르 공명', traitDesc: '소환수 유지비 -1 · 마정석 위 턴 시작 HP +2 회복',
+        traitTitle: '마정석 공명', traitDesc: '소환수 유지비 -1 · 마정석 위 턴 시작 HP +2 회복',
         palette: {
           daySky: [[18, 22, 54], [32, 44, 92], [44, 78, 126], [18, 22, 44]],
           nightSky: [[10, 12, 32], [20, 24, 58], [28, 48, 84], [10, 12, 26]],
@@ -913,7 +927,7 @@
     const PART1 = EDITION === 'part1';
     const CAMPAIGN_STAGES = [
       { id: 'stage_1', goals: [{ t: '마정석 3개를 동시에 차지하기', k: 'crystals', min: 3 }, { t: '정령을 2번 이상 소환하기', k: 'summons', min: 2 }], lesson: { t: '마정석이 곧 힘', tip: '라운드마다 MP가 기본 3, 가진 마정석 하나당 2씩 더 들어옵니다. 첫 차례부터 가까운 마정석을 밟아 두세요.', say: '먼저 마정석부터 차지하자. 빛이 모여야 정령도 부를 수 있어.' }, join: 'warlord', title: '1장. 사라지는 고향 섬', mapId: 'plains', bossId: 'warlord', reward: 40, size: 'S', shapes: ['corridor', 'bend'], foe: { lv: 0, hp: -10, mp: -3, units: 0 },
-        opening: [{ s: '내레이션', t: '부서진 에테르 코어. 남은 마정석의 빛마저 흐려지기 시작했다.' }, { s: '가렌 (워로드)', t: '거기 멈춰라! 이 섬의 마정석은 단 한 칸도 내어주지 않는다!' }],
+        opening: [{ s: '내레이션', t: '부서진 대륙의 심장. 남은 마정석의 빛마저 흐려지기 시작했다.' }, { s: '가렌 (워로드)', t: '거기 멈춰라! 이 섬의 마정석은 단 한 칸도 내어주지 않는다!' }],
         clear: [{ s: '가렌 (워로드)', t: '…졌다. 사실 나도 봤다. 이 섬의 빛이 하루하루 꺼져 가는 걸.' },
           { s: '가렌 (워로드)', t: '너 혼자 보내긴 불안하군. 위험하면 나를 불러라. 한 번은 반드시 밀어내 주지.' }] },
       { id: 'stage_2', goals: [{ t: '골렘이나 노움이 대신 막게 하기', k: 'guarded', min: 1 }, { t: '마스터가 받는 피해 6 이하로 이기기', k: 'masterDmg', max: 6 }], lesson: { t: '호위 세우기', tip: '골렘과 노움은 바로 옆 소환사 대신 라운드마다 한 번 맞아 줍니다. 다리가 좁으니 단단한 정령을 소환사 앞에 세워 길도 함께 막으세요.', say: '저 골렘이 대신 맞아 주잖아! 우리 골렘도 내 옆에 세우자.' }, rule: 'guard', gift: ['golem'], ally: ['golem'], join: 'paladin', title: '2장. 은빛 강을 건너서', mapId: 'twin_bridges', bossId: 'paladin', reward: 60, size: 'M', shapes: ['hourglass', 'corridor', 'zigzag'], foe: { lv: 0.2, hp: -5, mp: -2, units: 0 },
@@ -931,8 +945,8 @@
       { id: 'stage_5', goals: [{ t: '기둥을 2번 무너뜨리기', k: 'topple', min: 2 }, { t: '마정석 4개를 동시에 차지하기', k: 'crystals', min: 4 }], lesson: { t: '기둥 무너뜨리기', tip: '근접 유닛은 옆의 기둥을 반대쪽으로 쓰러뜨립니다. 2칸 안의 모두가 피해 6을 받고, 방어도 호위도 소용없습니다. 기둥 자리에는 길이 열립니다.', say: '기둥을 무기로 쓰다니! 근접 정령이라면 우리도 할 수 있어.' }, rule: 'topple', gift: ['gnome'], ally: ['gnome'], join: 'eclipse', title: '5장. 멈춰버린 황혼', mapId: 'eclipse_ruins', bossId: 'eclipse', reward: 150, size: 'L', shapes: ['zigzag', 'horseshoe', 'hourglass', 'isles'], foe: { lv: 0.5, hp: -3, mp: 0, units: 0 },
         opening: [{ s: '솔라리스 (이클립스)', t: '낮도 밤도, 이 끔찍한 순환은 내가 끝내겠다. 일식이 시작된다.' }],
         clear: [{ s: '솔라리스 (이클립스)', t: '순환은 결국 멈추지 않는구나. 그렇다면 네가 이어 가는 끝을 곁에서 지켜보겠다.' },
-          { s: '내레이션', t: '에테르 코어가 다시 맑은 빛을 내며 조각난 대륙이 하나로 이어진다.' },
-          { s: '내레이션', t: '그러나 코어의 한가운데, 손톱만 한 조각 하나가 비어 있었다.' }] },
+          { s: '내레이션', t: '대륙의 심장이 다시 맑은 빛을 내며 조각난 대륙이 하나로 이어진다.' },
+          { s: '내레이션', t: '그러나 심장의 한가운데, 손톱만 한 조각 하나가 비어 있었다.' }] },
       // ---- 2부 ----
       // 스테이지 추가 방법: 아래 형식으로 한 줄 더 넣으면 목록에 자동으로 나옴 (id는 겹치지 않게, 이미 쓴 id는 바꾸지 말 것)
       { id: 'stage_6', goals: [{ t: '상성이 유리한 공격 4번 하기', k: 'good', min: 4 }, { t: '낮/밤에 강해진 정령으로 4번 공격하기', k: 'timed', min: 4 }], lesson: { t: '상성과 낮밤 읽기', tip: '상성이 유리하면 피해 +30%, 불리하면 -20%입니다. 낮에는 불과 하늘, 밤에는 물과 땅이 더 강해집니다. 소환 화면에서 유리한 정령을 고르세요.', say: '저쪽 속성을 보고, 지금 시간에 강한 정령으로 맞서자.' }, part: 2, join: 'thief', title: '6장. 도둑맞은 조각', mapId: 'canyon', bossId: 'thief', reward: 110, size: 'M', shapes: ['zigzag', 'horseshoe'], foe: { lv: 0.6, hp: 1, mp: 0, units: 0 },
@@ -947,22 +961,22 @@
         opening: [{ s: '세라피나 (팔라딘)', t: '이 얼음 아래에… 제가 있군요.' },
           { s: '그림자 세라피나', t: '지키겠다는 맹세로 너는 누구를 지켰지? 나는 네가 묻어 둔 의심이다.' }],
         clear: [{ s: '세라피나 (팔라딘)', t: '의심도 저의 일부였습니다. 이제 숨기지 않겠습니다.' },
-          { s: '세라피나 (팔라딘)', t: '그리고 떠올랐어요. 코어가 부서지던 날, 빛은 바깥이 아니라 안쪽에서부터 꺼졌습니다.' }] },
+          { s: '세라피나 (팔라딘)', t: '그리고 떠올랐어요. 심장이 부서지던 날, 빛은 바깥이 아니라 안쪽에서부터 꺼졌습니다.' }] },
       { id: 'stage_9', goals: [{ t: '마나 고갈 없이 이기기', k: 'starved', max: 0 }, { t: '마정석 5개를 동시에 차지하기', k: 'crystals', min: 5 }], lesson: { t: '유지비 관리', tip: '소환수는 라운드마다 MP를 씁니다. 상단 MP 옆 괄호가 음수면 곧 마나가 고갈되니, 마정석 수에 맞춰 부르세요.', say: '무작정 많이 부르면 내가 먼저 지쳐. 감당할 만큼만 부르자.' }, part: 2, shadow: true, title: '9장. 벽 뒤에 숨은 마음', mapId: 'plains', bossId: 'warlord', reward: 140, size: 'L', shapes: ['bend', 'corridor', 'hourglass'], foe: { lv: 0.65, hp: -1, mp: 0, units: 0 },
         opening: [{ s: '그림자 가렌', t: '지키는 건 이제 지겹다. 다 버리고 떠나고 싶었던 건 바로 너잖아.' },
           { s: '가렌 (워로드)', t: '…그래, 그런 날도 있었지. 그래도 나는 남았다. 비켜라!' }],
         clear: [{ s: '가렌 (워로드)', t: '하하, 속이 시원하군. 부끄러운 마음도 결국 내 것이었어.' },
-          { s: '가렌 (워로드)', t: '그날 밤이 생각났다. 코어가 부서지기 직전, 한 서머너가 섬 사람들을 먼저 피신시켰어. 부서질 걸 알고 있었던 거야.' }] },
+          { s: '가렌 (워로드)', t: '그날 밤이 생각났다. 심장이 부서지기 직전, 한 서머너가 섬 사람들을 먼저 피신시켰어. 부서질 걸 알고 있었던 거야.' }] },
       { id: 'stage_10', goals: [{ t: '협공 2번 하기', k: 'assist', min: 2 }, { t: '마스터가 받는 피해 12 이하로 이기기', k: 'masterDmg', max: 12 }], lesson: { t: '함께 쏘기', tip: '소환사가 공격한 적이 닉스나 운디네의 사거리 안에 있으면 자동으로 함께 쏩니다. 정령마다 라운드에 한 번, 피해는 절반이고 호위도 뚫습니다.', say: '혼자 싸울 필요 없어. 운디네, 내가 노리는 적을 함께 쏴 줘!' }, part: 2, rule: 'assist', gift: ['undine'], ally: ['undine'], shadow: true, title: '10장. 폭풍의 눈', mapId: 'sky_spire', bossId: 'ranger', reward: 150, size: 'L', shapes: ['ring', 'isles', 'wild'], foe: { lv: 0.6, hp: 1, mp: 1, units: 0 },
         opening: [{ s: '그림자 리네아', t: '그렇게 멀리 보는 눈으로 넌 뭘 했지? 다 보고도 입을 다물었잖아.' },
           { s: '리네아 (레인저)', t: '맞아. 그날 나는 봤어. 무서워서 아무에게도 말하지 못했을 뿐이야.' }],
-        clear: [{ s: '리네아 (레인저)', t: '이제 말할게. 탑 위에서 코어를 내리친 건 적이 아니었어.' },
+        clear: [{ s: '리네아 (레인저)', t: '이제 말할게. 탑 위에서 대륙의 심장을 내리친 건 적이 아니었어.' },
           { s: '리네아 (레인저)', t: '엘라의 것과 똑같은 지팡이였어.' }] },
       { id: 'stage_11', goals: [{ t: '적 5명 쓰러뜨리기', k: 'kos', min: 5 }, { t: '반격을 4번 이하로 맞고 이기기', k: 'countered', max: 4 }], lesson: { t: '한 명씩 확실히', tip: '쓰러진 적은 반격하지 못합니다. 적 머리 위 예상 피해를 보고, 협공과 기둥까지 더해 KO가 뜨는 적부터 끝내세요.', say: '여기저기 건드리지 말자. 한 명을 정해서 확실하게 쓰러뜨리는 거야.' }, part: 2, shadow: true, title: '11장. 타오르는 서고', mapId: 'crystal_altar', bossId: 'mage', reward: 170, size: 'L', shapes: ['ring', 'horseshoe', 'zigzag'], foe: { lv: 0.65, hp: 2, mp: 1, units: 0 },
         opening: [{ s: '그림자 발타자르', t: '진실은 재로 남겨 두는 게 아름답지. 읽고 나면 너희는 그 아이를 버릴 테니까.' },
           { s: '발타자르 (메이지)', t: '불태우는 건 내 취미지만, 남의 기록을 숨기는 건 취미가 아니야.' }],
-        clear: [{ s: '발타자르 (메이지)', t: '찾았다. 코어를 부순 자는 적이 아니라, 코어를 지키던 서머너. 엘라, 바로 너였어.' },
-          { s: '발타자르 (메이지)', t: '코어가 폭주해 대륙이 통째로 사라질 참이었지. 그래서 조각내서 살린 거다. 그리고 그날의 기억과 두려움을 스스로 떼어 냈고.' },
+        clear: [{ s: '발타자르 (메이지)', t: '찾았다. 대륙의 심장을 부순 자는 적이 아니라, 심장을 지키던 서머너. 엘라, 바로 너였어.' },
+          { s: '발타자르 (메이지)', t: '심장이 폭주해 대륙이 통째로 사라질 참이었지. 그래서 조각내서 살린 거다. 그리고 그날의 기억과 두려움을 스스로 떼어 냈고.' },
           { s: '발타자르 (메이지)', t: '북쪽에서 기다리는 건 바로 그 두려움이다. 혼자 가게 두지는 않겠어.' }] },
       { id: 'stage_12', goals: [{ t: '호위·고지·기둥·물·협공 중 4가지를 한 번씩 쓰기', k: 'mastery', min: 4 }, { t: '마정석 6개를 동시에 차지하기', k: 'crystals', min: 6 }], lesson: { t: '배운 것 모두 쓰기', tip: '호위, 고지, 기둥, 물, 협공을 모두 살펴야 하는 넓은 전장입니다. 서두르지 말고 마정석을 늘리며, 맵에서 유리한 자리를 찾으세요.', say: '지금까지 배운 걸 전부 보여 줄게. 하나씩, 침착하게.' }, part: 2, shadow: true, only: 'summoner', calls: 3, title: '최종장. 거울 속의 서머너', mapId: 'glacial_cave', bossId: 'summoner', reward: 250, size: 'XL', shapes: ['hourglass', 'isles', 'zigzag'], foe: { lv: 0.6, hp: 4, mp: 0, units: 0 },
         opening: [{ s: '그림자 엘라', t: '하나로 이어진 세계는 언젠가 다시 부서져. 그날처럼 또 무서워질 거야.' },
@@ -972,7 +986,7 @@
           { s: '내레이션', t: '이번 전투에서는 동료를 세 번 부를 수 있다. 라운드마다 한 번, 같은 동료는 한 번만 온다.' }],
         clear: [{ s: '그림자 엘라', t: '부서져도… 다시 이을 수 있다는 거구나.' },
           { s: '나', t: '돌아와. 두려움도 내 것이었어.' },
-          { s: '내레이션', t: '마지막 조각이 제자리를 찾았다. 에테르 코어는 이제 한 사람이 아니라, 모두의 손으로 지켜진다.' }] }
+          { s: '내레이션', t: '마지막 조각이 제자리를 찾았다. 대륙의 심장은 이제 한 사람이 아니라, 모두의 손으로 지켜진다.' }] }
     ];
 
     // 캠페인은 튜토리얼: 규칙은 배우는 장(stage.rule)부터 열림. 그 장을 이미 깼으면 앞 장을 다시 해도 열려 있음. 프리 배틀은 전부 사용
@@ -1378,7 +1392,7 @@
       if (fall) drawAttackFrame(fall, f.key, 0, 4, left, frame, white, 1);
       else if (img) drawSprite(img, f.key, 0, 4, left, 1, 1, white);
       ctx.restore();
-      if (T > start - 0.35) { // 혼이 떠오름: 소환수는 작은 빛, 마스터는 코어 결정
+      if (T > start - 0.35) { // 혼이 떠오름: 소환수는 작은 빛, 마스터는 결정
         const k = Math.min(1, (T - start + 0.35) / (f.dur - start + 0.35)), sy = f.y - H * (0.35 + k * 1.9), a = Math.min(1, k * 5) * Math.min(1, (1 - k) * 4), w = Math.max(2, H * 0.06), big = f.master ? 4 : 2;
         if (f.master && !f.core) { f.core = true; Sfx.play('mana'); state.fx.push({ k: 'pillar', x, y: f.y, color: '#fde68a', t: 0, dur: 1.1 }); fxRing(x, f.y, '#fde68a', H * 1.7, 0.8); }
         ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a;
@@ -1488,7 +1502,7 @@
         }
       },
       aether_resonance: {
-        id: 'aether_resonance', name: '에테르 공명', mpCost: 0, cooldown: 4, targetType: 'self', range: 0,
+        id: 'aether_resonance', name: '마정석 공명', mpCost: 0, cooldown: 4, targetType: 'self', range: 0,
         execute(caster, _tile, sctx) {
           sctx.gainMp(caster.team, 3);
           sctx.fx('mana', caster.q, caster.r);
@@ -1590,7 +1604,7 @@
         execute(me, tile, sctx) { if (!tile || tile.terrain === 'pillar' || tile.terrain === 'lava' || sctx.getUnitAt(tile.q, tile.r)) return false; sctx.fx('leap', me.q, me.r); me.q = tile.q; me.r = tile.r; sctx.fx('leap', tile.q, tile.r); sctx.floatText(tile.q, tile.r, '도약!', '#c084fc'); return true; } },
       assassin: { name: '배후 강습', targetType: 'enemy', range: 3, text: '적 하나에게 피해 8, 방어 -3 (2라운드)',
         execute(me, tile, sctx) { const e = foeAt(tile, sctx, me); if (!e) return false; callHit('assassin', e, sctx); if (e.hp > 0) sctx.applyEffect(e, { ...MASTER_KIT.assassin.eff }); return true; } },
-      summoner: { name: '에테르 공명', targetType: 'self', range: 0, text: 'MP +6',
+      summoner: { name: '마정석 공명', targetType: 'self', range: 0, text: 'MP +6',
         execute(me, _t, sctx) { sctx.gainMp(me.team, 6); sctx.fx('mana', me.q, me.r); sctx.floatText(me.q, me.r, 'MP +6', '#38bdf8'); return true; } }
     };
     for (const id in CALLS) SKILL_REGISTRY['call_' + id] = Object.assign(CALLS[id], { id: 'call_' + id, call: id, mpCost: 0, cooldown: 0 });
@@ -3099,7 +3113,7 @@
       Sfx.play('time', true);
       showBanner(EVENTS[id].icon, EVENTS[id].name, EVENTS[id].text);
     }
-    // 코어 붕괴: 판이 너무 길어지면 마정석이 적은 진영의 마스터가 라운드마다 피해(같으면 양쪽, 체력이 적은 쪽부터)
+    // 대륙 붕괴: 판이 너무 길어지면 마정석이 적은 진영의 마스터가 라운드마다 피해(같으면 양쪽, 체력이 적은 쪽부터)
     const COLLAPSE_AT = 30, COLLAPSE_DMG = 2;
     function collapse() {
       if (state.turn < COLLAPSE_AT || state.gameOver) return;
@@ -3107,9 +3121,9 @@
       const hit = [masterUnit('ai'), masterUnit('player')].filter(m => m && (a === b || (m.team === 'player') === (a < b))).sort((x, y) => x.hp - y.hp);
       for (const m of hit) {
         if (state.gameOver) return;
-        hurt(m, COLLAPSE_DMG); m.hitFlash = 1; addFloat(m.q, m.r, `코어 붕괴 -${COLLAPSE_DMG}`, '#fb7185', 20, 16); checkVictory();
+        hurt(m, COLLAPSE_DMG); m.hitFlash = 1; addFloat(m.q, m.r, `대륙 붕괴 -${COLLAPSE_DMG}`, '#fb7185', 20, 16); checkVictory();
       }
-      if (state.turn === COLLAPSE_AT && !state.gameOver) showBanner('⚠️', '코어 붕괴 시작', `라운드마다 마정석이 적은 쪽 마스터가 피해 ${COLLAPSE_DMG}`);
+      if (state.turn === COLLAPSE_AT && !state.gameOver) showBanner('⚠️', '대륙 붕괴 시작', `라운드마다 마정석이 적은 쪽 마스터가 피해 ${COLLAPSE_DMG}`);
     }
     function showBanner(icon, name, text) {
       const b = document.getElementById('eventBanner');
@@ -4705,7 +4719,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       bridge: { name: '다리',   col: 0, row: 1, move: '1', desc: '강을 건너는 길목' },
       pillar: { name: '기둥',   col: 1, row: 1, move: '이동 불가', desc: '지나갈 수 없음. 밀려서 부딪히면 충돌 피해. 근접 유닛이 옆에서 무너뜨리면 반대쪽 2칸에 피해 6, 길이 열림' }
     };
-    const TERRAIN_NAMES = { canyon: { grass: '모래땅', stone: '붉은 바위', water: '진흙' }, glacial_cave: { grass: '눈밭', stone: '얼음 바위', water: '얇은 얼음', pillar: '얼음 기둥' }, crystal_altar: { grass: '동굴 바닥', water: '에테르 샘' } };
+    const TERRAIN_NAMES = { canyon: { grass: '모래땅', stone: '붉은 바위', water: '진흙' }, glacial_cave: { grass: '눈밭', stone: '얼음 바위', water: '얇은 얼음', pillar: '얼음 기둥' }, crystal_altar: { grass: '동굴 바닥', water: '마력 샘' } };
 
     function hideInfo() { state.inspect = null; state.topple = null; infoCard.classList.add('hidden'); }
     function openInfo(html, inspect) {
@@ -4773,7 +4787,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       const act = getUnitById(state.activeId);
       if (act && act.team === 'player' && !act.hasMoved && state.reachable.has(hexKey(t.q, t.r))) rows.push(`<div class="text-sky-300">✅ ${act.name.split(' ')[0]} 이동 가능 (이동력 ${state.reachable.get(hexKey(t.q, t.r))} / ${act.move})</div>`);
       if (act && act.team === 'player' && id !== 'pillar' && getZoc(act).has(hexKey(t.q, t.r))) rows.push('<div class="text-orange-300">🛑 적의 바로 옆: 들어서면 이동이 멈춤 (비행은 무시)</div>');
-      openInfo(`<div class="pr-7 mb-1"><div class="font-black text-white text-[13px]">${t.isCrystal ? '마정석 ' : ''}${t.isCrystal && !t.isBridge ? '제단' : name}</div><div class="text-slate-300">${t.isCrystal && !t.isBridge ? '에테르가 솟는 전략 요충지' : T.desc}</div></div>
+      openInfo(`<div class="pr-7 mb-1"><div class="font-black text-white text-[13px]">${t.isCrystal ? '마정석 ' : ''}${t.isCrystal && !t.isBridge ? '제단' : name}</div><div class="text-slate-300">${t.isCrystal && !t.isBridge ? '마력이 솟는 전략 요충지' : T.desc}</div></div>
         <div class="space-y-0.5 text-slate-100">${rows.join('')}</div><div class="mt-1 pt-1 border-t border-slate-700 text-[10px] text-amber-200">🗺️ ${m.traitTitle}: ${m.traitDesc}</div>`, { tile: hexKey(t.q, t.r) });
     }
 
@@ -4874,13 +4888,13 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
     }
 
     // ---- 메뉴 화면 이동 ----
-    const PART_NAMES = { 1: '1부. 부서진 코어', 2: '2부. 잃어버린 조각' };
+    const PART_NAMES = { 1: '1부. 부서진 심장', 2: '2부. 잃어버린 조각' };
     const PAGES = { chars: '캐릭터', campaign: '캠페인', pick: '출전 준비', free: '프리 배틀', coach: '감독 모드', shop: '상점', settings: '설정' };
     let page = 'title', pick = null; // pick: 출전 준비 중인 전투 설정
     const inBattle = () => state.units.length > 0 && !state.gameOver;
     function openPage(name) {
       page = name;
-      stopIntro();
+      stopIntro(); if (name === 'title') TitleFx.start(); else TitleFx.stop();
       document.querySelectorAll('.hub-page').forEach(p => p.classList.toggle('hidden', p.id !== `page-${name}`));
       document.getElementById('subPages').classList.toggle('hidden', !PAGES[name]);
       document.getElementById('pageTitle').textContent = PAGES[name] || '';
@@ -4983,12 +4997,47 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       b.style.cssText = settings.autoEnd ? 'background:#047857;border-color:#6ee7b7;color:#fff' : 'background:#334155;border-color:#64748b;color:#cbd5e1';
     }
 
+    // ---- 타이틀의 빛 입자 ----
+    const TitleFx = (() => {
+      const cv = document.getElementById('titleDust'), c = cv.getContext('2d'), N = 34;
+      let raf = 0, last = 0, P = [], dot;
+      const rnd = (a, b) => a + Math.random() * (b - a);
+      // 좌표는 그림 기준 0~1. 셋 중 둘은 제단에서 피어오르고 나머지는 전체에 떠다님
+      const born = (p, t = 0) => Object.assign(p, Math.random() < 0.66
+        ? { x: 0.5 + rnd(-0.2, 0.2), y: rnd(0.56, 0.70), vy: rnd(-0.034, -0.018), life: rnd(3, 6), r: rnd(1.5, 3.4), gold: false }
+        : { x: rnd(0.08, 0.92), y: rnd(0.3, 0.85), vy: rnd(-0.012, -0.005), life: rnd(5, 9), r: rnd(1.2, 2.6), gold: true }, { t, w: rnd(0, 6.3) });
+      function sprite(col) {                       // 빛 점은 한 번만 그려 두고 찍어 냄(그림자 효과보다 훨씬 가벼움)
+        const s = document.createElement('canvas'); s.width = s.height = 32; const g = s.getContext('2d'), d = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+        d.addColorStop(0, '#fff'); d.addColorStop(0.25, col); d.addColorStop(1, 'transparent'); g.fillStyle = d; g.fillRect(0, 0, 32, 32); return s;
+      }
+      function size() { const k = Math.min(devicePixelRatio || 1, 2); cv.width = cv.clientWidth * k; cv.height = cv.clientHeight * k; }
+      function frame(now) {
+        raf = requestAnimationFrame(frame);
+        if (now - last < 32) return;               // 30장이면 충분: 배터리 절약
+        const dt = Math.min(0.1, (now - last) / 1000); last = now;
+        c.clearRect(0, 0, cv.width, cv.height); c.globalCompositeOperation = 'lighter';
+        for (const p of P) {
+          p.t += dt; p.y += p.vy * dt; if (p.t > p.life) born(p);
+          const x = (p.x + Math.sin(p.t * 0.9 + p.w) * 0.012) * cv.width, y = p.y * cv.height, s = p.r * cv.height / 300;
+          c.globalAlpha = Math.sin(Math.PI * p.t / p.life) * 0.85;
+          c.drawImage(dot[p.gold ? 1 : 0], x - s, y - s, s * 2, s * 2);
+        }
+      }
+      return {
+        start() { if (raf || matchMedia('(prefers-reduced-motion: reduce)').matches) return; dot = dot || [sprite('#a5b4fc'), sprite('#fde68a')]; P = Array.from({ length: N }, () => born({}, rnd(0, 3))); size(); last = performance.now(); raf = requestAnimationFrame(frame); },
+        stop() { cancelAnimationFrame(raf); raf = 0; }, size
+      };
+    })();
+    window.addEventListener('resize', () => { if (page === 'title') TitleFx.size(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden || page !== 'title') TitleFx.stop(); else TitleFx.start(); });
+    function titleFlash() { const f = document.createElement('div'); f.id = 'titleFlash'; f.onanimationend = () => f.remove(); document.body.appendChild(f); setTimeout(() => f.remove(), 900); }
+
     // ---- 인트로 ----
     const INTRO = [
-      { bg: 'plains', art: [], t: '하늘에 떠 있던 대륙은\n하나의 빛으로 이어져 있었다.' },
-      { bg: 'eclipse_ruins', art: ['portraits/solaris'], t: '그 빛, 에테르 코어가 부서진 날.\n대륙은 육각의 조각으로 갈라졌다.' },
+      { bg: 'plains', art: [], t: '하늘에 떠 있던 대륙 테세리아는\n하나의 심장으로 이어져 있었다.' },
+      { bg: 'eclipse_ruins', art: ['portraits/solaris'], t: '대륙의 심장이 부서진 날.\n테세리아는 수많은 조각으로 갈라졌다.' },
       { bg: 'crystal_altar', art: ['sprites/gnome', 'sprites/undine', 'sprites/ifrit', 'sprites/griffin'], t: '남은 것은 희미한 마정석과\n땅, 물, 불, 하늘의 정령들.' },
-      { bg: 'sky_spire', art: ['portraits/ella'], t: '정령을 부르는 자여.\n조각난 세계를 다시 이어라.' }
+      { bg: 'sky_spire', art: ['portraits/ella'], t: '정령을 부르는 자여.\n조각난 테세리아를 다시 이어라.' }
     ];
     const intro = { i: 0, timer: 0 };
     function stopIntro() { clearTimeout(intro.timer); intro.timer = 0; }
@@ -5045,7 +5094,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       if (PART1) {
         const end = CAMPAIGN_STAGES.every(x => meta.cleared.includes(x.id)), d = document.createElement('div');
         d.id = 'soonCard'; d.className = 'relative overflow-hidden rounded-xl border-2 border-violet-300/70 p-4 mt-3';
-        d.innerHTML = `<div class="absolute inset-0 bg-cover bg-center" style="background-image:linear-gradient(90deg, rgba(2,6,23,.94) 40%, rgba(46,16,101,.6)), url(./assets/maps/canyon_bg.webp)"></div><div class="relative"><div class="text-[12px] font-bold text-violet-200">준비 중</div><div class="text-[18px] font-black text-white">2부. 잃어버린 조각</div><div class="text-[13px] text-slate-100 leading-relaxed mt-1">${end ? '코어에서 사라진 조각 하나. 훔쳐 간 자는 엘라와 똑같은 얼굴을 하고 있었다.' : '1부를 끝내면 새로운 이야기가 이어집니다.'}</div><div class="text-[13px] font-bold text-amber-200 mt-2">새 동료 둘 · 지켜보다 원할 때 끼어드는 감독 모드 · 연승 도전</div></div>`;
+        d.innerHTML = `<div class="absolute inset-0 bg-cover bg-center" style="background-image:linear-gradient(90deg, rgba(2,6,23,.94) 40%, rgba(46,16,101,.6)), url(./assets/maps/canyon_bg.webp)"></div><div class="relative"><div class="text-[12px] font-bold text-violet-200">준비 중</div><div class="text-[18px] font-black text-white">2부. 잃어버린 조각</div><div class="text-[13px] text-slate-100 leading-relaxed mt-1">${end ? '대륙의 심장에서 사라진 조각 하나. 훔쳐 간 자는 엘라와 똑같은 얼굴을 하고 있었다.' : '1부를 끝내면 새로운 이야기가 이어집니다.'}</div><div class="text-[13px] font-bold text-amber-200 mt-2">새 동료 둘 · 지켜보다 원할 때 끼어드는 감독 모드 · 연승 도전</div></div>`;
         sList.appendChild(d);
       }
       const cleared = CAMPAIGN_STAGES.filter(x => meta.cleared.includes(x.id)).length;
@@ -5352,7 +5401,8 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
     document.getElementById('resHubBtn').onclick = () => { resultModal.classList.add('hidden'); if (state.mode === 'coach' && !runTab()) rollMatch(); openPage(state.mode === 'campaign' ? 'campaign' : state.mode === 'coach' ? 'coach' : 'menu'); };
     document.getElementById('rotateBtn').onclick = () => rotateView(1);
     window.addEventListener('keydown', e => { if (hubModal.classList.contains('hidden') && !e.repeat) { if (e.key === 'q' || e.key === 'Q') rotateView(-1); if (e.key === 'e' || e.key === 'E') rotateView(1); } });
-    document.getElementById('page-title').onclick = () => { Sfx.unlock(); if (settings.introSeen) openPage('menu'); else playIntro(); };
+    TitleFx.start(); // 처음 켰을 때는 openPage를 거치지 않음
+    document.getElementById('page-title').onclick = () => { Sfx.unlock(); titleFlash(); if (settings.introSeen) openPage('menu'); else playIntro(); };
     document.getElementById('page-intro').onclick = nextIntro;
     document.getElementById('introSkip').onclick = e => { e.stopPropagation(); intro.i = INTRO.length; showIntro(); };
     document.getElementById('introBtn').onclick = playIntro;
@@ -5365,7 +5415,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       else if (pick && pick.streak) { const R = runNow(); if (!R.master) { R.master = chosenMaster(); saveMeta(); } startBattle({ ...pick, playerMasterId: R.master }); }
       else if (pick) startBattle({ ...pick, playerMasterId: chosenMaster() });
     };
-    document.getElementById('verText').textContent = `헥사 에테르 ${PART1 ? '1부 ' : '개발용 전체판 '}${VERSION}`; document.getElementById('assetRow').classList.toggle('hidden', PART1);
+    document.getElementById('verText').textContent = `테세리아 ${PART1 ? '1부 ' : '개발용 전체판 '}${VERSION}`; document.getElementById('assetRow').classList.toggle('hidden', PART1);
     document.getElementById('volRange').oninput = e => { settings.volume = Number(e.target.value); saveSettings(); if (Sfx.out) Sfx.out.gain.value = settings.volume / 125; document.getElementById('volText').textContent = `${settings.volume}%`; };
     document.getElementById('volRange').onchange = () => Sfx.play('capture');
     // 캠페인 초기화: 실수로 지우지 않게 4초 안에 한 번 더 눌러야 실행. 마정석 조각과 상점 구매는 그대로

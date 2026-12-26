@@ -1,4 +1,4 @@
-package com.hexaaether.game;
+package com.tesseria.game;
 
 import android.os.Bundle;
 import androidx.core.splashscreen.SplashScreen;

@@ -1,14 +1,14 @@
 #!/bin/bash
 # 가상 기기에서 시험판을 깔고 켜서 화면을 찍음 (CI에서 실행)
-P=com.hexaaether.game.trial; O=out; A="adb shell"
+P=com.tesseria.game.trial; O=out; A="adb shell"
 shot(){ adb exec-out screencap -p > $O/$1.png; }
 alive(){ $A pidof $P >/dev/null && echo "$1: 켜져 있음" || echo "$1: 꺼짐"; }
 exec > >(tee $O/try.txt) 2>&1
-adb install -r $O/hexa-aether-trial.apk
+adb install -r $O/tesseria-trial.apk
 $A dumpsys package $P | grep -E 'permission\.|versionName|targetSdk' | sort -u
 $A dumpsys package com.google.android.webview | grep -m1 versionName
 $A cmd connectivity airplane-mode enable
-start(){ $A am start -W -n $P/com.hexaaether.game.MainActivity | grep -E 'TotalTime|Status'; }
+start(){ $A am start -W -n $P/com.tesseria.game.MainActivity | grep -E 'TotalTime|Status'; }
 start; sleep 1; shot 1_start; sleep 12; shot 2_first
 $A input keyevent BACK; sleep 3; shot 3_back
 front(){ $A dumpsys activity activities | grep -m1 -i 'ResumedActivity' | grep -q $P && echo "$1: 앞에 떠 있음" || echo "$1: 닫힘"; }
