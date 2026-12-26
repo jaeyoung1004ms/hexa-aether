@@ -96,14 +96,20 @@
       to { opacity: 1; translate: 0 0; }
     }
     .logo { font-weight: 900; letter-spacing: -0.02em; background: linear-gradient(180deg, #fffbeb 15%, #fcd34d 55%, #d97706 95%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 6px rgba(0,0,0,.75)); }
-    /* 메인 메뉴: 타이틀 그림이 그대로 이어지고 버튼만 떠오름. 버튼은 금테 두른 육각 조각 */
-    .mm{--art:url(./assets/maps/title.webp);background:#0b1120;overflow:hidden}
-    .mm-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,12,28,.4) 0,transparent 14%,transparent 56%,rgba(8,12,28,.6) 72%,rgba(8,12,28,.95) 86%)}
+    /* 메인 메뉴: 촛불 켜진 작전 탁자. 육각 전장과 말이 놓여 있고 버튼은 탁자 위에 떠오름. 버튼은 금테 두른 육각 조각 */
+    .mm{--art:url(./assets/maps/menu.webp);background:#160c07;overflow:hidden}
+    .mm-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(14,7,3,.45) 0,transparent 12%,transparent 60%,rgba(14,7,3,.45) 76%,rgba(14,7,3,.8) 92%)}
+    .mm-top{position:absolute;right:16px;top:calc(12px + env(safe-area-inset-top,0px));z-index:1}
+    .mm-logo{left:27%;top:9%;width:46%;filter:drop-shadow(0 4px 10px rgba(0,0,0,.75))}
+    .mm-flame{width:34%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(255,196,92,.62),rgba(255,140,40,.2) 42%,transparent);mix-blend-mode:screen;animation:mmFlame 2.7s ease-in-out infinite}
+    .mm-flame.b{animation-duration:3.4s;animation-delay:-1.3s}
+    .mm-warm{left:0;top:32%;width:100%;height:34%;background:radial-gradient(closest-side,rgba(255,170,70,.26),transparent);mix-blend-mode:screen;animation:mmFlame 3.9s ease-in-out infinite}
+    @keyframes mmFlame{0%,100%{opacity:.7}13%{opacity:.95}22%{opacity:.62}38%{opacity:1}47%{opacity:.78}61%{opacity:.92}74%{opacity:.58}88%{opacity:.86}}
     .mm-ui{animation:mmUp .45s cubic-bezier(.2,.8,.3,1) both}
     @keyframes mmUp{from{opacity:0;transform:translateY(36px)}}
-    .mm-go{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:70px;padding:9px 12px 9px 16px;text-align:left;color:#fff;border-radius:6px;background-size:cover;background-position:center;border:2px solid #e9b949;box-shadow:0 0 0 2px #1a1230,0 0 0 3px rgba(233,185,73,.55),0 6px 22px rgba(233,185,73,.28)}
+    .mm-go{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:70px;padding:9px 12px 9px 16px;text-align:left;color:#fff;border-radius:6px;background-size:cover;background-position:center;border:2px solid #e9b949;box-shadow:0 0 0 2px #1d1008,0 0 0 3px rgba(233,185,73,.55),0 6px 22px rgba(233,185,73,.28)}
     .mm-go b{display:block;font-size:19px;font-weight:900;line-height:1.2;color:#ffeab6;text-shadow:0 2px 4px #000}
-    .mm-go small{display:block;margin-top:2px;font-size:12px;font-weight:700;color:#e2e8f0;text-shadow:0 1px 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .mm-go small{display:block;margin-top:2px;font-size:12px;font-weight:700;color:#f3e6cf;text-shadow:0 1px 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .mm-go i{display:grid;place-items:center;flex:none;width:44px;height:48px;color:#3b2204;background:linear-gradient(180deg,#fff3c4,#f3c14d 55%,#c98a1e);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
     .mm-bar{height:4px;margin-top:6px;border-radius:2px;background:rgba(2,6,23,.75);overflow:hidden}
     .mm-bar span{display:block;height:100%;background:linear-gradient(90deg,#c98a1e,#ffe08a)}
@@ -113,16 +119,16 @@
     .mm-hex{position:relative;aspect-ratio:.88;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#ffe9b0;background:none;border:0;padding:0;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
     .mm-hex::before,.mm-hex::after{content:'';position:absolute;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
     .mm-hex::before{inset:0;background:linear-gradient(160deg,#ffe9a8,#c98a1e 45%,#6b4310 75%,#e0ad45)}
-    .mm-hex::after{inset:2.5px;background:radial-gradient(circle at 50% 18%,#3d4a78,#1b2145 55%,#10132c)}
+    .mm-hex::after{inset:2.5px;background:radial-gradient(circle at 50% 18%,#6b452a,#3a2314 55%,#1f1109)}
     .mm-hex>*{position:relative;z-index:1}
     .mm-hex svg{width:27px;height:27px}
     .mm-hex b{margin-top:3px;font-size:13px;font-weight:900;line-height:1.15;color:#fff;letter-spacing:-.03em}
-    .mm-hex small{font-size:10px;font-weight:700;line-height:1.3;color:#c7d2fe;max-width:92%;white-space:nowrap}
-    .mm-hex:active::after{background:radial-gradient(circle at 50% 30%,#6474b8,#2a3268 60%,#171b3d)}
-    .mm-hex:focus-visible,.mm-go:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}
+    .mm-hex small{font-size:10px;font-weight:700;line-height:1.3;color:#f0d9ae;max-width:92%;white-space:nowrap}
+    .mm-hex:active::after{background:radial-gradient(circle at 50% 30%,#9a6a3f,#54341d 60%,#2c190d)}
+    .mm-hex:focus-visible,.mm-go:focus-visible{outline:3px solid #ffe9b0;outline-offset:2px}
     .mm svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
     @media (max-height:680px){.mm-go{min-height:60px}.mm-row{max-width:320px}.mm-hex small{display:none}}
-    @media (prefers-reduced-motion:reduce){.mm-ui{animation:none}}
+    @media (prefers-reduced-motion:reduce){.mm-ui,.mm-flame,.mm-warm{animation:none}}
     .set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(15,23,42,.9); border: 1px solid #334155; }
     .set-row b { display: block; font-size: 14px; color: #f1f5f9; } .set-row small { font-size: 11.5px; color: #94a3b8; }
     @keyframes ken { from { transform: scale(1.04); } to { transform: scale(1.16) translateY(-2%); } }
@@ -356,17 +362,18 @@
     <div id="page-menu" class="hub-page mm hidden absolute inset-0">
       <div class="tt-back"></div>
       <div class="tt-stage" id="menuStage">
-        <div class="tt-gem"></div>
-        <div class="tt-glow"></div>
+        <div class="mm-warm"></div>
+        <div class="mm-flame" style="left:27.7%;top:25%"></div>
+        <div class="mm-flame b" style="left:13.5%;top:29.7%"></div>
+        <img src="./assets/maps/logo.webp" alt="테세리아" draggable="false" class="mm-logo">
       </div>
       <div class="mm-shade"></div>
-      <div class="relative h-full max-w-md mx-auto px-4 flex flex-col justify-between" style="padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))">
-        <div class="flex items-center gap-2">
-          <h1 class="sr-only">테세리아</h1>
-          <span class="ml-auto shard text-[13px] font-black text-amber-200 bg-slate-950/75 border border-amber-400/50 px-3 py-1.5 rounded-xl">✨ 0</span>
-          <button data-page-to="settings" aria-label="설정" class="game-btn grid place-items-center w-11 h-11 rounded-xl text-amber-200 bg-slate-950/75 border border-amber-400/50"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/><circle cx="12" cy="12" r="6.4"/></svg></button>
+      <div class="h-full max-w-md mx-auto px-4 flex flex-col justify-end" style="padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))">
+        <div class="mm-top flex items-center gap-2">
+          <span class="ml-auto shard text-[13px] font-black text-amber-200 bg-[#1f1109]/80 border border-amber-400/50 px-3 py-1.5 rounded-xl">✨ 0</span>
+          <button data-page-to="settings" aria-label="설정" class="game-btn grid place-items-center w-11 h-11 rounded-xl text-amber-200 bg-[#1f1109]/80 border border-amber-400/50"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/><circle cx="12" cy="12" r="6.4"/></svg></button>
         </div>
-        <div class="mm-ui space-y-3">
+        <div class="mm-ui relative space-y-3">
           <button id="closeHubBtn" class="hidden mm-back game-btn"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M10 6l-6 6 6 6M4 12h16"/></svg>전투로 돌아가기</button>
           <button data-page-to="campaign" id="menuGo" class="mm-go game-btn"><span class="flex-1 min-w-0"><b id="menuGoText">모험 시작</b><small id="menuStageName"></small><span class="mm-bar block"><span id="menuBar"></span></span><small id="menuProgress"></small></span><i><svg viewBox="0 0 24 24" width="24" height="24" style="stroke-width:3"><path d="M9 5l7 7-7 7"/></svg></i></button>
           <div class="mm-row">
@@ -4993,10 +5000,12 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
     // ---- 타이틀의 빛 입자 ----
     const TitleFx = (() => {
       const cv = document.getElementById('titleDust'), c = cv.getContext('2d'), N = 34;
-      let raf = 0, last = 0, P = [], dot;
+      let raf = 0, last = 0, P = [], dot, warm = false; // warm: 메뉴 탁자의 금빛 먼지
       const rnd = (a, b) => a + Math.random() * (b - a);
       // 좌표는 그림 기준 0~1. 셋 중 둘은 제단에서 피어오르고 나머지는 전체에 떠다님
-      const born = (p, t = 0) => Object.assign(p, Math.random() < 0.66
+      const born = (p, t = 0) => Object.assign(p, warm
+        ? { x: rnd(0.08, 0.8), y: rnd(0.2, 0.62), vy: rnd(-0.012, -0.003), life: rnd(5, 9), r: rnd(1, 2.1), gold: true }
+        : Math.random() < 0.66
         ? { x: 0.5 + rnd(-0.2, 0.2), y: rnd(0.56, 0.70), vy: rnd(-0.034, -0.018), life: rnd(3, 6), r: rnd(1.5, 3.4), gold: false }
         : { x: rnd(0.08, 0.92), y: rnd(0.3, 0.85), vy: rnd(-0.012, -0.005), life: rnd(5, 9), r: rnd(1.2, 2.6), gold: true }, { t, w: rnd(0, 6.3) });
       function sprite(col) {                       // 빛 점은 한 번만 그려 두고 찍어 냄(그림자 효과보다 훨씬 가벼움)
@@ -5018,12 +5027,12 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
         }
       }
       return {
-        start(host) { if (host && cv.parentNode !== host) host.appendChild(cv); if (raf || matchMedia('(prefers-reduced-motion: reduce)').matches) return; dot = dot || [sprite('#a5b4fc'), sprite('#fde68a')]; P = Array.from({ length: N }, () => born({}, rnd(0, 3))); size(); last = performance.now(); raf = requestAnimationFrame(frame); },
+        start(host) { const home = document.querySelector('#page-title .tt-stage'), h = host || home; if (cv.parentNode !== h) { TitleFx.stop(); h.appendChild(cv); warm = h !== home; } if (raf || matchMedia('(prefers-reduced-motion: reduce)').matches) return; dot = dot || [sprite('#a5b4fc'), sprite('#fde68a')]; P = Array.from({ length: N }, () => born({}, rnd(0, 3))); size(); last = performance.now(); raf = requestAnimationFrame(frame); },
         stop() { cancelAnimationFrame(raf); raf = 0; }, size
       };
     })();
     window.addEventListener('resize', () => { if (page === 'title' || page === 'menu') TitleFx.size(); });
-    document.addEventListener('visibilitychange', () => { if (document.hidden || (page !== 'title' && page !== 'menu')) TitleFx.stop(); else TitleFx.start(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden || (page !== 'title' && page !== 'menu')) TitleFx.stop(); else TitleFx.start(page === 'menu' ? document.getElementById('menuStage') : null); });
     function titleFlash() { const f = document.createElement('div'); f.id = 'titleFlash'; f.onanimationend = () => f.remove(); document.body.appendChild(f); setTimeout(() => f.remove(), 900); }
 
     // ---- 인트로 ----
@@ -5099,7 +5108,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       const nx = CAMPAIGN_STAGES.find(x => x.id === nextId) || CAMPAIGN_STAGES[CAMPAIGN_STAGES.length - 1];
       document.getElementById('menuGoText').textContent = !cleared ? '모험 시작' : cleared < CAMPAIGN_STAGES.length ? '모험 이어하기' : '모험 다시 보기';
       document.getElementById('menuStageName').textContent = nx.title; document.getElementById('menuBar').style.width = `${cleared / CAMPAIGN_STAGES.length * 100}%`;
-      document.getElementById('menuGo').style.backgroundImage = `linear-gradient(90deg, rgba(14,12,38,.93) 30%, rgba(14,12,38,.35)), url(./assets/maps/${nx.mapId}_bg.webp)`;
+      document.getElementById('menuGo').style.backgroundImage = `linear-gradient(90deg, rgba(33,18,9,.94) 30%, rgba(33,18,9,.3)), url(./assets/maps/${nx.mapId}_bg.webp)`;
 
       const fm = document.getElementById('freeMapSelect');
       const fa = document.getElementById('freeAiSelect');
