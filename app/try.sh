@@ -15,7 +15,10 @@ front(){ $A dumpsys activity activities | grep -m1 -i 'ResumedActivity' | grep -
 $A input keyevent BACK; sleep 1; shot 4_back2; front '뒤로 1번'
 sleep 3; $A "input keyevent BACK; sleep 0.4; input keyevent BACK"; sleep 3; front '이어서 뒤로 2번'
 $A am force-stop $P; sleep 1; start; sleep 14; shot 5_again
-$A input tap 540 1500; sleep 3; shot 5b_menu
+$A input tap 540 1500; sleep 2; shot 5b_tap1; sleep 8; shot 5c_tap1_later
+$A input swipe 540 1500 540 1500 120; sleep 10; shot 5d_tap2
+$A input tap 900 190; sleep 6; shot 5e_skip
+$A input tap 540 1880; sleep 6; shot 5f_menu_tap
 $A settings put system font_scale 1.5; sleep 2; $A am force-stop $P; start; sleep 14; shot 6_bigfont
 $A settings put system font_scale 1.0
 $A wm size 1600x2560; $A wm density 320; sleep 3; $A am force-stop $P; start; sleep 14; shot 7_tablet
