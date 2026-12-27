@@ -3,7 +3,7 @@
 // 이미지/글꼴: 저장본 우선, 뒤에서 조용히 갱신(다음 실행 때 반영).
 // 같은 주소(github.io)의 다른 앱 저장소를 건드리지 않도록 이름은 항상 PREFIX로 시작.
 const PREFIX = 'hexa-aether-';
-const CACHE = PREFIX + 'v20';
+const CACHE = PREFIX + 'v21';
 const CORE = ['./', './tailwind.css', './manifest.json', './icons/icon-180.png', './icons/icon-192.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
@@ -59,7 +59,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(request.url);
   if (FONT_HOSTS.includes(url.hostname)) return e.respondWith(cacheFirst(e));
   if (url.origin !== location.origin) return;
-  if (request.mode === 'navigate' && new URL(request.url).pathname.includes('/play/')) return; // 1부 미리보기는 따로 저장하지 않음
+  if (request.mode === 'navigate' && url.pathname.includes('/play/')) return e.respondWith(fetch(request.url, { cache: 'no-cache' }).catch(() => fetch(request))); // 1부 미리보기: 저장하지 않고 늘 새로 확인
   if (request.mode === 'navigate') return e.respondWith(networkFirst(request, './'));
   if (url.pathname.includes('/assets/') || url.pathname.includes('/icons/')) return e.respondWith(cacheFirst(e));
   e.respondWith(networkFirst(request, request.url));
