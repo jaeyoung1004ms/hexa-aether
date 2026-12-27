@@ -217,7 +217,7 @@ hexa-aether/
 - 대기 동작은 `drawUnit`: 지상은 발과 폭을 고정한 약한 숨쉬기(키 ±1.2%, 재영 요청으로 ±4%에서 줄임), `HOVER` 목록은 부유와 그림자 연동(연출일 뿐 비행 규칙은 `isFlying`).
 - 공격은 `strike`: 근접은 4px 예비 동작 후 돌진, 사거리 2 이상은 반동과 투사체. 히트스톱 `HIT_STOP` 50ms.
 - 그림을 같은 이름으로 바꿀 때는 `sw.js`의 `CACHE` 번호를 올릴 것.
-- 대화창·인물 책의 큰 그림(`assets/portraits`): 8명 모두 2026-12-27에 전투 그림에 맞춰 새로 그림(제미나이, 녹스는 남색으로 보정). 모두 왼쪽을 봄. 흰 배경 원본은 `python3 tools/cut_portrait.py 원본.png assets/portraits/이름.webp`. 왼쪽을 보는 그림이면 `LEFT_FACING`에 추가. 발타자르는 소녀 겉모습 + 노인 말투(재영 결정).
+- 대화창·인물 책의 큰 그림(`assets/portraits`): 8명 모두 2026-12-27에 전투 그림에 맞춰 새로 그림(제미나이, 녹스는 남색으로 보정, 세라피나는 금발 여성 기사로 재영 결정). 모두 왼쪽을 봄. 흰 배경 원본은 `python3 tools/cut_portrait.py 원본.png assets/portraits/이름.webp`. 왼쪽을 보는 그림이면 `LEFT_FACING`에 추가. 발타자르는 소녀 겉모습 + 노인 말투(재영 결정).
 
 **캐릭터 속성·덱·강화·전장 이벤트 (2026-12-24, 위의 관련 설명보다 우선)**
 - `MASTER_CLASSES[].element`와 `MASTER_KIT`: 마스터도 속성이 있어 상성을 받음. 캐릭터마다 다른 속성기(`applyTrait`, 반격까지 끝난 뒤 적용. 리네아의 방어 무시만 `calcDamage`), 시작 동료(`mate`), 기본 덱(`deck`, 적은 항상 이 덱).
