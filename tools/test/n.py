@@ -10,7 +10,7 @@ let n=0,ko=0,back=0,zv=0,zmoves=0,falls=0;const D=(a,b)=>(Math.abs(a.q-b.q)+Math
 for(let i=0;i<350;i++){g.startBattle({mode:'free',mapId:maps[i%7],size:'S',shapeId:'random',foe:g.FOE_LEVELS.easy,playerMasterId:rnd(g.MASTER_CLASSES).id,aiMasterId:rnd(g.MASTER_CLASSES).id});s.battleId++;s.isBusy=false;
  for(let k=0;k<8;k++){const t=rnd(s.tiles.filter(t=>t.terrain!=='pillar'&&!s.units.some(u=>u.hp>0&&u.q===t.q&&u.r===t.r)));g.spawnSummon(rnd(g.SUMMON_DEFS),k%2?'ai':'player',t.q,t.r,Math.floor(Math.random()*6))}
  for(const m of s.units.filter(u=>u.isMaster)){const N=s.tiles.filter(t=>D(t,m)===1&&t.terrain!=='pillar'&&!s.units.some(u=>u.hp>0&&u.q===t.q&&u.r===t.r));if(N[0])g.spawnSummon(g.SUMMON_DEFS[i%2],m.team,N[0].q,N[0].r,Math.floor(Math.random()*6));const f=s.units.find(u=>u.isMaster&&u.team!==m.team);if(N[1]&&m.team==='ai'){f.q=N[1].q;f.r=N[1].r}else if(N[1])g.spawnSummon(rnd(g.SUMMON_DEFS),'ai',N[1].q,N[1].r,0);const Q=s.tiles.filter(t=>D(t,f)===2&&t.terrain!=='pillar'&&!s.units.some(u=>u.hp>0&&u.q===t.q&&u.r===t.r));if(Q[0])g.spawnSummon(g.SUMMON_DEFS[2+i%2],m.team,Q[0].q,Q[0].r,0)}
- s.units.forEach(u=>u.hp=Math.max(1,Math.floor(u.hp*Math.random())+1));s.boons={back:1,knock:1,earth:1};s.starved.player=Math.random()<.3;s.starved.ai=Math.random()<.3;
+ s.units.forEach(u=>u.hp=Math.max(1,Math.floor(u.hp*Math.random())+1));s.units.forEach(u=>u.stance=[null,'guard','counter'][Math.floor(Math.random()*3)]);s.boons={back:1,knock:1,earth:1,thorn:1};s.starved.player=Math.random()<.3;s.starved.ai=Math.random()<.3;
  for(const u of s.units.filter(u=>u.hp>0)){const z=g.getZoc(u);for(const k of g.getReachable(u).keys()){zmoves++;const p=g.findPath(s.map.get(u.q+','+u.r),s.map.get(k),u);if(!p.length||p.slice(1,-1).some(t=>z.has(t.q+','+t.r)))zv++}}
  for(const u of [...s.units]){if(u.hp<=0||s.gameOver)continue;s.activeId=null;const e=g.rivals(u.team).find(e=>D(u,e)<=g.getAttackRange(u));if(!e)continue;const before=JSON.stringify(s.units);const f=g.forecast(u,e);if(JSON.stringify(s.units)!==before)o.bad.push('mutated');const G=f.guard&&f.guard.hit?f.guard.g:null,gh=G?G.hp:0;if(f.guard)o.guard[f.guard.how]=(o.guard[f.guard.how]||0)+1;if(f.assist.length){o.assist++;o.assistKo+=f.ko;o.assistGuard+=!!(f.guard&&f.guard.hit)}const h=e.hp,a=u.hp;await g.performAttack(u,e);n++;
   const okD=f.ko?e.hp===0:h-e.hp===f.dmg, okB=u.hp===Math.max(0,a-f.back);const kd=f.kb&&f.kb.blk===G?f.kb.dmg:0,okG=!G||G.hp===Math.max(0,gh-f.gd-kd);if(!okD||!okB||!okG)o.bad.push([u.defId||u.classId,e.defId||e.classId,h,e.hp,a,u.hp,JSON.stringify(f)]);ko+=f.ko;back+=f.back>0;}}
@@ -37,8 +37,8 @@ try:
     for el,hp in (('fire',0),('water',0),('earth',0),('air',3)):
         g.evaluate(SET,[el,hp]);g.wait_for_timeout(700)
         # 닿는 순간을 잡기 위해 멈춤 시간을 늘려 캡처
-        g.evaluate("()=>{const g=__g;g.performAttack(__u,__e)}")
-        g.wait_for_function("()=>__g.state.fx.some(f=>f.k==='flash'||f.k==='slash')||__g.state.fx.length>10",polling=5)
+        g.evaluate("()=>{const g=__g;window.__h0=__e.hp;g.performAttack(__u,__e)}")
+        g.wait_for_function("()=>__g.state.fx.some(f=>f.k==='flash'||f.k==='slash')||__g.state.fx.length>10||__e.hp<__h0",polling=5)
         g.wait_for_timeout(60);g.screenshot(path=f'h_{el}.png');shots.append(f'h_{el}.png')
         g.wait_for_timeout(1500)
     # 소리: 모든 효과음을 오류 없이 재생

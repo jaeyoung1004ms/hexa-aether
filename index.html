@@ -52,6 +52,8 @@
     .game-btn:active:not(:disabled) { transform: scale(0.95); }
     /* 자동 턴 종료까지 남은 시간을 버튼이 차오르는 것으로 표시 */
     @keyframes autoEndFill { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+    .stance-btn { width: 56px; border-radius: 12px; background: var(--c); border: 1px solid var(--b); color: #fff; font-size: 13px; font-weight: 900; line-height: 1.2; text-align: center; white-space: nowrap; box-shadow: 0 4px 10px rgba(0,0,0,.35); }
+    .stance-btn small, #endTurnBtn small { display: block; font-size: 10px; font-weight: 700; opacity: .92; }
     .auto-end { background-image: linear-gradient(#fff7d6, #fff7d6); background-repeat: no-repeat; animation: autoEndFill linear both; }
     #powerBar { position: relative; display: block; width: 100%; height: 20px; flex-shrink: 0; background: #b91c1c; overflow: hidden; z-index: 10; }
     #powerMine { position: absolute; left: 0; top: 0; bottom: 0; width: 50%; background: #0369a1; border-right: 3px solid #fff; transition: width .7s cubic-bezier(.2,.8,.3,1); }
@@ -393,7 +395,11 @@
         </div>
       </div>
       </div>
-      <button id="endTurnBtn" class="game-btn shrink-0 w-[68px] sm:w-24 min-h-[56px] rounded-xl bg-amber-500 text-slate-950 text-sm font-black leading-tight border border-amber-200/70 shadow-lg">턴<br>종료</button>
+      <div id="stanceBar" class="hidden shrink-0 flex items-stretch gap-1.5">
+        <button data-stance="guard" class="stance-btn game-btn" style="--c:#0369a1;--b:#7dd3fc"></button>
+        <button data-stance="counter" class="stance-btn game-btn" style="--c:#c2410c;--b:#fdba74"></button>
+      </div>
+      <button id="endTurnBtn" class="game-btn shrink-0 w-[62px] sm:w-24 min-h-[56px] rounded-xl bg-amber-500 text-slate-950 text-sm font-black leading-tight border border-amber-200/70 shadow-lg">턴<br>종료</button>
     </footer>
   </div>
 
@@ -628,7 +634,7 @@
       { id: 'mage',     name: '메이지',  charName: '발타자르', emoji: '🔮', element: 'fire', hp: 28, mp: 32, atk: 7, def: 6, range: 2, move: 3, spd: 6, skillId: 'arcane_nova',      skillName: '아케인 노바', passive: '상성 배율 +0.1' },
       { id: 'ranger',   name: '레인저',  charName: '리네아', emoji: '🏹', element: 'air', hp: 21, mp: 24, atk: 9,  def: 5, range: 2, move: 3, spd: 8, skillId: 'piercing_arrow',   skillName: '관통 화살',   passive: '고지에서 공격+2' },
       { id: 'assassin', name: '어쌔신',  charName: '녹스',   emoji: '🥷', element: 'earth', hp: 28, mp: 23, atk: 11, def: 6, range: 1, move: 4, spd: 10, skillId: 'backstab_ambush', skillName: '배후 강습',   passive: '후면 배율 1.55x' },
-      { id: 'eclipse',  name: '이클립스', charName: '솔라리스', emoji: '🌒', element: 'water', hp: 23, mp: 30, atk: 7, def: 6, range: 2, move: 3, spd: 7, skillId: 'eclipse_shift',    skillName: '일식/월식',   passive: '교대 시 MP+3' }
+      { id: 'eclipse',  name: '이클립스', charName: '솔라리스', emoji: '🌒', element: 'water', hp: 21, mp: 30, atk: 7, def: 6, range: 2, move: 3, spd: 7, skillId: 'eclipse_shift',    skillName: '일식/월식',   passive: '교대 시 MP+3' }
     ];
 
     // 캐릭터별 속성기(기본 공격과 피해를 주는 단일 스킬에 붙음, 반격에는 안 붙음), 시작 동료, 기본 덱.
@@ -671,7 +677,7 @@
       { id: 'high', icon: '⛰️', name: '고지 점령', text: '높이 2 이상에 선 내 편 공격 +2', max: 1 },
       { id: 'swift', icon: '🥾', name: '빠른 행군', text: '첫 3라운드 동안 내 정령 이동 +1', max: 1 },
       { id: 'hunt', icon: '🎯', name: '상성 사냥꾼', text: '상성이 유리한 공격의 피해 15% 추가', max: 2 },
-      { id: 'thorn', icon: '🌵', name: '되받아치기', text: '내 편의 반격 피해 +2', max: 2 }
+      { id: 'thorn', icon: '🌵', name: '되받아치기', text: '내 편의 반격 피해 +4', max: 2 }
     ];
     const RUN_CARDS = [...BOONS, ...RUN_ONLY];
     // 전장 이벤트: 3라운드에 처음, 그 뒤 4라운드마다
@@ -684,12 +690,12 @@
 
     // 캐릭터 선택창 소개
     const MASTER_INFO = {
-      warlord:  { color: '#ef4444', epithet: '섬의 철벽', role: '방어 · 근접', diff: 1, desc: '두꺼운 갑옷으로 전선을 지키는 기사. 공격이 적중하면 적을 한 칸 밀어내 절벽이나 기둥에 부딪히게 합니다.', skill: '2칸 안의 모든 아군 방어 +2 (2라운드)', passive: '바로 옆 아군이 받는 피해 -1. 호위를 치면 소환사와 반반 피해', tip: '소환수를 옆에 붙여 두고 천천히 전진하세요.' },
+      warlord:  { color: '#ef4444', epithet: '섬의 철벽', role: '방어 · 근접', diff: 1, desc: '두꺼운 갑옷으로 전선을 지키는 기사. 공격이 적중하면 적을 한 칸 밀어내 절벽이나 기둥에 부딪히게 합니다. 방어 자세에서도 반격하는 유일한 마스터입니다.', skill: '2칸 안의 모든 아군 방어 +2 (2라운드)', passive: '바로 옆 아군이 받는 피해 -1. 호위를 치면 소환사와 반반 피해', tip: '소환수를 옆에 붙여 두고 천천히 전진하세요.' },
       summoner: { color: '#38bdf8', epithet: '정령의 노래', role: '소환 · 지원', diff: 1, desc: '정령과 교감하는 소녀. 본인은 약하지만 누구보다 빨리 군단을 불러냅니다.', skill: 'MP를 3 즉시 회복 (소모 없음)', passive: '모든 소환 비용 -1', tip: '초반부터 스킬로 MP를 모아 큰 정령을 먼저 꺼내세요.' },
       thief:    { color: '#f59e0b', epithet: '바람을 훔친 자', role: '기동 · 점령', diff: 2, desc: '전장을 누비며 마정석을 먼저 차지하는 도적. 빠른 속도로 차례가 자주 옵니다.', skill: '3칸 안의 빈칸으로 순간 이동 (높이 무시)', passive: '마정석을 점령하면 HP +2, MP +1', tip: '마정석을 돌며 점령하고, 위험하면 도약으로 빠지세요.' },
       paladin:  { color: '#fde047', epithet: '꺼지지 않는 빛', role: '회복 · 방어', diff: 1, desc: '가장 단단한 방어력의 성기사. 오래 버틸수록 강해지는 지구전의 주인입니다.', skill: '2칸 안의 아군 하나의 HP를 7 회복', passive: '라운드마다 바로 옆 아군 HP +2', tip: '골렘과 나란히 서서 버티면 무너지지 않습니다.' },
       mage:     { color: '#a855f7', epithet: '금기의 불꽃', role: '광역 마법', diff: 3, desc: '원소를 지배하는 대마법사. 뭉친 적을 한 번에 태우고 상성 공격을 더 아프게 만듭니다.', skill: '3칸 안 한 지점과 주변 1칸의 적 모두에게 피해 5 (방어 무시)', passive: '나와 소환수의 상성 피해 1.3배 → 1.4배', tip: '적이 모이길 기다렸다가 노바로 마무리하세요.' },
-      ranger:   { color: '#84cc16', epithet: '바람골의 화살', role: '원거리 저격', diff: 2, desc: '높은 곳에서 더 강해지는 엘프 궁수. 반격이 닿지 않는 거리에서 싸웁니다.', skill: '3칸 안의 적을 방어 절반 무시로 공격, 반격 없음', passive: '높이 2 이상에서 공격 +2 (사거리 +1도 받음)', tip: '언덕을 먼저 차지하고 다가오는 적을 하나씩 쏘세요.' },
+      ranger:   { color: '#84cc16', epithet: '바람골의 화살', role: '원거리 저격', diff: 2, desc: '높은 곳에서 더 강해지는 엘프 궁수. 반격 자세도 닿지 않는 거리에서 싸웁니다.', skill: '3칸 안의 적을 방어 절반 무시로 공격, 반격 없음', passive: '높이 2 이상에서 공격 +2 (사거리 +1도 받음)', tip: '언덕을 먼저 차지하고 다가오는 적을 하나씩 쏘세요.' },
       assassin: { color: '#64748b', epithet: '그림자의 칼날', role: '암살 · 폭딜', diff: 3, desc: '가장 빠르고 가장 날카로운 암살자. 등 뒤를 잡으면 적 마스터도 순식간에 쓰러집니다.', skill: '2칸 안의 적 뒤로 이동해 후면 공격', passive: '후면 피해 1.3배 → 1.55배. 호위에 막히면 한 번 더 공격', tip: '방어가 약하니 확실히 끝낼 수 있을 때만 뛰어드세요.' },
       eclipse:  { color: '#818cf8', epithet: '멈춘 황혼의 주인', role: '시간 조작', diff: 3, desc: '낮과 밤을 뒤집는 예언자. 낮엔 불과 하늘, 밤엔 물과 땅의 정령이 강해집니다.', skill: '낮/밤을 즉시 바꾸고 MP +3', passive: '낮/밤이 바뀔 때마다 MP +3', tip: '밤 군단(물·땅)이나 낮 군단(불·하늘) 중 하나로 맞추세요.' }
     };
@@ -709,7 +715,7 @@
     const SUMMON_INFO = {
       gnome:   { role: '점령 · 전선 유지', epithet: '마정석을 캐는 손', desc: '뾰족모자를 쓴 작은 땅의 정령. 적은 MP로 부를 수 있고, 마정석 위에 서면 단단해지며 유지비도 들지 않습니다.', tip: '마정석마다 하나씩 세워 지키게 하세요. 다가온 적은 곡괭이로 밀어내 마정석을 지킬 수 있습니다.' },
       golem:   { role: '중장 방패', epithet: '걷는 성벽', desc: '정령 중 체력과 방어가 가장 높은 바위 거인. 느리지만 한 번 자리를 잡으면 밀어내기 어렵습니다.', tip: '좁은 길목에 세워 길을 막고, 적을 절벽이나 기둥 쪽으로 밀어내세요.' },
-      nix:     { role: '저가 원거리', epithet: '물가의 장난꾼', desc: '두 칸 밖에서 물방울을 쏘는 작은 정령. 근접 적에게 반격을 받지 않고 때릴 수 있습니다.', tip: '몸이 약하니 노움이나 골렘 뒤에 두고 쏘세요.' },
+      nix:     { role: '저가 원거리', epithet: '물가의 장난꾼', desc: '두 칸 밖에서 물방울을 쏘는 작은 정령. 반격 자세를 잡은 근접 적도 안전하게 때릴 수 있습니다.', tip: '몸이 약하니 노움이나 골렘 뒤에 두고 쏘세요.' },
       undine:  { role: '주력 원거리', epithet: '깊은 강의 노래', desc: '사거리 2와 넉넉한 체력을 함께 갖춘 물의 정령. 오래 살아남으며 꾸준히 피해를 줍니다.', tip: '불 속성인 임프와 이프리트를 상대로 특히 강합니다. 밤에 더 아프게 때립니다.' },
       imp:     { role: '저가 공격수', epithet: '성질 급한 불씨', desc: '적은 MP로 높은 공격력을 내는 작은 악마. 빠르지만 맞으면 금방 쓰러집니다.', tip: '적의 등 뒤로 돌아가 후면 공격을 노리고, 정면 싸움은 피하세요.' },
       ifrit:   { role: '최강 화력', epithet: '타오르는 재앙', desc: '정령 중 공격력이 가장 높은 불의 거인. 적을 때리며 뒤로 밀어냅니다.', tip: '유지비가 가장 비쌉니다. 마정석을 확보한 뒤 불러 마무리에 쓰세요.' },
@@ -1067,7 +1073,7 @@
           { s: '리네아 (레인저)', t: '맞아. 그날 나는 봤어. 무서워서 아무에게도 말하지 못했을 뿐이야.' }],
         clear: [{ s: '리네아 (레인저)', t: '이제 말할게. 탑 위에서 대륙의 심장을 내리친 건 적이 아니었어.' },
           { s: '리네아 (레인저)', t: '엘라의 것과 똑같은 지팡이였어.' }] },
-      { id: 'stage_11', goals: [{ t: '적 5명 쓰러뜨리기', k: 'kos', min: 5 }, { t: '반격을 4번 이하로 맞고 이기기', k: 'countered', max: 4 }], lesson: { t: '한 명씩 확실히', tip: '쓰러진 적은 반격하지 못합니다. 적 머리 위 예상 피해를 보고, 협공과 기둥까지 더해 KO가 뜨는 적부터 끝내세요.', say: '여기저기 건드리지 말자. 한 명을 정해서 확실하게 쓰러뜨리는 거야.' }, part: 2, shadow: true, title: '11장. 타오르는 서고', mapId: 'crystal_altar', bossId: 'mage', reward: 170, size: 'L', shapes: ['ring', 'horseshoe', 'zigzag'], foe: { lv: 0.65, hp: 2, mp: 1, units: 0 },
+      { id: 'stage_11', goals: [{ t: '적 5명 쓰러뜨리기', k: 'kos', min: 5 }, { t: '반격 자세로 때린 적에게 되갚기', k: 'repaid', min: 1 }], lesson: { t: '한 명씩 확실히', tip: '주황색 칼 표시가 있는 적은 반격 자세라 때리면 되갚습니다. 방어 자세는 피해를 크게 줄이니 다른 적부터 노리세요. 적 머리 위 예상 피해를 보고, 협공과 기둥까지 더해 KO가 뜨는 적부터 끝내세요.', say: '여기저기 건드리지 말자. 한 명을 정해서 확실하게 쓰러뜨리는 거야.' }, part: 2, shadow: true, title: '11장. 타오르는 서고', mapId: 'crystal_altar', bossId: 'mage', reward: 170, size: 'L', shapes: ['ring', 'horseshoe', 'zigzag'], foe: { lv: 0.65, hp: 2, mp: 1, units: 0 },
         opening: [{ s: '그림자 발타자르', t: '진실은 재로 남겨 두는 게 아름답지. 읽고 나면 너희는 그 아이를 버릴 테니까.' },
           { s: '발타자르 (메이지)', t: '불태우는 건 내 취미지만, 남의 기록을 숨기는 건 취미가 아니야.' }],
         clear: [{ s: '발타자르 (메이지)', t: '찾았다. 대륙의 심장을 부순 자는 적이 아니라, 심장을 지키던 서머너. 엘라, 바로 너였어.' },
@@ -2190,12 +2196,23 @@
       const wl = masterAlive(def.team, 'warlord'); // 워로드 패시브: 인접 아군 받는 피해 -1
       if (wl && wl !== def && hexDist(wl, def) === 1) dmg = Math.max(1, dmg - 1);
       if (boonOf(atk.team, 'flank') && HEX_DIRS.some(d => { const a = getUnitAt(def.q + d.q, def.r + d.r); return a && a !== atk && a.team === atk.team; })) dmg += boonOf(atk.team, 'flank') * 2;
+      if (def.stance === 'guard') dmg = Math.max(1, Math.round(dmg * (1 - STANCES.guard.cut)));
       return { dmg, elemLabel, angLabel };
     }
 
+    // ---- 끝맺는 자세: 공격·스킬을 쓰지 않고 차례를 마칠 때 고름. 다음 내 차례까지 이어지고, 그 대신 다음 차례가 늦게 옴 ----
+    // delay: 다음 차례까지의 시간(공격하고 마치면 1, 이동만 0.8, 대기 0.6). 자세는 모두에게 보임
+    const STANCES = {
+      guard:   { icon: '🛡️', name: '방어', color: '#7dd3fc', cut: 0.6, delay: 1.1, text: '받는 피해 60% 감소' },
+      counter: { icon: '⚔️', name: '반격', color: '#fb923c', delay: 1.1, text: '사거리 안에서 때린 적에게 1.5배로 되갚음' }
+    };
+    const hitsBack = u => u.stance === 'counter' || (u.stance === 'guard' && u.classId === 'warlord') || u.team === 'wild'; // 떠도는 정령은 늘, 가렌은 방어 자세에서도 반격
+    const canStance = u => !!u && u.hp > 0 && !u.hasActed && u.team !== 'wild';
+
+
     // 모든 피해는 여기로: 수호자의 방패(1회 생존)를 반격·충돌·추락에도 적용
     // ---- 전략 목표 기록 ----
-    const newStats = () => ({ crystals: 0, summons: 0, back: 0, backTaken: 0, good: 0, bad: 0, high: 0, timed: 0, bump: 0, fly: 0, kos: 0, countered: 0, masterDmg: 0, novaMax: 0, starved: 0, guarded: 0, perch: 0, topple: 0, afloat: 0, assist: 0 });
+    const newStats = () => ({ crystals: 0, summons: 0, back: 0, backTaken: 0, good: 0, bad: 0, high: 0, timed: 0, bump: 0, fly: 0, kos: 0, countered: 0, repaid: 0, guards: 0, counters: 0, masterDmg: 0, novaMax: 0, starved: 0, guarded: 0, perch: 0, topple: 0, afloat: 0, assist: 0 });
     const statValue = k => (k === 'mastery' ? ['guarded', 'perch', 'topple', 'afloat', 'assist'].filter(x => state.stats[x] > 0).length : k === 'rounds' ? state.turn : k === 'alive' ? state.units.filter(u => u.hp > 0 && u.team === 'player' && !u.isMaster).length : state.stats[k]);
     // min=이만큼 하기, max=이 이하로 지키기(승리 시 판정), end=승리하는 순간의 값으로 판정
     const goalMet = g => (g.min !== undefined ? statValue(g.k) >= g.min : statValue(g.k) <= g.max);
@@ -2203,7 +2220,7 @@
     function trackAttack(from, to, res, isCounter) {
       const S = state.stats, mine = from.team === 'player';
       if (from.team === 'wild' || to.team === 'wild') return;
-      if (isCounter) { if (!mine) S.countered++; return; }
+      if (isCounter) { S[mine ? 'repaid' : 'countered']++; return; }
       if (!mine) { if (res.angLabel === '후면!') S.backTaken++; return; }
       if (res.angLabel === '후면!') S.back++;
       if (res.elemLabel === '상성!') S.good++;
@@ -2382,11 +2399,12 @@
       left = def.hp - dmg - bump;
       for (const a of plan) if (left > 0) { assist.push(a); left -= a.dmg; }
       const total = dmg + bump + assist.reduce((n, a) => n + a.dmg, 0), ko = total >= def.hp;
-      if (!ko && !opts.ignoreCounter && hexDist(atk, def) <= getAttackRange(def)) back = counterDamage(def, atk);
+      if (!ko && !opts.ignoreCounter && hitsBack(def) && hexDist(atk, def) <= getAttackRange(def)) back = counterDamage(def, atk);
       def.q = keep.q; def.r = keep.r; atk.facing = keep.af; if (g) g.hp = ghp;
       return { ...res, dmg: total, ko, back, backKo: back >= atk.hp, kb, assist, guard: gp, gd, gko: !!g && gd >= ghp };
     }
-    const counterDamage = (def, atk) => Math.max(1, Math.round(calcDamage(def, atk).dmg * 0.7)) + boonOf(def.team, 'thorn') * 2;
+    const COUNTER_RATE = 1.5;
+    const counterDamage = (def, atk) => Math.max(1, Math.round(calcDamage(def, atk).dmg * COUNTER_RATE)) + boonOf(def.team, 'thorn') * 4;
 
     // 스킬 조준 중에 보여 줄 예상 피해 (null=표시 안 함)
     function skillForecast(u, sk, e) {
@@ -2467,7 +2485,7 @@
         const G = f.guard, gt = G && { block: `🛡️ ${guardName(G.g)}이 막음 -${f.gd}`, double: `🛡️-${f.gd} 뒤 한 번 더`, split: `🛡️ 반반 -${f.gd}`, magic: '✨ 호위 관통', behind: '🗡️ 호위 등 뒤' }[G.how];
         const c = unitCenter(e); let top = c.y + hexSize * 0.7 - spriteHeight(e.isMaster ? e.classId : e.defId) + 2 - (e.isMaster ? 30 : 17);
         const parts = [[f.ko ? `⚔${f.dmg} KO` : `⚔${f.dmg}`, f.ko ? '#fde047' : '#ffffff']];
-        if (!f.ko && !(sk && sk.id !== 'backstab_ambush')) parts.push([f.back ? `↩${f.back}${f.backKo ? '!' : ''}` : '↩0', f.back ? '#fca5a5' : '#86efac']);
+        if (f.back && !(sk && sk.id !== 'backstab_ambush')) parts.push([`↩${f.back}${f.backKo ? '!' : ''}`, '#fca5a5']);
         ctx.save();
         ctx.font = '900 12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
         const ws = parts.map(x => ctx.measureText(x[0]).width), w = ws.reduce((a, b) => a + b, 0) + (parts.length - 1) * 7 + 12;
@@ -2721,6 +2739,7 @@
       behind: ['등 뒤가 비었다!', '호위가 보지 않는 뒤쪽에서 공격하면 막아 주지 못합니다. 호위의 방향도 신경 쓰세요'],
       assist: ['협공!', '소환사가 공격한 적이 닉스나 운디네의 사거리 안에 있으면 함께 쏩니다. 정령마다 라운드에 한 번, 피해는 절반이고 호위도 뚫어요'],
       call: ['동료를 부를 수 있어요', '내 마스터 차례에 전투마다 한 번. MP도 행동도 쓰지 않으니 판을 뒤집을 순간까지 아껴 두세요'],
+      stance: ['방어와 반격', '공격하지 않고 마칠 때 고를 수 있어요. 방어는 피해 60% 감소, 반격은 때린 적에게 1.5배로 되갚기. 대신 다음 차례가 늦게 옵니다'],
       lava: ['불구덩이!', '불구덩이에 서면 피해 4를 받아요. 불 속성과 나는 유닛은 괜찮습니다. 적을 밀어 넣어 보세요'],
       tide: ['첨벙첨벙!', '물 속성은 물에서 두 배로 멀리 움직입니다. 다른 유닛은 물에서 느려져요'],
       wind: ['돌풍이 분다!', '하늘 속성은 바람 부는 쪽으로 훨씬 멀리 움직입니다. 바람은 2라운드마다 60도씩 돌아요'],
@@ -2800,7 +2819,7 @@
       }
 
       // 반격
-      if (!opts.ignoreCounter && def.hp > 0 && hexDist(atk, def) <= getAttackRange(def)) {
+      if (!opts.ignoreCounter && def.hp > 0 && hitsBack(def) && hexDist(atk, def) <= getAttackRange(def)) {
         await sleep(110);
         if (bid !== state.battleId) return;
         await strike(def, atk, land(def, atk, calcDamage(def, atk), counterDamage(def, atk), true));
@@ -3139,17 +3158,27 @@
       return img ? `<img src="${img.src}" alt="" draggable="false" style="width:${px}px;height:${px}px" class="object-contain shrink-0">` : `<span>${emoji}</span>`;
     }
 
+    // 지금 차례를 마치면 다음 차례까지 걸리는 시간의 배율
+    const endDelay = (u, stance = null) => (!u ? 1 : stance ? STANCES[stance].delay : u.hasActed ? 1 : u.hasMoved ? 0.8 : 0.6);
+    // 그렇게 마치면 몇 명이 움직인 뒤 다시 이 유닛의 차례인지
+    function turnsUntil(u, factor) {
+      const back = turnDelay(u, factor);
+      let n = 0;
+      for (const e of state.units) if (e.hp > 0 && e !== u) for (let t = Math.max(0, e.oaTimer); t < back; t += turnDelay(e)) n++;
+      return n;
+    }
     // 앞으로의 행동 순서 예측(상단 타임라인용)
     function previewTurnOrder(count) {
       const q = state.units.filter(u => u.hp > 0).map(u => ({ id: u.id, spd: spdOf(u), oaTimer: u.id === state.activeId ? -1 : u.oaTimer, u }));
       const out = [];
-      let round = state.roundTimer;
+      let round = state.roundTimer, first = endDelay(getUnitById(state.activeId));
       while (q.length && out.length < count) {
         q.sort(byTurnOrder);
         const n = q[0];
         if (round <= n.oaTimer) { out.push(null); round += ROUND_TICKS; continue; }
         out.push(n.u);
-        n.oaTimer = Math.max(0, n.oaTimer) + turnDelay(n.u);
+        n.oaTimer = Math.max(0, n.oaTimer) + turnDelay(n.u, n.u.id === state.activeId && first ? first : 1);
+        if (n.u.id === state.activeId) first = 0;
       }
       return out;
     }
@@ -3242,7 +3271,7 @@
         state.activeId = u.id; autoEnd.heldFor = null; stopAutoEnd();
         state.menuId = u.team === 'player' && u.isMaster ? u.id : null; // 마스터 차례에는 행동 메뉴를 바로 표시
         state.currentTeam = u.team;
-        u.hasMoved = false; u.hasActed = false; markTurn(u);
+        u.hasMoved = false; u.hasActed = false; u.stance = null; markTurn(u);
         focusOnTile(u.q, u.r);
         announceTurn(u);
         if (u.team === 'player' && state.coach) { if (state.coach.take) takeTurn(u); else { state.menuId = null; runCoachUnit(u); } }
@@ -3264,11 +3293,15 @@
       updateHUD();
     }
 
-    function finishTurn() {
+    function finishTurn(stance = null) {
       state.undo = null; if (state.currentTeam === 'player') hideInfo();
       const u = getUnitById(state.activeId);
       // 공격/스킬 100%, 이동만 80%, 대기 60%: 덜 움직이면 다음 차례가 빨리 옴
-      if (u) u.oaTimer = turnDelay(u, u.hasActed ? 1 : (u.hasMoved ? 0.8 : 0.6));
+      if (u) {
+        u.stance = canStance(u) && STANCES[stance] ? stance : null;
+        u.oaTimer = turnDelay(u, endDelay(u, u.stance));
+        if (u.stance) { const S = STANCES[u.stance]; addFloat(u.q, u.r, `${S.icon} ${S.name} 자세`, S.color, 30, 16); Sfx.play('guard'); teach('stance'); if (u.team === 'player') state.stats[u.stance === 'guard' ? 'guards' : 'counters']++; }
+      }
       state.activeId = null;
       state.selectedId = null; state.reachable.clear(); state.attackable.clear(); state.hoverPath = [];
       state.summonDefId = null; state.skillTargeting = null; state.facingUnitId = null;
@@ -3304,6 +3337,7 @@
       kill: 10, killBoss: 1000,        // 킬각 보너스
       softKill: 3.5,                     // 남은 체력 비율만큼 깎았을 때(집중 공격 유도)
       holder: 2.5, nemesis: 2,         // 마정석을 밟은 적 / 우리 주력·마스터를 상성으로 이기는 적
+      tempo: 0.9, back: 0.75, shield: 0.8, shieldBoss: 1.4, stance: 1,          // 자세를 잡아 늦어지는 손해, 반격으로 줄 피해, 방어로 막는 피해(소환수 / 마스터), 자리를 고를 때 자세의 몫
       counter: 0.6, counterBoss: 1.8,  // 받을 반격 1당 (소환수 / 마스터)
       threat: 0.15, heavy: 0.8, deadly: 2, heavyRatio: 0.7,          // 소환수의 위협 노출
       bossThreat: 0.95, bossHeavy: 8, bossDeadly: 60,              // 마스터의 위협 노출
@@ -3343,7 +3377,7 @@
       if (stale()) return;
       state.isBusy = true; await sleep(140); if (stale()) return;
       state.isBusy = false;
-      if (!state.gameOver) finishTurn();
+      if (!state.gameOver) finishTurn(u.nextStance);
     }
     function takeTurn(u) {
       state.coach.take = false; state.coach.hands++; state.coach.manual = u.id; state.isBusy = false;
@@ -3548,7 +3582,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       for (const s of spots) {
         const idle = !(s.t.isCrystal && s.t.owner !== u.team);
         // 때리지도 점령하지도 못하면 사거리 밖을 더 선호하고, 제자리 대기는 차례가 빨리 돌아오는 이점이 있음
-        offer({ tile: s.t, target: null, v: s.p - s.d * (idle ? 1.35 : 1) + (s.t === here && idle && !s.d ? W.wait : 0), danger: s.d });
+        offer({ tile: s.t, target: null, v: s.p - s.d * (idle ? 1.35 : 1) + (s.t === here && idle && !s.d ? W.wait : 0) + (s.d ? stanceAt(u, s.t, threat, s.t !== here || u.hasMoved).v * W.stance : 0), danger: s.d });
       }
       if (canAttack && canTopple(u)) for (const s of spots) for (const o of asIfAt(u, s.t, () => toppleOptions(u))) {
         let v = 0, ko = null;
@@ -3595,6 +3629,31 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       }
       u.facing = best;
     }
+
+    // u가 t에서 자세를 잡고 마칠 때의 이득: 다음에 맞을 공격에서 덜 다치거나 되갚는 몫 - 차례가 늦어지는 손해
+    function stanceAt(u, t, threat, moved) {
+      const none = { v: 0, id: null }, hits = [];
+      if (!canStance(u)) return none;
+      for (const { foe, from } of threat.list) {
+        const a = foe.hp > 0 && from.get(hexKey(t.q, t.r)); if (!a) continue;
+        const face = u.facing;
+        hits.push(asIfAt(u, t, () => asIfAt(foe, a, () => {
+          u.facing = getDirIndex(u, foe);
+          const c = counterDamage(u, foe), d = calcDamage(foe, u).dmg, reach = hexDist(u, foe) <= getAttackRange(u);
+          return { d, back: reach ? Math.min(c, foe.hp) + (c >= foe.hp ? 5 : 0) : 0 };
+        })));
+        u.facing = face;
+      }
+      if (!hits.length) return none;
+      hits.sort((x, y) => y.d - x.d);
+      let raw = 0, exp = 0, back = 0, left = u.hp, w = 1;
+      for (const h of hits) { raw += h.d; exp += h.d * w; left -= h.d; if (left > 0) back += h.back * w; w *= 0.65; }
+      const half = raw * (1 - STANCES.guard.cut), slow = d => (d - (moved ? 0.8 : 0.6)) * u.atk * AI_W.tempo;
+      const guard = exp * STANCES.guard.cut * (u.isMaster ? AI_W.shieldBoss : AI_W.shield) + (raw >= u.hp && half < u.hp ? (u.isMaster ? 20 : 4) : 0) - slow(STANCES.guard.delay) + (u.classId === 'warlord' ? back * AI_W.back : 0);
+      const counter = back * AI_W.back - slow(STANCES.counter.delay);
+      return Math.max(guard, counter) <= 0 ? none : guard >= counter ? { v: guard, id: 'guard' } : { v: counter, id: 'counter' };
+    }
+    const pickStance = (u, threat) => stanceAt(u, state.map.get(hexKey(u.q, u.r)), threat, u.hasMoved).id;
 
     // 카운터 소환: 가장 위협적인 적을 상성으로 이기는 정령을, 유지비 안전선 안에서 고름
     function planSummon(u, threat) {
@@ -3666,6 +3725,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
 
     // 한 유닛의 차례를 자동으로 진행 (smart=false면 가까운 적에게 돌진하는 단순 행동)
     async function playUnit(u, smart, stale) {
+      u.nextStance = null;
       const team = u.team, col = team === 'ai' ? '#f87171' : '#34d399';
       if (smart) return playSmart(u, stale, col);
       if (u.isMaster) {
@@ -3741,6 +3801,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
         }
       }
       chooseFacing(u, threat);
+      u.nextStance = pickStance(u, threat);
     }
     // 주소 끝에 ?ai 를 붙이면 AI가 본 위협 맵과 판단 근거를 표시
     function drawAiDebug() {
@@ -3764,12 +3825,25 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       await sleep(160);
       if (stale()) return;
       state.isBusy = false;
-      if (!state.gameOver) finishTurn();
+      if (!state.gameOver) finishTurn(u.nextStance);
     }
 
-    function endTurn() {
+    function endTurn(stance = null) {
       if (state.currentTeam !== 'player' || !state.activeId || state.isBusy || state.gameOver || !dialogueOverlay.classList.contains('hidden')) return;
-      finishTurn();
+      finishTurn(stance);
+    }
+    // 이 유닛을 다음 차례 전에 때릴 만한 적이 있는가(자세를 고를 까닭이 있을 때만 자동 종료를 멈춤)
+    const inReach = u => rivals(u.team).some(e => hexDist(u, e) <= moveOf(e) + getAttackRange(e));
+    // 턴 종료 옆의 자세 버튼. 숫자는 그렇게 마쳤을 때 몇 명 뒤에 다시 이 유닛의 차례인지
+    function updateStanceBar() {
+      const u = getUnitById(state.activeId), bar = document.getElementById('stanceBar'), end = document.getElementById('endTurnBtn');
+      const mine = !!u && u.team === 'player' && state.currentTeam === 'player' && !state.gameOver && !state.isBusy && !(state.coach && state.coach.manual !== u.id);
+      const show = mine && canStance(u) && !state.tutStep && !state.summonDefId && !state.skillTargeting;
+      bar.classList.toggle('hidden', !show);
+      end.innerHTML = '턴<br>종료' + (show ? `<small>${turnsUntil(u, endDelay(u))}명 뒤</small>` : '');
+      if (!show) return;
+      for (const b of bar.children) { const S = STANCES[b.dataset.stance]; b.innerHTML = `${S.icon}<br>${S.name}<small>${turnsUntil(u, S.delay)}명 뒤</small>`; b.title = `${S.text}. 다음 차례가 늦게 옴`; }
+      if (inReach(u)) teach('stance');
     }
 
     // ---- 자동 턴 종료 ----
@@ -3798,7 +3872,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       const u = getUnitById(state.activeId);
       const ok = u && settings.autoEnd && autoEnd.heldFor !== u.id && !state.isBusy && !state.gameOver && !state.tutStep
         && !state.summonDefId && !state.skillTargeting && hubModal.classList.contains('hidden') && summonMenu.classList.contains('hidden') && document.getElementById('callMenu').classList.contains('hidden')
-        && dialogueOverlay.classList.contains('hidden') && isTurnSpent(u);
+        && dialogueOverlay.classList.contains('hidden') && isTurnSpent(u) && !(canStance(u) && inReach(u)); // 맞을 수 있는 자리면 자세를 고르게 기다림
       if (!ok) { stopAutoEnd(); return; }
       if (autoEnd.timer) return;
       // 방향 선택 3초, 이동을 바꿀 수 있으면 3초, 그 외 1초
@@ -4434,7 +4508,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       }
       if ((u.effects || []).length) { // 걸려 있는 효과
         ctx.font = '11px sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = '#fff';
-        ctx.fillText(u.effects.map(e => e.icon || '✨').join(''), barX - 3, barY + 7);
+        ctx.fillText(u.effects.map(e => e.icon || '✨').join(''), barX - (u.stance ? 23 : 3), barY + 7);
       }
       if (u.id === state.activeId) {
         const ay = barY - (u.isMaster ? 16 : 5) - Math.abs(Math.sin(state.animTime * 4)) * 5; // 통통 튀는 큰 화살표
@@ -4444,6 +4518,12 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       if (ruleOn('guard') && GUARDIANS.has(u.defId) && u.id !== state.activeId && guardReady(u)) { // 지금 소환사를 지키는 중
         const m = masterUnit(u.team);
         if (m && hexDist(m, u) === 1) { ctx.font = '13px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText('🛡️', drawX, barY - 4); }
+      }
+      if (STANCES[u.stance]) { // 방어·반격 자세: 체력 바 왼쪽의 배지
+        const S = STANCES[u.stance], sx = barX - 11, sy = barY + 2;
+        ctx.beginPath(); ctx.arc(sx, sy, 10, 0, Math.PI * 2); ctx.fillStyle = u.stance === 'guard' ? '#075985' : '#9a3412'; ctx.fill();
+        ctx.strokeStyle = S.color; ctx.lineWidth = 2; ctx.stroke();
+        ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText(S.icon, sx, sy + 4.5);
       }
       if (u.isMaster) { ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fde047'; ctx.fillText('👑', drawX, barY - 2); }
     }
@@ -4626,7 +4706,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
         selectedInfo.textContent = `초록색 타일을 탭하면 ${SUMMON_DEFS.find(d => d.id === state.summonDefId).name} 소환`;
       } else selectedInfo.textContent = '유닛을 탭해 능력치와 이동/공격 범위를 확인하세요.';
       if (state.skillTargeting) selectedInfo.textContent = `💫 ${SKILL_REGISTRY[state.skillTargeting].call ? SKILL_REGISTRY[state.skillTargeting].text : MASTER_INFO[sel ? sel.classId : chosenMaster()].skill} · 보라색 범위에서 ${{ tile: '칸을', ally: '아군을', enemy: '적을' }[SKILL_REGISTRY[state.skillTargeting].targetType]} 탭하세요.`;
-      updateTurnFace(); updateCommandMenu(); updateGoals();
+      updateTurnFace(); updateCommandMenu(); updateStanceBar(); updateGoals();
       if (AI_DEBUG && aiTrace) selectedInfo.textContent = aiTrace.text;
       undoBtn.classList.toggle('hidden', !state.undo || state.isBusy || state.undo.id !== state.activeId);
       cancelModeBtn.classList.toggle('hidden', !state.summonDefId && !state.skillTargeting);
@@ -4774,7 +4854,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       if (ruleOn('afloat') && WATERFOLK.has(d.id)) traits.push('💧 <b>물의 힘</b>: 물 위에서 공격 +2, 방어 +1, 느려지지 않음');
       if (d.range > 1 && ruleOn('perch')) traits.push('🏹 <b>고지 사격</b>: 높이 2 이상에서 사거리 +1');
       if (d.range > 1 && CASTS[d.id] && ruleOn('assist')) traits.push('🤝 <b>협공</b>: 소환사가 공격한 적이 사거리 안이면 함께 공격. 라운드마다 한 번, 피해 절반');
-      if (d.range > 1) traits.push(`🎯 <b>원거리</b>: ${d.range}칸 밖까지 공격. 사거리 1인 적에게 반격받지 않음`);
+      if (d.range > 1) traits.push(`🎯 <b>원거리</b>: ${d.range}칸 밖까지 공격. 사거리 1인 적의 반격 자세가 닿지 않음`);
       if (!traits.length) traits.push('특별한 능력은 없지만 적은 MP로 부를 수 있습니다');
       const foes = rivals('player').map(e => {
         const good = E.beats === e.element, bad = ELEMENTS[e.element].beats === d.element;
@@ -4841,11 +4921,12 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
         extra = `<div class="text-violet-200"><b>${sk.name}</b> ${cd ? `(${cd}라운드 후)` : `(${sk.mpCost}MP)`}: ${MASTER_INFO[cls.id].skill}</div><div class="text-emerald-200"><b>패시브</b>: ${MASTER_INFO[cls.id].passive}</div><div class="text-amber-200"><b>${ELEMENTS[cls.element].icon} ${MASTER_KIT[cls.id].name}</b>: ${MASTER_KIT[cls.id].text}</div>`;
       } else if (u.team === 'wild') extra = `<div class="text-fuchsia-200">${EVENTS.guard.text}</div>`;
       else extra = `<div class="text-slate-400">유지비: 라운드마다 ${upkeepOf(d)}MP</div>${state.starved[u.team] ? '<div class="text-rose-300">⚠️ 마나 고갈: 공격 -25%</div>' : ''}`;
-      const eff = (u.effects || []).map(e => `<div class="text-sky-300">${e.icon || '✨'} ${e.name}: ${effectText(e)} (${e.turns}라운드)</div>`).join('');
+      const st = STANCES[u.stance], stanceLine = st ? `<div class="font-bold" style="color:${st.color}">${st.icon} ${st.name} 자세: ${st.text}${u.stance === 'guard' && u.classId === 'warlord' ? ', 때린 적에게 반격도' : ''} (다음 차례까지)</div>` : '';
+      const eff = stanceLine + (u.effects || []).map(e => `<div class="text-sky-300">${e.icon || '✨'} ${e.name}: ${effectText(e)} (${e.turns}라운드)</div>`).join('');
       let fight = '';
       if (act && act.team === 'player' && !mine) {
         const p = forecast(act, u), dist = hexDist(act, u);
-        fight = `<div class="rounded-md bg-rose-950/70 border border-rose-400/40 px-2 py-1 text-rose-100">지금 ${act.name.split(' ')[0]}(으)로 공격하면 <b>${p.dmg} 피해</b> · ${p.angLabel}${p.elemLabel ? ' · ' + p.elemLabel : ''}${p.ko ? ' · <b>KO!</b>' : (dist <= getAttackRange(act) ? ` · 반격 <b>${p.back}</b>` : '')}${dist > getAttackRange(act) ? ' <span class="text-rose-300/80">(사거리 밖)</span>' : ''}${p.guard ? `<br>🛡️ ${guardText(p)}${p.guard.hit ? ` (${guardName(p.guard.g)} ${p.gd} 피해)` : ''}` : ''}${p.assist.length ? `<br>🤝 협공 포함: ${assistText(p)}` : ''}</div>`;
+        fight = `<div class="rounded-md bg-rose-950/70 border border-rose-400/40 px-2 py-1 text-rose-100">지금 ${act.name.split(' ')[0]}(으)로 공격하면 <b>${p.dmg} 피해</b> · ${p.angLabel}${p.elemLabel ? ' · ' + p.elemLabel : ''}${p.ko ? ' · <b>KO!</b>' : (dist <= getAttackRange(act) && p.back ? ` · 반격 <b>${p.back}</b>` : '')}${dist > getAttackRange(act) ? ' <span class="text-rose-300/80">(사거리 밖)</span>' : ''}${p.guard ? `<br>🛡️ ${guardText(p)}${p.guard.hit ? ` (${guardName(p.guard.g)} ${p.gd} 피해)` : ''}` : ''}${p.assist.length ? `<br>🤝 협공 포함: ${assistText(p)}` : ''}</div>`;
       }
       const hp = Math.round(u.hp / u.maxHp * 100);
       openInfo(`<div class="flex items-center gap-2 pr-7 mb-1.5">${unitIcon(u.isMaster ? u.classId : u.defId, u.emoji, 46)}<div class="min-w-0 flex-1">
@@ -5417,7 +5498,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
         const target = t && getUnitAt(t.q, t.r);
         if (u && target && state.attackable.has(target.id)) {
           const r = forecast(u, target);
-          const ko = r.ko ? ' · KO!' : ` · 반격 ${r.back}`;
+          const ko = r.ko ? ' · KO!' : r.back ? ` · 반격 ${r.back}` : '';
           previewBadge.textContent = `예상 ${r.dmg} 피해 · ${r.angLabel} ${r.elemLabel}${ko}${r.guard ? ' · 🛡️ ' + guardText(r) : ''}${r.assist.length ? ' · 🤝 ' + assistText(r) : ''}`.trim();
           previewBadge.classList.remove('hidden');
         } else previewBadge.classList.add('hidden');
@@ -5452,7 +5533,8 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
     // 버튼 바인딩
     document.getElementById('openAssetsBtn').onclick = () => { renderAssetModal(); document.getElementById('assetModal').classList.remove('hidden'); };
     document.getElementById('closeAssetBtn').onclick = () => document.getElementById('assetModal').classList.add('hidden');
-    document.getElementById('endTurnBtn').onclick = endTurn;
+    document.getElementById('endTurnBtn').onclick = () => endTurn();
+    document.querySelectorAll('.stance-btn').forEach(b => { b.onclick = () => endTurn(b.dataset.stance); });
     const elementChart = document.getElementById('elementChart');
     document.getElementById('eventPill').onclick = () => {
       const v = state.event, e = v && EVENTS[v.id];
