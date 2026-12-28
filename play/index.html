@@ -64,6 +64,27 @@
     .stance-btn { width: 56px; border-radius: 12px; background: var(--c); border: 1px solid var(--b); color: #fff; font-size: 13px; font-weight: 900; line-height: 1.2; text-align: center; white-space: nowrap; box-shadow: 0 4px 10px rgba(0,0,0,.35); }
     .stance-btn small, #endTurnBtn small { display: block; font-size: 10px; font-weight: 700; opacity: .92; }
     .auto-end { background-image: linear-gradient(#fff7d6, #fff7d6); background-repeat: no-repeat; animation: autoEndFill linear both; }
+    /* MP 줄: 큰 숫자, 라운드마다 늘어나는 양, 지금 부를 수 있는 정령 */
+    #mpBar { display: flex; align-items: center; gap: 6px; height: 42px; padding: 0 8px; flex-shrink: 0; position: relative; z-index: 10; background: linear-gradient(180deg, #0b2a4a, #071a30); border-bottom: 1px solid rgba(125,211,252,.35); }
+    #mpBar.low { background: linear-gradient(180deg, #5b1220, #3b0a14); border-color: #fda4af; }
+    #mpInfo { display: flex; align-items: center; gap: 6px; height: 38px; min-width: 0; flex: none; text-align: left; }
+    #mpNum { font-size: 24px; line-height: 1; font-weight: 900; color: #e0f2fe; font-variant-numeric: tabular-nums; }
+    #mpNum small { font-size: 12px; color: #7dd3fc; margin-right: 4px; }
+    #mpInc { font-size: 13px; font-weight: 900; line-height: 1.15; color: #86efac; white-space: nowrap; } #mpInc small { display: block; font-size: 10px; font-weight: 700; color: #bae6fd; }
+    #mpInc.minus { color: #fcd34d; } .low #mpInc { color: #fecdd3; }
+    #mpNum.pop { animation: mpPop .5s ease-out; } @keyframes mpPop { 40% { transform: scale(1.35); color: #fff; } }
+    #mpBuy { display: flex; gap: 4px; margin-left: auto; min-width: 0; }
+    #mpBuy button { width: 34px; height: 37px; border-radius: 8px; border: 1px solid rgba(148,163,184,.35); background: rgba(2,6,23,.55); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; color: #cbd5e1; font-size: 11px; line-height: 13px; font-weight: 900; }
+    #mpBuy button > :first-child { opacity: .38; filter: grayscale(.8); height: 22px; display: grid; place-items: center; }
+    #mpBuy button.can { border-color: #7dd3fc; background: rgba(3,105,161,.6); color: #fff; } #mpBuy button.can > :first-child { opacity: 1; filter: none; }
+    .mp-fly { position: fixed; z-index: 45; pointer-events: none; font-size: 15px; font-weight: 900; color: #bae6fd; text-shadow: 0 0 8px #0ea5e9, 0 1px 2px #000; transition: transform .75s cubic-bezier(.5,-.2,.7,1), opacity .75s; white-space: nowrap; }
+    #mpPanel { position: absolute; top: 4px; left: 8px; width: 300px; max-width: 94%; z-index: 31; border-radius: 12px; border: 1px solid #7dd3fc; background: #020617; padding: 10px 12px; font-size: 14px; color: #f1f5f9; box-shadow: 0 10px 30px rgba(0,0,0,.6); text-align: left; }
+    #mpPanel.hidden { display: none; } #mpPanel div { display: flex; justify-content: space-between; padding: 2px 0; } #mpPanel .sum { border-top: 1px solid #334155; margin-top: 4px; padding-top: 6px; font-weight: 900; } #mpPanel p { font-size: 13px; line-height: 1.45; color: #cbd5e1; margin-top: 6px; }
+    #mpPanel .g { color: #86efac; font-weight: 900; } #mpPanel .b { color: #fda4af; font-weight: 900; }
+    /* 미니맵을 왼쪽에 둘 때: 카드들은 오른쪽으로 */
+    #minimapCanvas { touch-action: manipulation; }
+    .map-left #minimapWrap { right: auto; left: 8px; } .map-left #tutorialCard, .map-left #bark { left: 84px; right: 8px; }
+    .map-left #infoCard, .map-left #coachBar { left: auto; right: 8px; }
     #powerBar { position: relative; display: block; width: 100%; height: 20px; flex-shrink: 0; background: #b91c1c; overflow: hidden; z-index: 10; }
     #powerMine { position: absolute; left: 0; top: 0; bottom: 0; width: 50%; background: #0369a1; border-right: 3px solid #fff; transition: width .7s cubic-bezier(.2,.8,.3,1); }
     #powerBar i { position: absolute; left: 50%; top: 0; bottom: 0; width: 0; border-left: 1px dashed rgba(255,255,255,.55); }
@@ -296,6 +317,9 @@
       <div class="hidden sm:block text-amber-200 whitespace-nowrap" id="mapTraitBadge"></div>
     </div>
 
+    <!-- MP 줄 -->
+    <div id="mpBar"><button id="mpInfo" type="button" aria-label="MP 자세히 보기"><span id="mpNum"></span><span id="mpInc"></span></button><div id="mpBuy"></div></div>
+
     <!-- 세력 막대: 왼쪽(파랑)=나, 오른쪽(빨강)=적. 누르면 이유 -->
     <button id="powerBar" type="button" aria-label="지금 판세">
       <span id="powerMine"></span><i></i>
@@ -321,6 +345,7 @@
       <div id="skillBanner" class="absolute top-[56px] left-1/2 z-30 w-[290px] max-w-[88%] rounded-2xl border-2 bg-slate-950/95 px-3 py-2 flex items-center gap-2.5 pointer-events-none transition-opacity duration-300" style="opacity:0;transform:translate(-50%,0)"></div>
       <div id="eventBanner" class="absolute top-[56px] left-1/2 -translate-x-1/2 z-30 w-[290px] max-w-[88%] rounded-2xl border-2 border-amber-300/80 bg-slate-950/95 px-4 py-2.5 text-center pointer-events-none transition-opacity duration-500" style="opacity:0"></div>
       <div id="powerPanel" class="hidden"></div>
+      <div id="mpPanel" class="hidden"></div>
       <div id="goalPanel" class="hidden absolute top-[50px] left-2 z-20 w-[250px] rounded-xl border border-sky-400/50 bg-slate-950 px-3 py-1.5 text-[13px] leading-snug text-slate-100 shadow-xl"></div>
       <div id="coachBar" class="hidden absolute left-2 bottom-2 z-10 flex gap-1.5" style="width:min(330px,calc(100% - 92px))">
         <button id="coachTake" class="coach-btn game-btn" style="background:#075985;border-color:#bae6fd;flex:1.5"></button><button id="coachPause" class="coach-btn game-btn"></button><button id="coachSpeed" class="coach-btn game-btn"></button>
@@ -523,6 +548,7 @@
           <div class="set-row"><div><b>소리</b><small>효과음 켜기/끄기</small></div><button id="soundBtn" class="game-btn w-16 h-10 rounded-lg btn-wood text-lg">🔊</button></div>
           <label class="set-row"><div><b>소리 크기</b><small id="volText"></small></div><input id="volRange" type="range" min="10" max="100" step="5" class="w-40 h-10 accent-amber-400"></label>
           <div class="set-row"><div><b>자동 턴 종료</b><small>할 수 있는 행동이 없으면 차례를 넘김</small></div><button id="autoEndBtn" class="game-btn w-16 h-10 rounded-lg border text-[13px] font-black"></button></div>
+          <div class="set-row"><div><b>미니맵 위치</b><small>두 번 톡톡 누르면 맵이 돌아갑니다</small></div><button id="mapSideBtn" class="game-btn w-16 h-10 rounded-lg btn-wood text-[13px] font-black"></button></div>
           <div class="set-row"><div><b>튜토리얼</b><small>기본 조작을 5단계로 배우기</small></div><button id="startTutBtn" class="game-btn w-16 h-10 rounded-lg btn-gold text-[13px] font-black">시작</button></div>
           <div class="set-row"><div><b>인트로</b><small>이야기 다시 보기</small></div><button id="introBtn" class="game-btn w-16 h-10 rounded-lg btn-wood text-[13px] font-black">보기</button></div>
           <div class="set-row"><div><b>캠페인 처음부터</b><small id="resetText">깬 장, 별, 강화를 지우고 1장부터</small></div><button id="resetCampBtn" class="game-btn w-16 h-10 rounded-lg bg-rose-900 border border-rose-400/60 text-white text-[13px] font-black">초기화</button></div>
@@ -1053,7 +1079,7 @@
           { s: '빛의 목소리', t: '빛이 모이면 정령을 부를 수 있어. 정령들은 네 목소리를 잊지 않았으니까.' },
           { s: '나', t: '먼저 마정석부터. 하나씩 다시 켜 보자.' }],
         tasks: [{ who: '빛의 목소리', k: 'moved', n: 1, t: '첫걸음', d: '노란 화살표가 뜬 유닛의 차례입니다. 파란 칸을 눌러 이동하고 [턴 종료]를 누르세요. 주황색 칸은 적 바로 옆이라 들어서면 멈춥니다.', ok: '그래, 그렇게 한 걸음씩.' },
-          { who: '빛의 목소리', k: 'crystals', n: 1, t: '꺼진 빛 깨우기', d: '내 유닛을 마정석 위로 옮기세요. 밟은 마정석은 내 것이 되고, 라운드마다 MP를 더 줍니다.', ok: '그래, 그거야. 빛이 너를 기억하고 있어.' },
+          { who: '빛의 목소리', k: 'crystals', n: 1, t: '꺼진 빛 깨우기', d: '내 유닛을 마정석 위로 옮기세요. 밟은 마정석은 내 것이 되고, 라운드마다 MP를 2씩 줍니다. 위쪽 파란 MP 줄에서 확인하세요.', ok: '그래, 그거야. 빛이 너를 기억하고 있어.' },
           { who: '빛의 목소리', k: 'summons', n: 1, t: '정령 부르기', d: '내 캐릭터 차례에 [소환]을 누르고, 정령을 골라 초록 칸에 불러 보세요.', ok: '어서 와, 작은 정령. 오래 기다렸지.' },
           { who: '빛의 목소리', k: 'hits', n: 1, t: '벽 앞에서 물러서지 않기', d: '적이 사거리 안에 들어오면 눌러서 공격하세요. 옆이나 뒤에서 치면 피해가 더 커집니다.', ok: '괜찮아. 네 마음은 저 사람에게도 닿을 거야.' },
           { who: '빛의 목소리', k: 'skills', n: 1, t: '너만의 힘 떠올리기', d: '내 캐릭터 차례에 캐릭터를 누르면 메뉴가 나옵니다. 보라색 스킬을 써 보세요.', ok: '기억났구나. 그 힘은 원래 네 것이었어.' }],
@@ -2350,9 +2376,9 @@
         state.event = null;
       }
       if (!t || !t.isCrystal || t.owner === u.team || u.hp <= 0) return;
-      if (state.mark && !state.mark.act) state.mark.act = '마정석 차지'; t.owner = u.team;
+      if (state.mark && !state.mark.act) state.mark.act = '마정석 차지'; const lost = t.owner === 'player'; t.owner = u.team;
       skillFx('capture', t.q, t.r, u.team);
-      addFloat(t.q, t.r, '점령!', u.team === 'player' ? '#38bdf8' : '#f87171');
+      addFloat(t.q, t.r, u.team === 'player' ? '점령! 라운드마다 MP +2' : lost ? '빼앗김!' : '적이 점령', u.team === 'player' ? '#7dd3fc' : '#f87171', 0, u.team === 'player' ? 16 : 14);
       if (u.classId === 'thief') { u.hp = Math.min(u.maxHp, u.hp + 2); skillCtx.gainMp(u.team, 1); }
       if (boonOf(u.team, 'heal')) u.hp = Math.min(u.maxHp, u.hp + 3);
       if (u.team === 'player') { state.stats.crystals = Math.max(state.stats.crystals, countCrystals('player')); advanceTut(2); }
@@ -3254,6 +3280,7 @@
       }
       processCrystalsAndUpkeep('player');
       processCrystalsAndUpkeep('ai');
+      flyMp(state.surge ? 4 : 2);
       if (state.surge) { state.surge = false; state.event = null; }
       turnWind();
       for (const u of state.units) if (u.hp > 0) burnOnLava(u);
@@ -4765,8 +4792,52 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
         + Object.keys(POWER_W).map(k => `<div class="row"><span class="${cls(P.why[k])}">${show[k](P.me[k])}</span><span>${POWER_NAME[k]}</span><span>${show[k](P.foe[k])}</span></div>`).join('')
         + '<div style="font-size:11px;color:#94a3b8;margin-top:4px">왼쪽이 나, 오른쪽이 적. 자리싸움은 빠져 있어서 묘수로 뒤집을 수 있어요</div>';
     }
-    const togglePower = on => { document.getElementById('powerPanel').classList.toggle('hidden', !on); if (on) updatePower(); };
+    const togglePower = on => { if (on) document.getElementById('mpPanel').classList.add('hidden'); document.getElementById('powerPanel').classList.toggle('hidden', !on); if (on) updatePower(); };
 
+    // ---- MP 줄 ----
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const signed = v => (v < 0 ? `${v}` : `+${v}`);
+    let mpShown = null;
+    function updateMpBar() {
+      const mp = state.playerMp, inc = mpIncome('player'), low = state.starved.player || mp + inc < 0, num = document.getElementById('mpNum'), ie = document.getElementById('mpInc');
+      num.innerHTML = `<small>MP</small>${mp}`;
+      if (mpShown !== null && mp > mpShown) { num.classList.remove('pop'); void num.offsetWidth; num.classList.add('pop'); }
+      mpShown = mp;
+      ie.innerHTML = `${signed(inc)}<small>${low ? '곧 바닥!' : '라운드마다'}</small>`; ie.className = inc < 0 ? 'minus' : '';
+      document.getElementById('mpBar').classList.toggle('low', low);
+      const box = document.getElementById('mpBuy'), L = [...deckOf('player')].sort((a, b) => summonCost('player', a) - summonCost('player', b)).slice(0, 6);
+      const key = L.map(d => d.id + summonCost('player', d) + (mp >= summonCost('player', d))).join();
+      if (box.dataset.key !== key) { // 바뀔 때만 다시 그림
+        box.dataset.key = key;
+        box.innerHTML = L.map(d => { const c = summonCost('player', d); return `<button type="button" data-id="${d.id}" class="${mp >= c ? 'can' : ''}" aria-label="${d.name} 소환 비용 ${c}${mp >= c ? ', 부를 수 있음' : `, MP ${c - mp} 부족`}"><span>${unitIcon(d.id, d.emoji, 22)}</span>${c}</button>`; }).join('');
+        box.querySelectorAll('button').forEach(b => { b.onclick = () => { if (!state.gameOver && !state.coach) openSummonMenu(b.dataset.id); }; });
+      }
+      if (!document.getElementById('mpPanel').classList.contains('hidden')) renderMpPanel();
+    }
+    function renderMpPanel() {
+      const n = countCrystals('player'), per = state.surge ? 4 : 2, up = 3 + boonOf('player', 'income') + n * per - mpIncome('player'), inc = mpIncome('player'), next = Math.max(0, state.playerMp + inc);
+      document.getElementById('mpPanel').innerHTML = `<div><b>라운드마다 들어오는 MP</b></div>
+        <div><span>기본</span><span class="g">+${3 + boonOf('player', 'income')}</span></div>
+        <div><span>💎 내 마정석 ${n}개 × ${per}</span><span class="g">+${n * per}</span></div>
+        <div><span>소환수 유지비</span><span class="b">-${up}</span></div>
+        <div class="sum"><span>다음 라운드</span><span>${state.playerMp} → <span class="${inc < 0 ? 'b' : 'g'}">${next}</span></span></div>
+        <div><span>적의 MP</span><span>${state.aiMp} (${signed(mpIncome('ai'))})</span></div>
+        <p>${inc < 0 ? '나가는 MP가 더 많아요. 마정석을 더 차지하세요.' : 'MP로 정령을 부르고 스킬을 씁니다. 적의 마정석을 빼앗으면 내 수입은 늘고 적의 수입은 줄어요.'}</p>`;
+    }
+    const toggleMp = on => { document.getElementById('mpPanel').classList.toggle('hidden', !on); if (on) { togglePower(false); renderMpPanel(); } };
+    // 라운드가 바뀔 때: 내 마정석에서 MP가 날아와 쌓임
+    function flyMp(per) {
+      if (document.hidden || state.gameOver || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const to = document.getElementById('mpNum').getBoundingClientRect(), box = canvas.getBoundingClientRect();
+      if (!to.width) return;
+      state.tiles.filter(t => t.isCrystal && t.owner === 'player').slice(0, 8).forEach((t, i) => {
+        const p = hexToPixel(t.q, t.r, t.height), x = clamp(viewW / 2 + camera.x + p.x * camera.zoom, 10, viewW - 50) + box.left, y = clamp(viewH / 2 + camera.y + p.y * camera.zoom, 10, viewH - 20) + box.top;
+        const e = document.createElement('div'); e.className = 'mp-fly'; e.textContent = `💎 +${per}`; e.style.left = x + 'px'; e.style.top = y + 'px';
+        document.body.appendChild(e);
+        setTimeout(() => { e.style.transform = `translate(${to.left - x}px, ${to.top - y}px) scale(.6)`; e.style.opacity = .25; }, 250 + i * 70);
+        setTimeout(() => e.remove(), 1100 + i * 70);
+      });
+    }
     function updateHUD() {
       updatePower(); updateWindPill(); updateCoachBar();
       const pm = state.units.find(u => u.hp > 0 && u.team === 'player' && u.isMaster);
@@ -4777,9 +4848,9 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       const ep = document.getElementById('eventPill'), ev = state.event && EVENTS[state.event.id];
       ep.classList.toggle('hidden', !ev); if (ev) ep.textContent = `${ev.icon} ${ev.name}`;
       phaseBadge.className = `text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${state.currentTeam === 'player' ? 'bg-sky-600 text-white' : 'bg-red-600 text-white'}`;
-      const inc = mpIncome('player'), danger = state.playerMp + inc < 0;
-      const pTxt = `${state.starved.player ? '⚠️' : '🔵'} HP ${pm ? pm.hp : 0} · MP ${state.playerMp}(${inc < 0 ? inc : '+' + inc}) · 💎 ${pc}`;
-      [mobilePlayerStat, desktopPlayerStat].forEach(el => { el.style.color = state.starved.player || danger ? '#fda4af' : ''; el.title = '괄호: 다음 라운드에 늘거나 줄어드는 MP'; });
+      updateMpBar();
+      const pTxt = `❤️ ${pm ? pm.hp : 0} · 💎 ${pc}`;
+[mobilePlayerStat, desktopPlayerStat].forEach(el => { el.title = '내 캐릭터 체력 · 차지한 마정석 수'; });
       desktopPlayerStat.textContent = pTxt;
       desktopAiStat.textContent = `🔴 AI · 💎 ${ac}`;
       mobilePlayerStat.textContent = pTxt;
@@ -4901,7 +4972,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       const r = hexSize * camera.zoom, z = camera.zoom;
       const over = (l, t, w, h) => Math.max(0, Math.min(o.l + o.w, l + w) - Math.max(o.l, l)) * Math.max(0, Math.min(o.t + o.h, t + h) - Math.max(o.t, t)) / (w * h); // 가려지는 비율
       let c = o.off * 0.02 + over(x - r * 0.6, y - r * 1.3, r * 1.2, r * 2.2) * 40;
-      c += over(viewW - 82, viewH - 76, 82, 76) * 3; // 미니맵
+      c += over(settings.mapSide === 'left' ? 0 : viewW - 82, viewH - 76, 82, 76) * 3; // 미니맵
       for (const e of state.units) {
         if (e.hp <= 0 || e.id === u.id) continue;
         const p = unitCenter(e), q = over(viewW / 2 + camera.x + p.x * z - r * 0.5, viewH / 2 + camera.y + p.y * z - r * 0.9, r, r * 1.6);
@@ -5288,7 +5359,9 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       });
       document.getElementById('boonModal').classList.remove('hidden');
     }
+    const applyMapSide = () => document.body.classList.toggle('map-left', settings.mapSide === 'left');
     function renderSettings() {
+      document.getElementById('mapSideBtn').textContent = settings.mapSide === 'left' ? '왼쪽' : '오른쪽';
       document.getElementById('soundBtn').textContent = Sfx.on ? '🔊' : '🔇';
       document.getElementById('volRange').value = settings.volume;
       document.getElementById('volText').textContent = `${settings.volume}%`;
@@ -5647,7 +5720,11 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       setZoom(camera.zoom * (e.deltaY < 0 ? 1.1 : 0.9));
     }, { passive: false });
 
+    let miniTap = null; // 한 번: 그곳 보기 / 두 번 톡톡: 맵 돌리기
     miniCanvas.addEventListener('click', e => {
+      const now = performance.now();
+      if (miniTap && now - miniTap.at < 350) { camera.targetX = miniTap.x; camera.targetY = miniTap.y; miniTap = null; rotateView(1); return; }
+      miniTap = { at: now, x: camera.targetX, y: camera.targetY };
       const rect = miniCanvas.getBoundingClientRect();
       const B = state.bounds, scale = Math.min(miniCanvas.width / B.w, miniCanvas.height / B.h) * 0.94 / hexSize;
       const wx = ((e.clientX - rect.left) * (miniCanvas.width / rect.width) - miniCanvas.width / 2) / scale + B.cx * hexSize;
@@ -5725,6 +5802,8 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       resetLabel('초기화했어요. 캠페인 1장부터 시작하세요', '완료'); resetArm = setTimeout(back, 3000);
       resetDone = true; setTimeout(() => { resetDone = false; }, 3000);
     };
+    document.getElementById('mapSideBtn').onclick = () => { settings.mapSide = settings.mapSide === 'left' ? 'right' : 'left'; saveSettings(); applyMapSide(); renderSettings(); };
+    applyMapSide();
     document.getElementById('autoEndBtn').onclick = () => { settings.autoEnd = !settings.autoEnd; saveSettings(); renderSettings(); };
     document.getElementById('summonBtn').onclick = () => openSummonMenu();
     document.getElementById('unitInfoBtn').onclick = () => { const u = getUnitById(state.activeId); if (u) { state.menuId = null; updateHUD(); showUnitInfo(u); } };
@@ -5793,8 +5872,10 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
 
     document.getElementById('windPill').onclick = () => showBanner('🌬️', '돌풍', '하늘 속성(카이·리네아·하피·그리핀)은 큰 화살표 쪽 이동 비용이 0.4, 그 양옆은 0.7입니다. 작은 화살표는 다음 바람');
     document.getElementById('powerBar').onclick = () => togglePower(document.getElementById('powerPanel').classList.contains('hidden'));
+    document.getElementById('mpInfo').onclick = () => toggleMp(document.getElementById('mpPanel').classList.contains('hidden'));
+    document.getElementById('mpPanel').onclick = () => toggleMp(false);
     document.getElementById('powerPanel').onclick = () => togglePower(false);
-    canvas.addEventListener('pointerdown', () => togglePower(false));
+    canvas.addEventListener('pointerdown', () => { togglePower(false); toggleMp(false); });
     // 안전한 초기화
     function init() {
       try {
