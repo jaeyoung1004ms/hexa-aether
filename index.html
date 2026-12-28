@@ -52,6 +52,13 @@
     .game-btn:active:not(:disabled) { transform: scale(0.95); }
     /* 자동 턴 종료까지 남은 시간을 버튼이 차오르는 것으로 표시 */
     @keyframes autoEndFill { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+    #tutorialCard { right: 84px; max-width: 420px; }
+    #tutorialCard > div { background: rgba(10,15,32,.95); }
+    .barking #tutorialCard { opacity: 0; pointer-events: none; animation: none; }
+    #bark { right: 84px; max-width: 420px; display: flex; align-items: center; gap: 10px; padding: 7px 12px 7px 7px; border-radius: 14px; background: rgba(10,15,32,.95); border: 2px solid var(--c, #fcd34d); box-shadow: 0 8px 24px rgba(0,0,0,.5); transition: opacity .3s; }
+    #bark i { flex: none; width: 46px; height: 46px; border-radius: 10px; background: rgba(148,163,184,.22) center/cover; display: grid; place-items: center; font-style: normal; font-size: 24px; overflow: hidden; }
+    #bark b { display: block; font-size: 12px; font-weight: 900; color: var(--c, #fcd34d); }
+    #bark span { font-size: 14px; line-height: 1.35; font-weight: 600; color: #f8fafc; }
     .stance-btn { width: 56px; border-radius: 12px; background: var(--c); border: 1px solid var(--b); color: #fff; font-size: 13px; font-weight: 900; line-height: 1.2; text-align: center; white-space: nowrap; box-shadow: 0 4px 10px rgba(0,0,0,.35); }
     .stance-btn small, #endTurnBtn small { display: block; font-size: 10px; font-weight: 700; opacity: .92; }
     .auto-end { background-image: linear-gradient(#fff7d6, #fff7d6); background-repeat: no-repeat; animation: autoEndFill linear both; }
@@ -338,16 +345,16 @@
       </div>
 
       <!-- 5단계 인터랙티브 튜토리얼 카드 -->
-      <div id="tutorialCard" class="hidden absolute top-[104px] sm:top-11 left-2 right-2 sm:right-auto sm:max-w-[320px] z-20 fade-up">
-        <div class="panel-glass tut-pulse rounded-xl p-2.5 border border-amber-400/80">
+      <div id="tutorialCard" class="hidden absolute bottom-2 left-2 z-20 fade-up">
+        <div class="tut-pulse rounded-xl p-2.5 border border-amber-400/80">
           <div class="flex items-center justify-between gap-2 mb-1">
             <div class="flex items-center gap-1.5">
               <span id="tutBadge" class="bg-amber-500 text-slate-950 text-[10px] font-black px-1.5 py-0.5 rounded-full">1/5</span>
-              <span id="tutTitle" class="text-xs font-black text-amber-200">이동하기</span>
+              <span id="tutTitle" class="text-[14px] font-black text-amber-200">이동하기</span>
             </div>
             <button id="tutSkipBtn" class="game-btn text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600">건너뛰기</button>
           </div>
-          <p id="tutDesc" class="text-[11px] text-slate-200 leading-snug"></p>
+          <p id="tutDesc" class="text-[13px] text-slate-100 leading-snug"></p>
         </div>
       </div>
 
@@ -374,6 +381,9 @@
 
       <!-- 타일/유닛 정보 카드 -->
       <div id="infoCard" class="hidden absolute bottom-2 left-2 z-20 w-[262px] max-w-[calc(100%-96px)] sm:max-w-none sm:w-[300px] panel-glass border border-amber-400/50 rounded-xl p-2.5 text-[11px] leading-snug shadow-2xl"></div>
+
+      <!-- 전투 중 인물의 한마디(누르지 않아도 사라짐) -->
+      <div id="bark" class="absolute bottom-2 left-2 z-30 pointer-events-none" style="opacity:0"></div>
 
       <!-- 우측 하단 인터랙티브 미니맵 -->
       <div id="minimapWrap" class="absolute bottom-2 right-2 z-10 rounded-xl border border-amber-400/40 bg-slate-950/85 p-1 shadow-xl">
@@ -1027,66 +1037,202 @@
     const EDITION = 'full', VERSION = '1.0.0';
     const PART1 = EDITION === 'part1';
     const CAMPAIGN_STAGES = [
-      { id: 'stage_1', goals: [{ t: '마정석 3개를 동시에 차지하기', k: 'crystals', min: 3 }, { t: '정령을 2번 이상 소환하기', k: 'summons', min: 2 }], lesson: { t: '마정석이 곧 힘', tip: '라운드마다 MP가 기본 3, 가진 마정석 하나당 2씩 더 들어옵니다. 첫 차례부터 가까운 마정석을 밟아 두세요.', say: '먼저 마정석부터 차지하자. 빛이 모여야 정령도 부를 수 있어.' }, join: 'warlord', title: '1장. 사라지는 고향 섬', mapId: 'plains', bossId: 'warlord', reward: 40, size: 'S', shapes: ['corridor', 'bend'], foe: { lv: 0, hp: -10, mp: -3, units: 0 },
-        opening: [{ s: '내레이션', t: '부서진 대륙의 심장. 남은 마정석의 빛마저 흐려지기 시작했다.' }, { s: '가렌 (워로드)', t: '거기 멈춰라! 이 섬의 마정석은 단 한 칸도 내어주지 않는다!' }],
+      { id: 'stage_1', goals: [{ t: '마정석 3개를 동시에 차지하기', k: 'crystals', min: 3 }, { t: '정령을 2번 이상 소환하기', k: 'summons', min: 2 }], lesson: { t: '마정석이 곧 힘', tip: '라운드마다 MP가 기본 3, 가진 마정석 하나당 2씩 더 들어옵니다. 첫 차례부터 가까운 마정석을 밟아 두세요.' }, join: 'warlord', title: '1장. 사라지는 고향 섬', mapId: 'plains', bossId: 'warlord', reward: 40, size: 'S', shapes: ['corridor', 'bend'], foe: { lv: 0, hp: -10, mp: -3, units: 0 },
+        opening: [{ s: '내레이션', t: '대륙이 갈라진 지 열 번째 겨울. 가장 끝에 떠 있는 섬에서 마정석의 빛이 하나씩 꺼지고 있었다.' },
+          { s: '나', t: '어젯밤에는 우물가의 빛이 꺼졌어. 이대로면 이 섬도 가라앉고 말 거야.' },
+          { s: '빛의 목소리', t: '…들리니. 아직, 들리니.' },
+          { s: '나', t: '누구야? 마정석이… 말을 하고 있어?' },
+          { s: '빛의 목소리', t: '남은 빛을 모아 줘. 그리고 대륙의 심장으로 와 줘. 이번에는 늦기 전에.' },
+          { s: '내레이션', t: '처음 듣는 목소리인데, 이상하게도 그리웠다.' },
+          { s: '가렌 (워로드)', t: '거기 멈춰라! 이 섬의 마정석은 단 한 칸도 내어주지 않는다!' },
+          { s: '나', t: '빼앗으려는 게 아니야. 살리려는 거야!' }],
+        coach: [{ s: '빛의 목소리', t: '빛 위에 서면, 빛은 네 편이 된단다. 마정석을 밟아 봐.' },
+          { s: '빛의 목소리', t: '빛이 모이면 정령을 부를 수 있어. 정령들은 네 목소리를 잊지 않았으니까.' },
+          { s: '나', t: '먼저 마정석부터. 하나씩 다시 켜 보자.' }],
+        tasks: [{ who: '빛의 목소리', k: 'moved', n: 1, t: '첫걸음', d: '노란 화살표가 뜬 유닛의 차례입니다. 파란 칸을 눌러 이동하고 [턴 종료]를 누르세요. 주황색 칸은 적 바로 옆이라 들어서면 멈춥니다.', ok: '그래, 그렇게 한 걸음씩.' },
+          { who: '빛의 목소리', k: 'crystals', n: 1, t: '꺼진 빛 깨우기', d: '내 유닛을 마정석 위로 옮기세요. 밟은 마정석은 내 것이 되고, 라운드마다 MP를 더 줍니다.', ok: '그래, 그거야. 빛이 너를 기억하고 있어.' },
+          { who: '빛의 목소리', k: 'summons', n: 1, t: '정령 부르기', d: '내 캐릭터 차례에 [소환]을 누르고, 정령을 골라 초록 칸에 불러 보세요.', ok: '어서 와, 작은 정령. 오래 기다렸지.' },
+          { who: '빛의 목소리', k: 'hits', n: 1, t: '벽 앞에서 물러서지 않기', d: '적이 사거리 안에 들어오면 눌러서 공격하세요. 옆이나 뒤에서 치면 피해가 더 커집니다.', ok: '괜찮아. 네 마음은 저 사람에게도 닿을 거야.' },
+          { who: '빛의 목소리', k: 'skills', n: 1, t: '너만의 힘 떠올리기', d: '내 캐릭터 차례에 캐릭터를 누르면 메뉴가 나옵니다. 보라색 스킬을 써 보세요.', ok: '기억났구나. 그 힘은 원래 네 것이었어.' }],
+        half: { s: '가렌 (워로드)', t: '제법이군! 하지만 나는 벽이다. 벽은 먼저 무너지지 않아!' },
         clear: [{ s: '가렌 (워로드)', t: '…졌다. 사실 나도 봤다. 이 섬의 빛이 하루하루 꺼져 가는 걸.' },
-          { s: '가렌 (워로드)', t: '너 혼자 보내긴 불안하군. 위험하면 나를 불러라. 한 번은 반드시 밀어내 주지.' }] },
-      { id: 'stage_2', goals: [{ t: '골렘이나 노움이 대신 막게 하기', k: 'guarded', min: 1 }, { t: '마스터가 받는 피해 6 이하로 이기기', k: 'masterDmg', max: 6 }], lesson: { t: '호위 세우기', tip: '골렘과 노움은 바로 옆 소환사 대신 라운드마다 한 번 맞아 줍니다. 다리가 좁으니 단단한 정령을 소환사 앞에 세워 길도 함께 막으세요.', say: '저 골렘이 대신 맞아 주잖아! 우리 골렘도 내 옆에 세우자.' }, rule: 'guard', gift: ['golem'], ally: ['golem'], join: 'paladin', title: '2장. 은빛 강을 건너서', mapId: 'twin_bridges', bossId: 'paladin', reward: 60, size: 'M', shapes: ['hourglass', 'corridor', 'zigzag'], foe: { lv: 0.2, hp: -5, mp: -2, units: 0 },
-        opening: [{ s: '세라피나 (팔라딘)', t: '더 이상의 진출은 불허합니다. 빛이 닿는 한 물러서지 않겠습니다.' }],
-        clear: [{ s: '세라피나 (팔라딘)', t: '당신의 정령들에게서 파괴가 아닌 공명의 기운이 느껴집니다.' },
-          { s: '세라피나 (팔라딘)', t: '이 강은 이제 스스로 흐를 겁니다. 빛이 필요할 때 저를 부르세요.' }] },
-      { id: 'stage_3', goals: [{ t: '고지에서 사거리가 늘어난 유닛으로 2번 공격하기', k: 'perch', min: 2 }, { t: '적을 1번 떨어뜨리거나 부딪치기', k: 'bump', min: 1 }], lesson: { t: '높은 곳에서 쏘기', tip: '사거리 2 이상인 궁수와 마법 유닛은 높이 2 이상에서 사거리가 1 늘어납니다. 이 맵은 높이 차 1마다 피해도 15% 커집니다.', say: '위에서 쏘면 더 멀리 닿는구나. 닉스, 높은 자리를 먼저 잡자!' }, rule: 'perch', gift: ['nix'], join: 'ranger', title: '3장. 바람골의 첨탑', mapId: 'sky_spire', bossId: 'ranger', reward: 80, size: 'M', shapes: ['ring', 'wild', 'horseshoe'], foe: { lv: 0.4, hp: -1, mp: 0, units: 0 },
-        opening: [{ s: '리네아 (레인저)', t: '바람의 방향과 고저차… 그 모든 게 내 화살을 돕고 있어.' }],
-        clear: [{ s: '리네아 (레인저)', t: '정상까지 오르다니 인정할게. 여기서 보면 제단에 불길이 치솟고 있어.' },
+          { s: '나', t: '그런데 왜 혼자서 막고 있었어?' },
+          { s: '가렌 (워로드)', t: '십 년 전 대륙이 갈라지던 밤, 누군가 섬사람들을 미리 깨워 피신시켰다. 얼굴은 못 봤지만 그날 맹세했지. 다음에는 내가 지키겠다고.' },
+          { s: '빛의 목소리', t: '다음 빛은… 강 건너에.' },
+          { s: '가렌 (워로드)', t: '방금 그 목소리, 나만 들은 게 아니지? 좋다. 너 혼자 보내긴 불안하군.' },
+          { s: '가렌 (워로드)', t: '위험하면 나를 불러라. 한 번은 반드시 밀어내 주지.' }] },
+      { id: 'stage_2', goals: [{ t: '골렘이나 노움이 대신 막게 하기', k: 'guarded', min: 1 }, { t: '마스터가 받는 피해 6 이하로 이기기', k: 'masterDmg', max: 6 }], lesson: { t: '호위 세우기', tip: '골렘과 노움은 바로 옆 소환사 대신 라운드마다 한 번 맞아 줍니다. 다리가 좁으니 단단한 정령을 소환사 앞에 세워 길도 함께 막으세요.' }, rule: 'guard', gift: ['golem'], ally: ['golem'], join: 'paladin', title: '2장. 은빛 강을 건너서', mapId: 'twin_bridges', bossId: 'paladin', reward: 60, size: 'M', shapes: ['hourglass', 'corridor', 'zigzag'], foe: { lv: 0.2, hp: -5, mp: -2, units: 0 },
+        opening: [{ s: '내레이션', t: '섬과 섬을 잇던 은빛 강은 물길을 잃고 허공으로 쏟아지고 있었다. 남은 길은 좁은 다리뿐.' },
+          { s: '가렌 (워로드)', t: '다리 건너편에 불빛이 보이나? 섬을 잃은 사람들이 모여 사는 곳이다.' },
+          { s: '나', t: '저 너머에 꺼져 가는 마정석이 있어. 그 빛이 돌아오면 강도 다시 흐를 거야.' },
+          { s: '세라피나 (팔라딘)', t: '더 이상의 접근은 불허합니다. 제 뒤에는 더 잃을 것이 없는 사람들이 있습니다.' },
+          { s: '나', t: '우리는 빛을 되돌리러 왔어.' },
+          { s: '세라피나 (팔라딘)', t: '그렇게 말하며 빛을 훔쳐 간 자가 셋이었습니다. 이 방패 앞에서 증명하십시오.' }],
+        coach: [{ s: '가렌 (워로드)', t: '봤나? 골렘이 주인 대신 맞았다. 골렘과 노움은 바로 옆 소환사를 라운드마다 한 번 감싸 준다.' },
+          { s: '가렌 (워로드)', t: '다만 마법과 등 뒤 공격은 못 막는다. 벽에도 뒤통수는 있으니까.' },
+          { s: '나', t: '그럼 우리 골렘도 내 옆에 세우자. 좁은 다리니까 길도 함께 막을 수 있겠어.' }],
+        tasks: [{ who: '가렌 (워로드)', k: 'guarded', n: 1, t: '벽이 되어 주는 친구', ok: '하하, 듬직하지! 지켜 주는 녀석이 있으면 앞만 볼 수 있다.', rule: 'guard' },
+          { who: '가렌 (워로드)', k: 'guards', n: 1, t: '방패를 드는 법', d: '공격하지 않은 차례에 [방어]를 눌러 마쳐 보세요. 받는 피해가 60% 줄지만, 다음 차례가 늦게 옵니다.', ok: '그거다. 물러서는 게 아니라 버티는 거야.' }],
+        half: { s: '세라피나 (팔라딘)', t: '이상하군요. 당신의 정령들은… 두려워하지 않는군요.' },
+        clear: [{ s: '세라피나 (팔라딘)', t: '빛을 빼앗는 자의 정령은 떱니다. 당신의 정령들에게서는 공명의 기운이 느껴지는군요.' },
+          { s: '내레이션', t: '마정석이 깨어나자, 허공으로 쏟아지던 물이 다시 강이 되어 흘렀다.' },
+          { s: '세라피나 (팔라딘)', t: '사람들은 이제 스스로 강을 건널 수 있습니다. 제가 여기 서 있을 이유도 사라졌군요.' },
+          { s: '세라피나 (팔라딘)', t: '하나만 묻겠습니다. 전에… 우리가 만난 적이 있습니까?' },
+          { s: '나', t: '아니, 처음일 텐데. 왜?' },
+          { s: '세라피나 (팔라딘)', t: '아닙니다. 빛이 필요할 때 저를 부르세요.' }] },
+      { id: 'stage_3', goals: [{ t: '고지에서 사거리가 늘어난 유닛으로 2번 공격하기', k: 'perch', min: 2 }, { t: '적을 1번 떨어뜨리거나 부딪치기', k: 'bump', min: 1 }], lesson: { t: '높은 곳에서 쏘기', tip: '사거리 2 이상인 궁수와 마법 유닛은 높이 2 이상에서 사거리가 1 늘어납니다. 이 맵은 높이 차 1마다 피해도 15% 커집니다.' }, rule: 'perch', gift: ['nix'], join: 'ranger', title: '3장. 바람골의 첨탑', mapId: 'sky_spire', bossId: 'ranger', reward: 80, size: 'M', shapes: ['ring', 'wild', 'horseshoe'], foe: { lv: 0.4, hp: -1, mp: 0, units: 0 },
+        opening: [{ s: '내레이션', t: '바람골의 첨탑. 대륙이 하나였을 때, 탑지기들은 이곳의 등불로 길 잃은 배를 이끌었다.' },
+          { s: '가렌 (워로드)', t: '화살이 벌써 세 대째 발밑에 꽂혔다. 맞히지 않은 건 경고겠지.' },
+          { s: '리네아 (레인저)', t: '네 번째는 경고가 아니야. 돌아가.' },
+          { s: '세라피나 (팔라딘)', t: '꼭대기의 등불은 왜 껐습니까? 그 빛이 있어야 배들이 길을 찾습니다.' },
+          { s: '리네아 (레인저)', t: '등불을 켜면 다들 저쪽을 보게 돼. 심장이 있던 쪽을. …안 보는 게 나은 것도 있어.' }],
+        coach: [{ s: '세라피나 (팔라딘)', t: '저 자리를 보십시오. 높은 곳에서는 화살과 원거리 마법이 한 칸 더 멀리 닿습니다.' },
+          { s: '세라피나 (팔라딘)', t: '사거리가 2인 닉스라면 할 수 있습니다. 화살표가 뜬 높은 칸으로 보내세요.' },
+          { s: '나', t: '닉스, 저 위로 가 보자. 같은 높이에서 봐야 이야기도 할 수 있으니까.' }],
+        tasks: [{ who: '세라피나 (팔라딘)', k: 'perch', n: 1, t: '바람 위에 서기', ok: '훌륭합니다. 위에서 보니 저분이 무엇을 바라보는지 알겠군요.', rule: 'perch' },
+          { who: '세라피나 (팔라딘)', k: 'crystals', n: 3, t: '탑의 등불 켜기', d: '마정석 3개를 동시에 차지하세요. 등불이 늘수록 라운드마다 들어오는 MP도 늘어납니다.', ok: '…등불을 켰어? 그만둬. 눈부시잖아.', by: '리네아 (레인저)' }],
+        half: { s: '리네아 (레인저)', t: '여기까지 올라온 사람은… 그날 이후 네가 처음이야.' },
+        clear: [{ s: '리네아 (레인저)', t: '정상까지 오르다니. 인정할게.' },
+          { s: '나', t: '그날 여기서 뭘 본 거야?' },
+          { s: '리네아 (레인저)', t: '…말하고 싶지 않아. 아직은.' },
+          { s: '내레이션', t: '등불이 켜지자, 먼 하늘을 떠돌던 배들이 하나둘 뱃머리를 돌렸다.' },
+          { s: '리네아 (레인저)', t: '저기 봐. 제단에 불길이 치솟고 있어. 심장으로 가려면 저 길뿐이야.' },
           { s: '리네아 (레인저)', t: '같이 가자. 내 화살은 네가 닿지 못하는 곳까지 닿으니까.' }] },
-      { id: 'stage_4', goals: [{ t: '마법 한 번에 2명 이상 맞지 않고 이기기', k: 'novaMax', max: 1 }, { t: '소환수 4명 이상 살아서 이기기', k: 'alive', min: 4, end: true }], lesson: { t: '뭉치지 않기', tip: '발타자르의 마법은 한 지점과 주변 1칸을 한꺼번에 태우고, 호위도 뚫습니다. 정령끼리 2칸 이상 떨어뜨려 다가가세요.', say: '마법은 골렘도 못 막아 줘. 넓게 흩어져서 다가가자.' }, join: 'mage', title: '4장. 금기된 제단의 불꽃', mapId: 'crystal_altar', bossId: 'mage', reward: 100, size: 'L', shapes: ['isles', 'bend', 'ring'], foe: { lv: 0.55, hp: -3, mp: 0, units: 0 },
-        opening: [{ s: '발타자르 (메이지)', t: '원소의 균형 따윈 파괴할 때 가장 아름다운 법이다!' }],
-        clear: [{ s: '발타자르 (메이지)', t: '내 불꽃을 뚫고 오다니! 균형이라는 것도 제법 볼만하군.' },
+      { id: 'stage_4', goals: [{ t: '마법 한 번에 2명 이상 맞지 않고 이기기', k: 'novaMax', max: 1 }, { t: '소환수 4명 이상 살아서 이기기', k: 'alive', min: 4, end: true }], lesson: { t: '뭉치지 않기', tip: '발타자르의 마법은 한 지점과 주변 1칸을 한꺼번에 태우고, 호위도 뚫습니다. 정령끼리 2칸 이상 떨어뜨려 다가가세요.' }, join: 'mage', title: '4장. 금기된 제단의 불꽃', mapId: 'crystal_altar', bossId: 'mage', reward: 100, size: 'L', shapes: ['isles', 'bend', 'ring'], foe: { lv: 0.55, hp: -3, mp: 0, units: 0 },
+        opening: [{ s: '내레이션', t: '수정 제단. 심장의 힘을 기록하던 마법사들의 서고는 이제 불길 속에 잠겨 있었다.' },
+          { s: '리네아 (레인저)', t: '저 꼬마가 불을 지른 거야. 책을 태우고 있어.' },
+          { s: '발타자르 (메이지)', t: '꼬마라니! 이 몸은 이 제단에서 삼백 년을 보냈느니라.' },
+          { s: '나', t: '왜 책을 태우는 거야?' },
+          { s: '발타자르 (메이지)', t: '심장이 왜 부서졌는지, 어느 책에도 없더구나. 거짓말만 적힌 종이라면 따뜻하기라도 해야지.' },
+          { s: '발타자르 (메이지)', t: '그대도 답을 모르는 얼굴이군. 그럼 원소의 균형이 무너지는 꼴이나 구경하거라!' }],
+        coach: [{ s: '리네아 (레인저)', t: '저 불꽃은 한 지점과 주변 한 칸을 통째로 태워. 골렘이 막아도 소용없어.' },
+          { s: '리네아 (레인저)', t: '새 떼를 떠올려 봐. 매가 오면 흩어지잖아. 서로 붙지 말고 넓게 다가가.' },
+          { s: '나', t: '넓게 퍼지자. 모이는 건 이긴 다음에.' }],
+        tasks: [{ who: '리네아 (레인저)', k: 'spread', n: 1, t: '불길 앞의 새 떼', d: '내 유닛끼리 서로 붙지 않게(사이에 한 칸 이상) 떨어뜨린 채 라운드를 넘기세요.', ok: '좋아. 이러면 한꺼번에 태우기 어려워.' },
+          { who: '리네아 (레인저)', k: 'counters', n: 1, t: '불은 불로', d: '공격하지 않은 차례에 [반격]을 눌러 마쳐 보세요. 사거리 안에서 때린 적에게 1.5배로 되갚습니다.', ok: '오호, 때려 보라는 얼굴이로군. 재미있구나!', by: '발타자르 (메이지)' }],
+        half: { s: '발타자르 (메이지)', t: '불꽃 속을 걸어오다니… 이건 어느 책에도 없던 일이로다!' },
+        clear: [{ s: '발타자르 (메이지)', t: '크하하! 내 불꽃을 뚫고 오다니. 균형이라는 것도 제법 볼만하군.' },
+          { s: '내레이션', t: '불길이 잦아들자 타다 만 책 한 권이 남았다. 마지막 장은 누군가 찢어 간 뒤였다.' },
+          { s: '발타자르 (메이지)', t: '심장이 부서진 날의 기록이다. 찢은 자는 이 몸이 아니야. 그게 궁금해서 십 년을 뒤졌지.' },
+          { s: '리네아 (레인저)', t: '…그만 가자. 하늘이 이상해.' },
           { s: '발타자르 (메이지)', t: '서둘러라. 솔라리스가 낮과 밤을 통째로 멈추려 한다. …재미있겠군. 나도 가지.' }] },
-      { id: 'stage_5', goals: [{ t: '기둥을 2번 무너뜨리기', k: 'topple', min: 2 }, { t: '마정석 4개를 동시에 차지하기', k: 'crystals', min: 4 }], lesson: { t: '기둥 무너뜨리기', tip: '근접 유닛은 옆의 기둥을 반대쪽으로 쓰러뜨립니다. 2칸 안의 모두가 피해 6을 받고, 방어도 호위도 소용없습니다. 기둥 자리에는 길이 열립니다.', say: '기둥을 무기로 쓰다니! 근접 정령이라면 우리도 할 수 있어.' }, rule: 'topple', gift: ['gnome'], ally: ['gnome'], join: 'eclipse', title: '5장. 멈춰버린 황혼', mapId: 'eclipse_ruins', bossId: 'eclipse', reward: 150, size: 'L', shapes: ['zigzag', 'horseshoe', 'hourglass', 'isles'], foe: { lv: 0.5, hp: -3, mp: 0, units: 0 },
-        opening: [{ s: '솔라리스 (이클립스)', t: '낮도 밤도, 이 끔찍한 순환은 내가 끝내겠다. 일식이 시작된다.' }],
-        clear: [{ s: '솔라리스 (이클립스)', t: '순환은 결국 멈추지 않는구나. 그렇다면 네가 이어 가는 끝을 곁에서 지켜보겠다.' },
-          { s: '내레이션', t: '대륙의 심장이 다시 맑은 빛을 내며 조각난 대륙이 하나로 이어진다.' },
-          { s: '내레이션', t: '그러나 심장의 한가운데, 손톱만 한 조각 하나가 비어 있었다.' }] },
+      { id: 'stage_5', goals: [{ t: '기둥을 2번 무너뜨리기', k: 'topple', min: 2 }, { t: '마정석 4개를 동시에 차지하기', k: 'crystals', min: 4 }], lesson: { t: '기둥 무너뜨리기', tip: '근접 유닛은 옆의 기둥을 반대쪽으로 쓰러뜨립니다. 2칸 안의 모두가 피해 6을 받고, 방어도 호위도 소용없습니다. 기둥 자리에는 길이 열립니다.' }, rule: 'topple', gift: ['gnome'], ally: ['gnome'], join: 'eclipse', title: '5장. 멈춰버린 황혼', mapId: 'eclipse_ruins', bossId: 'eclipse', reward: 150, size: 'L', shapes: ['zigzag', 'horseshoe', 'hourglass', 'isles'], foe: { lv: 0.5, hp: -3, mp: 0, units: 0 },
+        opening: [{ s: '내레이션', t: '해도 달도 움직이지 않았다. 유적의 하늘은 저물지 않는 황혼에 붙잡혀 있었다.' },
+          { s: '세라피나 (팔라딘)', t: '저기가 심장이 있던 자리입니다. …비어 있군요.' },
+          { s: '솔라리스 (이클립스)', t: '왔구나, 빛을 모으는 아이. 모은 빛을 두고 돌아가라.' },
+          { s: '나', t: '이 빛이면 대륙을 다시 이을 수 있어!' },
+          { s: '솔라리스 (이클립스)', t: '이어서, 또 부서지면? 나는 그날 하루에 모든 것을 잃었다. 시간이 멈추면 더는 아무것도 잃지 않는다.' },
+          { s: '솔라리스 (이클립스)', t: '낮도 밤도, 이 끔찍한 순환은 내가 끝내겠다. 일식이 시작된다.' }],
+        coach: [{ s: '발타자르 (메이지)', t: '보았느냐? 노움이 기둥을 밀었다. 반대쪽 두 칸이 모두 깔리지. 방패도 호위도 소용없느니라.' },
+          { s: '발타자르 (메이지)', t: '저 기둥들이 황혼을 붙들고 있다. 근접 정령을 기둥 옆에 세우고, 기둥을 눌러 보거라.' },
+          { s: '나', t: '멈춘 시간을 무너뜨리는 거구나. 노움, 부탁해!' }],
+        tasks: [{ who: '발타자르 (메이지)', k: 'topple', n: 1, t: '멈춘 시간 무너뜨리기', ok: '크하하! 천 년 묵은 기둥이 한 방이로다. 길도 열렸구나.', rule: 'topple' },
+          { who: '발타자르 (메이지)', k: 'called', n: 1, t: '혼자가 아니야', d: '내 캐릭터 차례에 [동료 부르기]를 눌러, 여기까지 함께 온 동료를 불러 보세요.', ok: '잊지 마십시오. 이 싸움은 당신 혼자의 것이 아닙니다.', by: '세라피나 (팔라딘)' }],
+        half: { s: '솔라리스 (이클립스)', t: '어째서 멈추지 않지? 또 부서질 것을 알면서도…' },
+        clear: [{ s: '솔라리스 (이클립스)', t: '순환은 결국 멈추지 않는구나.' },
+          { s: '나', t: '부서지면 다시 이을게. 몇 번이든.' },
+          { s: '솔라리스 (이클립스)', t: '…그 말, 오래전에도 들은 적이 있다. 누구였는지는 떠오르지 않지만.' },
+          { s: '솔라리스 (이클립스)', t: '그렇다면 네가 이어 가는 끝을 곁에서 지켜보겠다.' },
+          { s: '내레이션', t: '멈췄던 해가 기울고 유적에 밤이 찾아왔다. 모은 빛이 심장의 자리로 흘러들자, 조각난 섬들이 서로를 향해 움직이기 시작했다.' },
+          { s: '빛의 목소리', t: '고마워. 그런데… 아직, 하나가 모자라.' },
+          { s: '내레이션', t: '심장의 한가운데, 손톱만 한 조각 하나가 비어 있었다. 누군가 먼저 다녀간 것이다.' }] },
       // ---- 2부 ----
       // 스테이지 추가 방법: 아래 형식으로 한 줄 더 넣으면 목록에 자동으로 나옴 (id는 겹치지 않게, 이미 쓴 id는 바꾸지 말 것)
-      { id: 'stage_6', goals: [{ t: '상성이 유리한 공격 4번 하기', k: 'good', min: 4 }, { t: '낮/밤에 강해진 정령으로 4번 공격하기', k: 'timed', min: 4 }], lesson: { t: '상성과 낮밤 읽기', tip: '상성이 유리하면 피해 +30%, 불리하면 -20%입니다. 낮에는 불과 하늘, 밤에는 물과 땅이 더 강해집니다. 소환 화면에서 유리한 정령을 고르세요.', say: '저쪽 속성을 보고, 지금 시간에 강한 정령으로 맞서자.' }, part: 2, join: 'thief', title: '6장. 도둑맞은 조각', mapId: 'canyon', bossId: 'thief', reward: 110, size: 'M', shapes: ['zigzag', 'horseshoe'], foe: { lv: 0.6, hp: 1, mp: 0, units: 0 },
-        opening: [{ s: '카이 (시프)', t: '이 조각 말이야? 주운 사람이 임자지. 억울하면 잡아 보든가!' }],
-        clear: [{ s: '카이 (시프)', t: '항복, 항복! 그런데 난 심부름꾼이야. 부탁한 녀석은 달이 없는 밤에만 나타나.' },
+      { id: 'stage_6', goals: [{ t: '상성이 유리한 공격 4번 하기', k: 'good', min: 4 }, { t: '낮/밤에 강해진 정령으로 4번 공격하기', k: 'timed', min: 4 }], lesson: { t: '상성과 낮밤 읽기', tip: '상성이 유리하면 피해 +30%, 불리하면 -20%입니다. 낮에는 불과 하늘, 밤에는 물과 땅이 더 강해집니다. 소환 화면에서 유리한 정령을 고르세요.' }, part: 2, join: 'thief', title: '6장. 도둑맞은 조각', mapId: 'canyon', bossId: 'thief', reward: 110, size: 'M', shapes: ['zigzag', 'horseshoe'], foe: { lv: 0.6, hp: 1, mp: 0, units: 0 },
+        opening: [{ s: '내레이션', t: '이어지다 만 대륙이 한쪽으로 기울고 있었다. 사라진 조각의 흔적은 붉은 협곡으로 향했다.' },
+          { s: '솔라리스 (이클립스)', t: '발자국은 하나다. 가볍고, 숨길 생각도 없군.' },
+          { s: '카이 (시프)', t: '이 조각 말이야? 주운 사람이 임자지. 억울하면 잡아 보든가!' },
+          { s: '가렌 (워로드)', t: '저 녀석, 지금 우리를 보고 웃었나?' }],
+        coach: [{ s: '솔라리스 (이클립스)', t: '낮에는 불과 하늘이, 밤에는 물과 땅이 강해진다. 순환을 미워하던 내가 가장 잘 아는 이치지.' },
+          { s: '솔라리스 (이클립스)', t: '상대의 속성도 보아라. 적 옆의 초록 화살표가 유리하다는 표시다.' },
+          { s: '나', t: '지금 시간에 강하고, 저쪽보다 유리한 정령. 그걸 고르면 되는구나.' }],
+        tasks: [{ who: '솔라리스 (이클립스)', k: 'timed', n: 1, t: '시간의 편에 서기', d: '낮에는 불·하늘, 밤에는 물·땅 정령으로 적을 공격해 보세요.', ok: '멈추지 않기에, 강해지는 때도 오는 법이지.' },
+          { who: '솔라리스 (이클립스)', k: 'good', n: 1, t: '꼬리 밟기', d: '초록 화살표가 뜬 적을 공격해 보세요. 상성이 유리하면 피해가 30% 커집니다.', ok: '아야! 그거 반칙 아냐?', by: '카이 (시프)' }],
+        half: { s: '카이 (시프)', t: '잠깐, 잠깐! 심부름값에 이런 건 안 들어 있었다고!' },
+        clear: [{ s: '카이 (시프)', t: '항복, 항복! 그런데 난 심부름꾼이야. 조각은 벌써 넘겼어.' },
+          { s: '나', t: '누구한테?' },
+          { s: '카이 (시프)', t: '달이 없는 밤에만 나타나는 녀석. 얼굴은… 음, 직접 보는 게 빠를걸.' },
           { s: '카이 (시프)', t: '돈도 못 받았는데 너희 쪽이 더 재밌어 보이네. 도망칠 일 생기면 날 불러!' }] },
-      { id: 'stage_7', goals: [{ t: '후면 공격 3번 성공하기', k: 'back', min: 3 }, { t: '등 뒤를 한 번도 맞지 않고 이기기', k: 'backTaken', max: 0 }], lesson: { t: '등 뒤 노리기', tip: '후면 공격은 피해가 30% 늘고, 녹스는 55%나 늘어납니다. 호위도 등 뒤에서 오는 공격은 못 막습니다. 행동 뒤 방향을 꼭 고르세요.', say: '등을 보이면 끝장이야. 차례를 마칠 때마다 어디를 볼지 정하자.' }, part: 2, join: 'assassin', title: '7장. 달 없는 밤의 추격', mapId: 'eclipse_ruins', bossId: 'assassin', reward: 120, size: 'M', shapes: ['wild', 'ring', 'bend'], foe: { lv: 0.6, hp: -2, mp: 0, units: 0 },
-        opening: [{ s: '녹스 (어쌔신)', t: '뒤를 조심하라는 말, 들어 본 적 있겠지.' }],
+      { id: 'stage_7', goals: [{ t: '후면 공격 3번 성공하기', k: 'back', min: 3 }, { t: '등 뒤를 한 번도 맞지 않고 이기기', k: 'backTaken', max: 0 }], lesson: { t: '등 뒤 노리기', tip: '후면 공격은 피해가 30% 늘고, 녹스는 55%나 늘어납니다. 호위도 등 뒤에서 오는 공격은 못 막습니다. 행동 뒤 방향을 꼭 고르세요.' }, part: 2, join: 'assassin', title: '7장. 달 없는 밤의 추격', mapId: 'eclipse_ruins', bossId: 'assassin', reward: 120, size: 'M', shapes: ['wild', 'ring', 'bend'], foe: { lv: 0.6, hp: -2, mp: 0, units: 0 },
+        opening: [{ s: '내레이션', t: '달이 없는 밤. 유적으로 돌아온 일행의 그림자가 하나 더 많았다.' },
+          { s: '카이 (시프)', t: '여기야. 그 녀석 심부름꾼 중에 진짜 무서운 건 내가 아니거든.' },
+          { s: '녹스 (어쌔신)', t: '뒤를 조심하라는 말, 들어 본 적 있겠지.' }],
+        coach: [{ s: '카이 (시프)', t: '도둑 생활 요령 하나 알려 줄게. 등은 절대 보여 주지 마. 뒤에서 맞으면 30%는 더 아파. 녹스한테는 훨씬 더.' },
+          { s: '카이 (시프)', t: '행동을 마치면 어디를 볼지 고르잖아? 거꾸로 저쪽 등이 보이면, 그땐 네 차례고.' },
+          { s: '나', t: '등을 맞대고 싸우자. 서로의 뒤를 봐 주는 거야.' }],
+        tasks: [{ who: '카이 (시프)', k: 'back', n: 1, t: '그림자의 뒤로', d: '적이 바라보는 반대쪽 칸으로 돌아가 공격하세요. [후면!]이 뜨면 성공입니다.', ok: '오, 소질 있는데? 도둑 해 볼 생각 없어?' }],
+        half: { s: '녹스 (어쌔신)', t: '…내 뒤를 밟은 자는 네가 처음이다.' },
         clear: [{ s: '녹스 (어쌔신)', t: '…조각은 이미 북쪽의 얼음 아래로 갔다. 내 의뢰인은 엘라와 똑같은 얼굴을 하고 있더군.' },
-          { s: '녹스 (어쌔신)', t: '나도 속았다. 이 빚은 내 손으로 갚지. 부르면 그림자에서 나가겠다.' }] },
-      { id: 'stage_8', goals: [{ t: '물 위의 닉스나 운디네로 3번 공격하기', k: 'afloat', min: 3 }, { t: '적을 2번 부딪치거나 떨어뜨리기', k: 'bump', min: 2 }], lesson: { t: '물에서 싸우기', tip: '닉스와 운디네는 물이나 얇은 얼음 위에서 공격 +2, 방어 +1을 받고 느려지지 않습니다. 이 맵은 벽이나 유닛에 부딪힐 때 피해도 4로 두 배입니다.', say: '물 위에서 힘이 솟는구나. 닉스, 물가를 떠나지 말고 싸우자.' }, part: 2, rule: 'afloat', gift: ['nix'], ally: ['nix'], shadow: true, title: '8장. 얼어붙은 의심', mapId: 'glacial_cave', bossId: 'paladin', reward: 130, size: 'M', shapes: ['hourglass', 'isles', 'corridor'], foe: { lv: 0.6, hp: -4, mp: 0, units: 0 },
-        opening: [{ s: '세라피나 (팔라딘)', t: '이 얼음 아래에… 제가 있군요.' },
+          { s: '가렌 (워로드)', t: '말도 안 되는 소리. 엘라는 줄곧 우리와 함께 있었다.' },
+          { s: '녹스 (어쌔신)', t: '그래서 나도 속았다는 걸 알았지. 이 빚은 내 손으로 갚는다. 부르면 그림자에서 나가겠다.' }] },
+      { id: 'stage_8', goals: [{ t: '물 위의 닉스나 운디네로 3번 공격하기', k: 'afloat', min: 3 }, { t: '적을 2번 부딪치거나 떨어뜨리기', k: 'bump', min: 2 }], lesson: { t: '물에서 싸우기', tip: '닉스와 운디네는 물이나 얇은 얼음 위에서 공격 +2, 방어 +1을 받고 느려지지 않습니다. 이 맵은 벽이나 유닛에 부딪힐 때 피해도 4로 두 배입니다.' }, part: 2, rule: 'afloat', gift: ['nix'], ally: ['nix'], shadow: true, title: '8장. 얼어붙은 의심', mapId: 'glacial_cave', bossId: 'paladin', reward: 130, size: 'M', shapes: ['hourglass', 'isles', 'corridor'], foe: { lv: 0.6, hp: -4, mp: 0, units: 0 },
+        opening: [{ s: '내레이션', t: '북쪽 끝의 얼어붙은 동굴. 얼음은 거울처럼 맑아, 들여다본 사람의 속까지 비췄다.' },
+          { s: '녹스 (어쌔신)', t: '조심해라. 여기 얼음은 한번 비친 것을 놓아주지 않는다.' },
+          { s: '세라피나 (팔라딘)', t: '이 얼음 아래에… 제가 있군요.' },
           { s: '그림자 세라피나', t: '지키겠다는 맹세로 너는 누구를 지켰지? 나는 네가 묻어 둔 의심이다.' }],
+        coach: [{ s: '녹스 (어쌔신)', t: '얼음이 얇은 곳은 물이다. 닉스와 운디네는 그 위에서 더 강해지고, 느려지지도 않는다.' },
+          { s: '세라피나 (팔라딘)', t: '부탁드립니다. 제가 저를 마주 볼 시간을 벌어 주십시오.' },
+          { s: '나', t: '닉스, 물 위로 가자. 세라피나, 우리가 옆에 있을게.' }],
+        tasks: [{ who: '녹스 (어쌔신)', k: 'afloat', n: 1, t: '얼음 아래 흐르는 것', ok: '물은 얼어붙어도 흐르기를 멈추지 않는군요. 저도 그래야겠지요.', by: '세라피나 (팔라딘)', rule: 'afloat' }],
+        half: { s: '그림자 세라피나', t: '너는 의심했어. 정말 모두 지킬 가치가 있느냐고!' },
         clear: [{ s: '세라피나 (팔라딘)', t: '의심도 저의 일부였습니다. 이제 숨기지 않겠습니다.' },
-          { s: '세라피나 (팔라딘)', t: '그리고 떠올랐어요. 심장이 부서지던 날, 빛은 바깥이 아니라 안쪽에서부터 꺼졌습니다.' }] },
-      { id: 'stage_9', goals: [{ t: '마나 고갈 없이 이기기', k: 'starved', max: 0 }, { t: '마정석 5개를 동시에 차지하기', k: 'crystals', min: 5 }], lesson: { t: '유지비 관리', tip: '소환수는 라운드마다 MP를 씁니다. 상단 MP 옆 괄호가 음수면 곧 마나가 고갈되니, 마정석 수에 맞춰 부르세요.', say: '무작정 많이 부르면 내가 먼저 지쳐. 감당할 만큼만 부르자.' }, part: 2, shadow: true, title: '9장. 벽 뒤에 숨은 마음', mapId: 'plains', bossId: 'warlord', reward: 140, size: 'L', shapes: ['bend', 'corridor', 'hourglass'], foe: { lv: 0.65, hp: -1, mp: 0, units: 0 },
-        opening: [{ s: '그림자 가렌', t: '지키는 건 이제 지겹다. 다 버리고 떠나고 싶었던 건 바로 너잖아.' },
+          { s: '내레이션', t: '얼음에 금이 가며, 갇혀 있던 기억 하나가 떠올랐다.' },
+          { s: '세라피나 (팔라딘)', t: '떠올랐어요. 심장이 부서지던 날, 빛은 바깥이 아니라 안쪽에서부터 꺼졌습니다.' }] },
+      { id: 'stage_9', goals: [{ t: '마나 고갈 없이 이기기', k: 'starved', max: 0 }, { t: '마정석 5개를 동시에 차지하기', k: 'crystals', min: 5 }], lesson: { t: '유지비 관리', tip: '소환수는 라운드마다 MP를 씁니다. 상단 MP 옆 괄호가 음수면 곧 마나가 고갈되니, 마정석 수에 맞춰 부르세요.' }, part: 2, shadow: true, title: '9장. 벽 뒤에 숨은 마음', mapId: 'plains', bossId: 'warlord', reward: 140, size: 'L', shapes: ['bend', 'corridor', 'hourglass'], foe: { lv: 0.65, hp: -1, mp: 0, units: 0 },
+        opening: [{ s: '내레이션', t: '조각의 빛을 따라가니 낯익은 섬이 나왔다. 모험이 시작된 곳. 그런데 성벽 뒤에서 누군가 웃고 있었다.' },
+          { s: '그림자 가렌', t: '지키는 건 이제 지겹다. 다 버리고 떠나고 싶었던 건 바로 너잖아.' },
           { s: '가렌 (워로드)', t: '…그래, 그런 날도 있었지. 그래도 나는 남았다. 비켜라!' }],
+        coach: [{ s: '세라피나 (팔라딘)', t: '서두르지 마십시오. 부른 정령은 라운드마다 마나를 씁니다. MP 옆 괄호가 음수면 곧 바닥납니다.' },
+          { s: '세라피나 (팔라딘)', t: '가렌도 그랬을 겁니다. 모두를 혼자 짊어지려다 지친 것이지요.' },
+          { s: '나', t: '감당할 만큼만 부르고, 빛을 늘리자. 무리하지 않는 것도 지키는 방법이니까.' }],
+        tasks: [{ who: '세라피나 (팔라딘)', k: 'crystals', n: 3, t: '짐을 나눌 빛', d: '마정석 3개를 동시에 차지해, 들어오는 MP부터 늘리세요.', ok: '좋습니다. 이제 함께 걸을 힘이 생겼습니다.' },
+          { who: '세라피나 (팔라딘)', k: 'surplus', n: 1, t: '지치지 않고 지키기', d: '소환수 3명 이상과 함께, MP 옆 괄호가 0 이상인 채로 라운드를 넘기세요.', ok: '그래. 처음부터 혼자 다 짊어질 필요는 없었어.', by: '가렌 (워로드)' }],
+        half: { s: '그림자 가렌', t: '왜 웃지? 너는 지쳤잖아! 지쳤다고 말해!' },
         clear: [{ s: '가렌 (워로드)', t: '하하, 속이 시원하군. 부끄러운 마음도 결국 내 것이었어.' },
-          { s: '가렌 (워로드)', t: '그날 밤이 생각났다. 심장이 부서지기 직전, 한 서머너가 섬 사람들을 먼저 피신시켰어. 부서질 걸 알고 있었던 거야.' }] },
-      { id: 'stage_10', goals: [{ t: '협공 2번 하기', k: 'assist', min: 2 }, { t: '마스터가 받는 피해 12 이하로 이기기', k: 'masterDmg', max: 12 }], lesson: { t: '함께 쏘기', tip: '소환사가 공격한 적이 닉스나 운디네의 사거리 안에 있으면 자동으로 함께 쏩니다. 정령마다 라운드에 한 번, 피해는 절반이고 호위도 뚫습니다.', say: '혼자 싸울 필요 없어. 운디네, 내가 노리는 적을 함께 쏴 줘!' }, part: 2, rule: 'assist', gift: ['undine'], ally: ['undine'], shadow: true, title: '10장. 폭풍의 눈', mapId: 'sky_spire', bossId: 'ranger', reward: 150, size: 'L', shapes: ['ring', 'isles', 'wild'], foe: { lv: 0.6, hp: 1, mp: 1, units: 0 },
-        opening: [{ s: '그림자 리네아', t: '그렇게 멀리 보는 눈으로 넌 뭘 했지? 다 보고도 입을 다물었잖아.' },
+          { s: '가렌 (워로드)', t: '그날 밤 우리를 깨운 사람이 떠올랐다. 곁에 정령들이 있었어. 서머너였다.' },
+          { s: '가렌 (워로드)', t: '심장이 부서지기 직전에 말이다. 부서질 걸 미리 알고 있었던 거야.' }] },
+      { id: 'stage_10', goals: [{ t: '협공 2번 하기', k: 'assist', min: 2 }, { t: '마스터가 받는 피해 12 이하로 이기기', k: 'masterDmg', max: 12 }], lesson: { t: '함께 쏘기', tip: '소환사가 공격한 적이 닉스나 운디네의 사거리 안에 있으면 자동으로 함께 쏩니다. 정령마다 라운드에 한 번, 피해는 절반이고 호위도 뚫습니다.' }, part: 2, rule: 'assist', gift: ['undine'], ally: ['undine'], shadow: true, title: '10장. 폭풍의 눈', mapId: 'sky_spire', bossId: 'ranger', reward: 150, size: 'L', shapes: ['ring', 'isles', 'wild'], foe: { lv: 0.6, hp: 1, mp: 1, units: 0 },
+        opening: [{ s: '내레이션', t: '폭풍이 첨탑을 통째로 삼켰다. 그날 다시 켠 등불만이 아직 꺼지지 않고 있었다.' },
+          { s: '그림자 리네아', t: '그렇게 멀리 보는 눈으로 넌 뭘 했지? 다 보고도 입을 다물었잖아.' },
           { s: '리네아 (레인저)', t: '맞아. 그날 나는 봤어. 무서워서 아무에게도 말하지 못했을 뿐이야.' }],
-        clear: [{ s: '리네아 (레인저)', t: '이제 말할게. 탑 위에서 대륙의 심장을 내리친 건 적이 아니었어.' },
-          { s: '리네아 (레인저)', t: '엘라의 것과 똑같은 지팡이였어.' }] },
-      { id: 'stage_11', goals: [{ t: '적 5명 쓰러뜨리기', k: 'kos', min: 5 }, { t: '반격 자세로 때린 적에게 되갚기', k: 'repaid', min: 1 }], lesson: { t: '한 명씩 확실히', tip: '주황색 칼 표시가 있는 적은 반격 자세라 때리면 되갚습니다. 방어 자세는 피해를 크게 줄이니 다른 적부터 노리세요. 적 머리 위 예상 피해를 보고, 협공과 기둥까지 더해 KO가 뜨는 적부터 끝내세요.', say: '여기저기 건드리지 말자. 한 명을 정해서 확실하게 쓰러뜨리는 거야.' }, part: 2, shadow: true, title: '11장. 타오르는 서고', mapId: 'crystal_altar', bossId: 'mage', reward: 170, size: 'L', shapes: ['ring', 'horseshoe', 'zigzag'], foe: { lv: 0.65, hp: 2, mp: 1, units: 0 },
-        opening: [{ s: '그림자 발타자르', t: '진실은 재로 남겨 두는 게 아름답지. 읽고 나면 너희는 그 아이를 버릴 테니까.' },
+        coach: [{ s: '가렌 (워로드)', t: '리네아를 혼자 두지 마라. 네가 공격한 적이 닉스나 운디네의 사거리 안에 있으면, 정령도 함께 쏜다.' },
+          { s: '가렌 (워로드)', t: '정령마다 라운드에 한 번, 피해는 절반이다. 대신 호위도 뚫지.' },
+          { s: '나', t: '혼자 싸울 필요 없어. 운디네, 내가 노리는 적을 함께 쏴 줘!' }],
+        tasks: [{ who: '가렌 (워로드)', k: 'assist', n: 1, t: '함께 쏘는 화살', ok: '…옆에서 같이 쏴 준다는 게, 이런 거구나.', by: '리네아 (레인저)', rule: 'assist' }],
+        half: { s: '그림자 리네아', t: '말하면 다들 널 탓할 거야. 왜 이제야 말하느냐고!' },
+        clear: [{ s: '리네아 (레인저)', t: '이제 말할게. 탑 위에서 봤어. 대륙의 심장을 깨뜨린 건 적이 아니었어.' },
+          { s: '리네아 (레인저)', t: '초록 두건에, 펼친 책. …엘라, 너와 똑같은 모습이었어.' },
+          { s: '리네아 (레인저)', t: '처음 만난 날부터 알고 있었어. 말하지 못해서 미안해.' },
+          { s: '가렌 (워로드)', t: '…북쪽으로 가기 전에, 제단부터 들르자. 답은 거기 있을 거다.' }] },
+      { id: 'stage_11', goals: [{ t: '적 5명 쓰러뜨리기', k: 'kos', min: 5 }, { t: '반격 자세로 때린 적에게 되갚기', k: 'repaid', min: 1 }], lesson: { t: '한 명씩 확실히', tip: '주황색 칼 표시가 있는 적은 반격 자세라 때리면 되갚습니다. 방어 자세는 피해를 크게 줄이니 다른 적부터 노리세요. 적 머리 위 예상 피해를 보고, 협공과 기둥까지 더해 KO가 뜨는 적부터 끝내세요.' }, part: 2, shadow: true, title: '11장. 타오르는 서고', mapId: 'crystal_altar', bossId: 'mage', reward: 170, size: 'L', shapes: ['ring', 'horseshoe', 'zigzag'], foe: { lv: 0.65, hp: 2, mp: 1, units: 0 },
+        opening: [{ s: '내레이션', t: '제단의 불이 다시 타올랐다. 그을린 책장 사이로, 찢겨 나간 마지막 장이 떠다니고 있었다.' },
+          { s: '그림자 발타자르', t: '진실은 재로 남겨 두는 게 아름답지. 읽고 나면 너희는 그 아이를 버릴 테니까.' },
           { s: '발타자르 (메이지)', t: '불태우는 건 내 취미지만, 남의 기록을 숨기는 건 취미가 아니야.' }],
-        clear: [{ s: '발타자르 (메이지)', t: '찾았다. 대륙의 심장을 부순 자는 적이 아니라, 심장을 지키던 서머너. 엘라, 바로 너였어.' },
-          { s: '발타자르 (메이지)', t: '심장이 폭주해 대륙이 통째로 사라질 참이었지. 그래서 조각내서 살린 거다. 그리고 그날의 기억과 두려움을 스스로 떼어 냈고.' },
-          { s: '발타자르 (메이지)', t: '북쪽에서 기다리는 건 바로 그 두려움이다. 혼자 가게 두지는 않겠어.' }] },
-      { id: 'stage_12', goals: [{ t: '호위·고지·기둥·물·협공 중 4가지를 한 번씩 쓰기', k: 'mastery', min: 4 }, { t: '마정석 6개를 동시에 차지하기', k: 'crystals', min: 6 }], lesson: { t: '배운 것 모두 쓰기', tip: '호위, 고지, 기둥, 물, 협공을 모두 살펴야 하는 넓은 전장입니다. 서두르지 말고 마정석을 늘리며, 맵에서 유리한 자리를 찾으세요.', say: '지금까지 배운 걸 전부 보여 줄게. 하나씩, 침착하게.' }, part: 2, shadow: true, only: 'summoner', calls: 3, title: '최종장. 거울 속의 서머너', mapId: 'glacial_cave', bossId: 'summoner', reward: 250, size: 'XL', shapes: ['hourglass', 'isles', 'zigzag'], foe: { lv: 0.6, hp: 4, mp: 0, units: 0 },
-        opening: [{ s: '그림자 엘라', t: '하나로 이어진 세계는 언젠가 다시 부서져. 그날처럼 또 무서워질 거야.' },
+        coach: [{ s: '녹스 (어쌔신)', t: '여럿을 건드리면 여럿에게 맞는다. 하나를 정하고, 끝내라.' },
+          { s: '녹스 (어쌔신)', t: '머리 위 배지를 봐라. 주황색 칼은 때리면 되갚고, 파란 방패는 잘 다치지 않는다. 예상 피해에 KO가 뜨는 적부터다.' },
+          { s: '나', t: '한 명을 정해서, 확실하게.' }],
+        tasks: [{ who: '녹스 (어쌔신)', k: 'kos', n: 1, t: '먼저 끝낼 하나', d: '한 적에게 공격을 모아 쓰러뜨리세요. 적을 누르기 전에 머리 위 예상 피해를 보세요.', ok: '깔끔하군. 다음도 그렇게.' }],
+        half: { s: '그림자 발타자르', t: '그만! 읽지 마라! 알고 나면 너희는 반드시 헤어진다!' },
+        clear: [{ s: '발타자르 (메이지)', t: '찾았다, 마지막 장. …대륙의 심장을 부순 자는, 심장을 지키던 서머너. 엘라, 바로 너였구나.' },
+          { s: '발타자르 (메이지)', t: '심장이 폭주해 대륙이 통째로 사라질 참이었다. 그래서 조각내서 살린 게야. 그리고 그날의 기억과 두려움을 스스로 떼어 냈지.' },
+          { s: '가렌 (워로드)', t: '잠깐. 그럼 그날 밤 우리를 깨운 것도 너였다는 거잖아.' },
+          { s: '가렌 (워로드)', t: '나는 이미 한 번, 네게 구해졌던 거다.' },
+          { s: '발타자르 (메이지)', t: '북쪽에서 기다리는 건 바로 그 두려움이다. 혼자 가게 두지는 않겠다.' }] },
+      { id: 'stage_12', goals: [{ t: '호위·고지·기둥·물·협공 중 4가지를 한 번씩 쓰기', k: 'mastery', min: 4 }, { t: '마정석 6개를 동시에 차지하기', k: 'crystals', min: 6 }], lesson: { t: '배운 것 모두 쓰기', tip: '호위, 고지, 기둥, 물, 협공을 모두 살펴야 하는 넓은 전장입니다. 서두르지 말고 마정석을 늘리며, 맵에서 유리한 자리를 찾으세요.' }, part: 2, shadow: true, only: 'summoner', calls: 3, title: '최종장. 거울 속의 서머너', mapId: 'glacial_cave', bossId: 'summoner', reward: 250, size: 'XL', shapes: ['hourglass', 'isles', 'zigzag'], foe: { lv: 0.6, hp: 4, mp: 0, units: 0 },
+        opening: [{ s: '내레이션', t: '동굴의 가장 깊은 곳. 얼음 거울 속에서, 엘라와 똑같은 얼굴이 천천히 고개를 들었다.' },
+          { s: '그림자 엘라', t: '하나로 이어진 세계는 언젠가 다시 부서져. 그날처럼 또 무서워질 거야.' },
           { s: '그림자 엘라', t: '그러니 전부 나에게 버리고 가. 늘 그랬잖아.' },
           { s: '나', t: '아니. 이번에는 혼자가 아니야.' },
-          { s: '가렌 (워로드)', t: '부르기만 해라. 여기 있는 모두가 네 한 수다.' },
-          { s: '내레이션', t: '이번 전투에서는 동료를 세 번 부를 수 있다. 라운드마다 한 번, 같은 동료는 한 번만 온다.' }],
+          { s: '가렌 (워로드)', t: '부르기만 해라. 여기 있는 모두가 네 한 수다.' }],
+        coach: [{ s: '내레이션', t: '이번 전투에서는 동료를 세 번 부를 수 있다. 라운드마다 한 번, 같은 동료는 한 번만 온다.' },
+          { s: '나', t: '여기까지 오면서 배운 걸 전부 보여 줄게. 하나씩, 침착하게.' }],
+        tasks: [{ who: '빛의 목소리', k: 'called', n: 1, t: '모두의 한 수', d: '[동료 부르기]로 함께 걸어온 동료를 불러 보세요.', ok: '들리니? 다들 네 이름을 부르고 있어.' },
+          { who: '빛의 목소리', k: 'mastery', n: 3, t: '함께 걸어온 길', d: '호위, 고지, 기둥, 물, 협공 가운데 3가지를 써 보세요. 모두 동료들이 가르쳐 준 것입니다.', ok: '너는 한 번도 혼자 걸어온 적이 없단다.' }],
+        half: { s: '그림자 엘라', t: '무섭지 않아? 어째서… 무섭지 않은 거야!' },
         clear: [{ s: '그림자 엘라', t: '부서져도… 다시 이을 수 있다는 거구나.' },
           { s: '나', t: '돌아와. 두려움도 내 것이었어.' },
+          { s: '빛의 목소리', t: '돌아왔구나. 이번에는, 모두와 함께.' },
+          { s: '나', t: '그 목소리… 처음부터 너였구나. 대륙의 심장.' },
           { s: '내레이션', t: '마지막 조각이 제자리를 찾았다. 대륙의 심장은 이제 한 사람이 아니라, 모두의 손으로 지켜진다.' }] }
     ];
 
@@ -1766,7 +1912,7 @@
       activeId: null, roundTimer: 0, stats: {},
       starved: { player: false, ai: false }, fx: [], freezeUntil: 0, freezeId: null, log: [], mark: null, calls: 0, called: [], ghost: null, coach: null,
       decks: { player: [], ai: [] }, boons: {}, event: null, nextEvent: 0, surge: false, hitter: null,
-      floatingTexts: [], animTime: 0, tutStep: 0,
+      floatingTexts: [], animTime: 0, tutStep: 0, tasks: [], taskN: 0, said: {},
       dlgQueue: [], dlgAfter: null, menuId: null, summonView: null
     };
 
@@ -2212,8 +2358,8 @@
 
     // 모든 피해는 여기로: 수호자의 방패(1회 생존)를 반격·충돌·추락에도 적용
     // ---- 전략 목표 기록 ----
-    const newStats = () => ({ crystals: 0, summons: 0, back: 0, backTaken: 0, good: 0, bad: 0, high: 0, timed: 0, bump: 0, fly: 0, kos: 0, countered: 0, repaid: 0, guards: 0, counters: 0, masterDmg: 0, novaMax: 0, starved: 0, guarded: 0, perch: 0, topple: 0, afloat: 0, assist: 0 });
-    const statValue = k => (k === 'mastery' ? ['guarded', 'perch', 'topple', 'afloat', 'assist'].filter(x => state.stats[x] > 0).length : k === 'rounds' ? state.turn : k === 'alive' ? state.units.filter(u => u.hp > 0 && u.team === 'player' && !u.isMaster).length : state.stats[k]);
+    const newStats = () => ({ crystals: 0, summons: 0, back: 0, backTaken: 0, good: 0, bad: 0, high: 0, timed: 0, bump: 0, fly: 0, kos: 0, countered: 0, repaid: 0, hits: 0, moved: 0, skills: 0, spread: 0, surplus: 0, guards: 0, counters: 0, masterDmg: 0, novaMax: 0, starved: 0, guarded: 0, perch: 0, topple: 0, afloat: 0, assist: 0 });
+    const statValue = k => (k === 'mastery' ? ['guarded', 'perch', 'topple', 'afloat', 'assist'].filter(x => state.stats[x] > 0).length : k === 'rounds' ? state.turn : k === 'called' ? state.called.length : k === 'alive' ? state.units.filter(u => u.hp > 0 && u.team === 'player' && !u.isMaster).length : state.stats[k]);
     // min=이만큼 하기, max=이 이하로 지키기(승리 시 판정), end=승리하는 순간의 값으로 판정
     const goalMet = g => (g.min !== undefined ? statValue(g.k) >= g.min : statValue(g.k) <= g.max);
     const stageGoals = () => (state.mode === 'campaign' && (CAMPAIGN_STAGES.find(x => x.id === state.stageId) || {}).goals) || [];
@@ -2222,6 +2368,7 @@
       if (from.team === 'wild' || to.team === 'wild') return;
       if (isCounter) { S[mine ? 'repaid' : 'countered']++; return; }
       if (!mine) { if (res.angLabel === '후면!') S.backTaken++; return; }
+      S.hits++;
       if (res.angLabel === '후면!') S.back++;
       if (res.elemLabel === '상성!') S.good++;
       if (res.elemLabel === '불리') S.bad++;
@@ -2263,7 +2410,7 @@
 
     function hurt(u, amt) {
       if (u.isMaster && u.team === 'player') state.stats.masterDmg += Math.min(u.hp, amt);
-      u.hp = Math.max(0, u.hp - amt); watchFlip();
+      u.hp = Math.max(0, u.hp - amt); watchFlip(); storyBeat(u);
       u.hitUntil = performance.now() + HIT_POSE_MS; // 움찔하는 자세(연출)
       const from = state.hitFrom && performance.now() - state.hitFrom.t < 600 ? state.hitFrom.x : null, vf = viewDir(u.facing);
       u.hitDir = from !== null && Math.abs(unitCenter(u).x - from) > 1 ? Math.sign(unitCenter(u).x - from) : (vf === 2 || vf === 3 || vf === 4 ? 1 : -1); // 밀려나는 쪽
@@ -2621,7 +2768,7 @@
       if (u.team === 'player') {
         state.reachable.clear(); state.hoverPath = [];
         updateAttackables(u);
-        advanceTut(1);
+        state.stats.moved++; advanceTut(1);
       }
       captureCrystal(u); burnOnLava(u);
       if (isAfloat(u, targetTile)) { teach('afloat'); addFloat(u.q, u.r, '💧 공격 +2 방어 +1', '#7dd3fc', 34, 14); }
@@ -2748,9 +2895,11 @@
       topple: ['무너뜨리기!', '근접 유닛은 옆의 기둥을 반대쪽으로 쓰러뜨립니다. 2칸 안의 모두가 피해 6, 방어도 호위도 소용없고 그 자리에 길이 열려요']
     };
     const teachGuard = gp => teach(gp.how);
+    // 1장에서 기본 조작을 배우는 동안에는 다른 설명과 자세 버튼을 숨겨 화면을 단순하게
+    const basics = () => !!state.tutStep || (state.stageId === 'stage_1' && state.mode === 'campaign' && state.tasks.length > 0);
     function teach(id) {
       const seen = settings.guardSeen || (settings.guardSeen = []);
-      if (state.tutStep || seen.includes(id)) return;
+      if (basics() || seen.includes(id)) return;
       seen.push(id); saveSettings();
       showBanner({ topple: '💥', assist: '🤝', perch: '🏹', afloat: '💧', call: '🤝', lava: '🔥', tide: '🌊', wind: '🌬️' }[id] || '🛡️', ...GUARD_LESSONS[id]);
     }
@@ -3139,7 +3288,7 @@
       document.getElementById('turnBanner').style.opacity = 0;
       showSkillBanner(u, sk);
       state.undo = null; noteAct(u, sk.name);
-      skillCtx.gainMp(u.team, -sk.mpCost); u.cooldowns[sk.id] = sk.cooldown; u.hasActed = true;
+      skillCtx.gainMp(u.team, -sk.mpCost); u.cooldowns[sk.id] = sk.cooldown; u.hasActed = true; if (u.team === 'player') state.stats.skills++;
       state.skillTargeting = null; state.attackable.clear();
       captureCrystal(u); // 그림자 도약으로 마정석에 착지한 경우
       if (u.team === 'player') { state.reachable = u.hasMoved ? new Map() : getReachable(u); updateStrike(u); advanceTut(5); }
@@ -3184,6 +3333,9 @@
     }
 
     function startRound() {
+      const mine = state.units.filter(u => u.hp > 0 && u.team === 'player'), pals = mine.filter(u => !u.isMaster).length; // 라운드를 넘기는 순간의 모습(이야기 과제)
+      if (pals && mine.every(u => mine.every(v => u === v || hexDist(u, v) >= 2))) state.stats.spread++;
+      if (pals >= 3 && mpIncome('player') >= 0) state.stats.surplus++;
       state.turn += 1;
       state.timeCounter -= 1;
       if (state.timeCounter <= 0) {
@@ -3254,6 +3406,32 @@
       b.innerHTML = `<div class="text-[17px] font-black text-amber-200">${icon} ${name}</div><div class="text-[13px] text-slate-100">${text}</div>`;
       b.style.opacity = 1; clearTimeout(state.eventTimer); state.eventTimer = setTimeout(() => { b.style.opacity = 0; }, 3200);
     }
+    // 전투를 멈추지 않는 한마디: 차례로 보여 주고 저절로 사라짐
+    const barks = { list: [], timer: 0 };
+    function bark(name, text) { barks.list.push([name, text, state.battleId]); if (!barks.timer) nextBark(); }
+    function hushBark() { clearTimeout(barks.timer); barks.timer = 0; barks.list = []; document.getElementById('bark').style.opacity = 0; document.body.classList.remove('barking'); }
+    function nextBark() {
+      barks.timer = 0;
+      const el = document.getElementById('bark');
+      let l; while ((l = barks.list.shift()) && (l[2] !== state.battleId || state.gameOver));
+      if (!l) { hushBark(); return; }
+      const who = speakerOf(l[0]), key = who && CLASS_TO_SPRITE_KEY[who.id];
+      el.style.setProperty('--c', who ? (who.shadow ? '#a78bfa' : MASTER_INFO[who.id].color) : '#fcd34d');
+      el.innerHTML = `<i${key ? ` style="background-image:url(./assets/portraits/${key}.webp?v=83940c);background-size:290%;background-position:50% 13%${who.shadow ? ';filter:grayscale(.7) brightness(.7)' : ''}"` : ''}>${key ? '' : '✨'}</i><div><b>${who ? who.name.split(' (')[0] : l[0]}</b><span>${l[1]}</span></div>`;
+      el.style.opacity = 1; document.body.classList.add('barking'); // 말하는 동안 과제 카드 자리를 빌림
+      barks.timer = setTimeout(() => { el.style.opacity = 0; if (!barks.list.length) document.body.classList.remove('barking'); barks.timer = setTimeout(nextBark, 350); }, 2600 + l[1].length * 55);
+    }
+    const LOW_SAY = { warlord: '위험하다! 나를 불러라. 밀어내 주지!', paladin: '제 빛을 부르세요. 아직 늦지 않았습니다.', ranger: '물러서. 그리고 나를 불러.', mage: '쯧, 무리했구나. 이 몸을 부르거라.', eclipse: '멈추지 마라. 나를 불러도 좋다.', thief: '도망칠 때는 내가 전문이지. 불러!', assassin: '…부르면 간다.' };
+    // 전투 중 이야기: 상대의 체력이 절반 아래로, 내 캐릭터가 위험할 때 한 번씩
+    function storyBeat(u) {
+      const st = state.mode === 'campaign' && !state.gameOver && u.isMaster && u.hp > 0 && CAMPAIGN_STAGES.find(x => x.id === state.stageId);
+      if (!st) return;
+      if (u.team === 'ai' && st.half && !state.said.half && u.hp <= u.maxHp / 2) { state.said.half = true; bark(st.half.s, st.half.t); }
+      if (u.team === 'player' && !state.said.low && u.hp <= u.maxHp * 0.4 && state.calls > 0) {
+        const pal = callable().find(id => LOW_SAY[id]); if (pal) { state.said.low = true; bark(callName(pal), LOW_SAY[pal]); }
+      }
+    }
+
     const wildTarget = u => state.units.filter(e => e.hp > 0 && e.team !== 'wild' && hexDist(u, e) <= 1).sort((a, b) => a.hp - b.hp)[0];
 
     function nextTurn() {
@@ -3838,7 +4016,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
     function updateStanceBar() {
       const u = getUnitById(state.activeId), bar = document.getElementById('stanceBar'), end = document.getElementById('endTurnBtn');
       const mine = !!u && u.team === 'player' && state.currentTeam === 'player' && !state.gameOver && !state.isBusy && !(state.coach && state.coach.manual !== u.id);
-      const show = mine && canStance(u) && !state.tutStep && !state.summonDefId && !state.skillTargeting;
+      const show = mine && canStance(u) && !basics() && !state.summonDefId && !state.skillTargeting;
       bar.classList.toggle('hidden', !show);
       end.innerHTML = '턴<br>종료' + (show ? `<small>${turnsUntil(u, endDelay(u))}명 뒤</small>` : '');
       if (!show) return;
@@ -3870,7 +4048,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
     }
     function armAutoEnd() {
       const u = getUnitById(state.activeId);
-      const ok = u && settings.autoEnd && autoEnd.heldFor !== u.id && !state.isBusy && !state.gameOver && !state.tutStep
+      const ok = u && settings.autoEnd && autoEnd.heldFor !== u.id && !state.isBusy && !state.gameOver && !basics()
         && !state.summonDefId && !state.skillTargeting && hubModal.classList.contains('hidden') && summonMenu.classList.contains('hidden') && document.getElementById('callMenu').classList.contains('hidden')
         && dialogueOverlay.classList.contains('hidden') && isTurnSpent(u) && !(canStance(u) && inReach(u)); // 맞을 수 있는 자리면 자세를 고르게 기다림
       if (!ok) { stopAutoEnd(); return; }
@@ -3926,7 +4104,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
 
     function startBattle({ mode, stageId = null, mapId = 'plains', size = 'M', shapeId = 'random', seed = Math.floor(Math.random() * 1e9), foe = FOE_LEVELS.normal, playerMasterId = 'summoner', aiMasterId = 'warlord', tutorial = false, deck = null, boons = null }) {
       state.lastBattle = { ...arguments[0] };
-      state.battleId += 1; state.undo = null; hideInfo(); state.hoverPath = []; state.dlgQueue = []; state.dlgAfter = null;
+      state.battleId += 1; state.undo = null; hideInfo(); state.hoverPath = []; state.dlgQueue = []; state.dlgAfter = null; hushBark();
       state.mode = mode; state.stageId = stageId; state.mapId = mapId; state.size = size; state.foe = foe;
       state.playerMasterId = playerMasterId; state.aiMasterId = aiMasterId;
       state.map.clear(); state.tiles = []; state.units = []; state.floatingTexts = [];
@@ -3944,10 +4122,11 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       state.aiMp = 10 + (foe.mp || 0);
       state.selectedId = null; state.reachable.clear(); state.attackable.clear();
       state.summonDefId = null; state.skillTargeting = null; state.facingUnitId = null;
-      state.tutStep = tutorial ? 1 : 0;
+      state.tutStep = tutorial && mode === 'free' ? 1 : 0; // 1장은 같은 내용을 이야기 과제로 배움
       const lessonSt = mode === 'campaign' ? CAMPAIGN_STAGES.find(x => x.id === stageId) : null;
       state.rules = lessonSt ? rulesFor(stageId) : null;
-      state.drill = lessonSt && lessonSt.rule && !meta.cleared.includes(stageId) ? lessonSt.rule : null;
+      state.tasks = lessonSt && lessonSt.tasks && !meta.cleared.includes(stageId) ? [...lessonSt.tasks] : []; state.taskN = state.tasks.length; state.said = {};
+      state.drill = (state.tasks.length && state.tasks[0].rule) || null;
 
       const keys = Object.keys(MAP_SHAPES);
       const pickFrom = Array.isArray(shapeId) ? shapeId : (MAP_SHAPES[shapeId] ? [shapeId] : keys);
@@ -4002,12 +4181,13 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
 
       if (mode === 'campaign' && stageId) {
         const st = CAMPAIGN_STAGES.find(s => s.id === stageId);
-        if (st && st.opening && state.drill) { // 처음 배우는 장: 대화 → 적의 시범 → 설명과 각오 → 전투
-          const bid = state.battleId, R = RULES[state.drill], alive = () => bid === state.battleId && !state.gameOver;
-          showDialogue(st.opening, () => { if (alive()) runDemo(state.drill || st.rule).then(() => { if (alive()) showDialogue([{ s: '내레이션', t: `${R.icon} ${R.name}: ${R.demo}` }, { s: '나', t: st.lesson.say }], () => { if (alive()) { focusOnTile(pm.q, pm.r); nextTurn(); } }); }); });
+        if (st && st.opening) { // 이야기 → (새 규칙이면 적의 시범) → 동료의 가르침 → 전투. 이미 깬 장은 이야기만
+          const bid = state.battleId, alive = () => bid === state.battleId && !state.gameOver, go = () => { if (alive()) { focusOnTile(pm.q, pm.r); nextTurn(); } };
+          if (!state.tasks.length) { showDialogue(st.opening, go); return; }
+          if (!st.rule) { showDialogue([...st.opening, ...st.coach], go); return; }
+          showDialogue(st.opening, () => { if (alive()) runDemo(st.rule).then(() => { if (alive()) showDialogue(st.coach, go); }); });
           return;
         }
-        if (st && st.opening) { showDialogue([...st.opening, ...(st.lesson ? [{ s: '나', t: st.lesson.say }] : [])], nextTurn); return; }
       }
       if (ELEMENTAL_MAPS.includes(mapId)) teach({ ember_crater: 'lava', tidal_marsh: 'tide', gale_ridge: 'wind' }[mapId]);
       nextTurn();
@@ -4733,22 +4913,36 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
         document.getElementById('tutBadge').textContent = `${state.tutStep}/5`;
         document.getElementById('tutTitle').textContent = ts.title;
         document.getElementById('tutDesc').textContent = ts.desc;
-      } else if (state.drill && !state.gameOver && state.activeId) {
-        const R = RULES[state.drill];
-        if (state.stats[R.k] > 0) {
-          state.drill = null; tutorialCard.classList.add('hidden'); Sfx.play('capture');
-          showBanner('🎓', `${R.name} 익혔다!`, '이제 어느 전투에서든 쓸 수 있어요');
-        } else {
-          tutorialCard.classList.remove('hidden');
-          document.getElementById('tutBadge').textContent = '실습';
-          document.getElementById('tutTitle').textContent = `${R.icon} ${R.name}`;
-          const pals = state.units.filter(isStudent), gift = (CAMPAIGN_STAGES.find(x => x.id === state.stageId) || {}).gift || [], gn = gift[0] && SUMMON_DEFS.find(d => d.id === gift[0]).name;
-          document.getElementById('tutDesc').textContent = !pals.length && gn ? `지금은 할 수 있는 유닛이 없어요. 내 소환사 차례에 [소환]에서 ${gn}${(gn.charCodeAt(gn.length - 1) - 44032) % 28 ? '을' : '를'} 불러 주세요.`
-            : R.drill + (pals.length && !pals.some(p => p.id === state.activeId) ? ' 노란 [실습] 표시가 있는 유닛의 차례에 할 수 있어요.' : '');
-        }
-      } else tutorialCard.classList.add('hidden');
+      } else if (state.tasks.length && !state.gameOver && state.activeId) updateTask();
+      else tutorialCard.classList.add('hidden');
 
       armAutoEnd();
+    }
+
+    // 이야기 과제: 그 장의 사건에 맞춰 하나씩 배우고, 해낼 때마다 동료가 한마디
+    function updateTask() {
+      const done = state.taskN - state.tasks.length, T = state.tasks[0], R = T.rule && RULES[T.rule], st = CAMPAIGN_STAGES.find(x => x.id === state.stageId);
+      const skip = T.k === 'called' && !state.called.length && !callable().length; // 부를 동료가 없으면 건너뜀
+      if (skip || statValue(T.k) >= T.n) {
+        state.tasks.shift(); state.drill = (state.tasks.length && state.tasks[0].rule) || null;
+        if (!skip) {
+          Sfx.play('capture'); bark(T.by || T.who, T.ok);
+          if (!state.tasks.length) showBanner('🎓', '이 장의 배움을 마쳤다!', `배운 것: ${st.lesson.t}`);
+          else showBanner('✅', T.t, `다음: ${state.tasks[0].t}`);
+        }
+        if (state.tasks.length) updateTask(); else tutorialCard.classList.add('hidden');
+        return;
+      }
+      tutorialCard.classList.remove('hidden');
+      document.getElementById('tutBadge').textContent = `${done + 1}/${state.taskN}`;
+      document.getElementById('tutTitle').textContent = `${R ? R.icon + ' ' : ''}${T.t}${T.n > 1 ? ` (${Math.min(T.n, statValue(T.k))}/${T.n})` : ''}`;
+      let d = T.d || R.drill;
+      if (R) {
+        const pals = state.units.filter(isStudent), gift = (st.gift || [])[0], gn = gift && SUMMON_DEFS.find(x => x.id === gift).name;
+        if (!pals.length && gn) d = `지금은 할 수 있는 유닛이 없어요. 내 캐릭터 차례에 [소환]에서 ${gn}${(gn.charCodeAt(gn.length - 1) - 44032) % 28 ? '을' : '를'} 불러 주세요.`;
+        else if (pals.length && !pals.some(p => p.id === state.activeId)) d += ' 노란 [실습] 표시가 있는 유닛의 차례에 할 수 있어요.';
+      }
+      document.getElementById('tutDesc').textContent = d;
     }
 
     // 지금 차례인 내 유닛(또는 소환하려는 정령) 기준의 상성: 1=유리, -1=불리, 0=보통
@@ -5233,6 +5427,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
     const INTRO = [
       { bg: 'plains', art: [], t: '하늘에 떠 있던 대륙 테세리아는\n하나의 심장으로 이어져 있었다.' },
       { bg: 'eclipse_ruins', art: ['portraits/solaris'], t: '대륙의 심장이 부서진 날.\n테세리아는 수많은 조각으로 갈라졌다.' },
+      { bg: 'glacial_cave', art: [], t: '누가, 왜 심장을 부쉈는지는\n아무도 알지 못했다.' },
       { bg: 'crystal_altar', art: ['sprites/gnome', 'sprites/undine', 'sprites/ifrit', 'sprites/griffin'], t: '남은 것은 희미한 마정석과\n땅, 물, 불, 하늘의 정령들.' },
       { bg: 'sky_spire', art: ['portraits/ella'], t: '정령을 부르는 자여.\n조각난 테세리아를 다시 이어라.' }
     ];
@@ -5655,7 +5850,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
         if (isTurnSpent(u)) endTurn();
       };
     });
-    document.getElementById('tutSkipBtn').onclick = () => { state.tutStep = 0; state.drill = null; updateHUD(); };
+    document.getElementById('tutSkipBtn').onclick = () => { state.tutStep = 0; state.drill = null; state.tasks = []; updateHUD(); };
     const nextLine = () => { state.dlgQueue.shift(); renderDlgLine(); };
     document.getElementById('dlgNextBtn').onclick = e => { e.stopPropagation(); nextLine(); };
     dialogueOverlay.onclick = nextLine; // 화면 아무 곳이나 탭해도 다음

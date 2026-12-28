@@ -29,7 +29,7 @@ try:
       # 동료 차례로 만들어 실습 화살표 확인
       g.evaluate("i=>{const g=__g,s=g.state;s.battleId++;const u=s.units.find(u=>u.team==='player'&&u.defId===g.CAMPAIGN_STAGES[i].gift[0]);s.isBusy=false;s.units.forEach(x=>x.oaTimer=30);u.oaTimer=0;s.menuId=null;g.nextTurn();g.updateHUD()}",i);g.wait_for_timeout(1500);shot()
       ck(sid,rule==g.evaluate("i=>__g.CAMPAIGN_STAGES[i].rule",i) and pal and g.is_visible('#tutorialCard'),[rule,'화살표',g.evaluate("__g.drill()")])
-      g.evaluate("()=>{const g=__g;g.state.stats[g.RULES[g.state.drill].k]=1;g.updateHUD()}");ck(' 완료',g.evaluate("__g.state.drill")is None and not g.is_visible('#tutorialCard'),g.inner_text('#eventBanner').split('\n')[0])
+      n0=g.evaluate("()=>{const g=__g,n=g.state.tasks.length;g.state.stats[g.RULES[g.state.drill].k]=1;g.updateHUD();return n}");ck(' 완료',g.evaluate("__g.state.drill")is None and g.evaluate("__g.state.tasks.length")==n0-1,g.inner_text('#eventBanner').split('\n')[0])
     g.evaluate("()=>{const g=__g;g.meta.cleared=['stage_1','stage_2'];g.meta.goals={stage_1:[0]};g.meta.boons={hp:1};g.meta.shards=77;g.state.gameOver=true;document.getElementById('hubModal').classList.remove('hidden');g.openPage('settings')}");g.wait_for_timeout(300)
     g.tap('#resetCampBtn');ck('초기화 확인 단계',g.evaluate("__g.meta.cleared.length")==2 and g.inner_text('#resetCampBtn')=='지우기');g.screenshot(path='rs.png');g.tap('#resetCampBtn')
     ck('초기화 실행',g.evaluate("(()=>{const m=JSON.parse(localStorage.getItem('hexa_aether_meta_v3'));return [m.cleared.length,Object.keys(m.goals).length,Object.keys(m.boons).length,m.shards].join()})()")=='0,0,0,77')

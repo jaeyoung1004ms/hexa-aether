@@ -10,7 +10,7 @@ r("const EDITION = 'full'","const EDITION = 'part1'")
 i=s.index("      // ---- 2부 ----");j=s.index("\n    ];",i);s=s[:i].rstrip().rstrip(',')+s[j:]
 s=re.sub(r"\n    if \('serviceWorker' in navigator\) \{.*?\n    \}\n","\n",s,count=1,flags=re.S)
 s=s.replace("new URLSearchParams(location.search).has('ai')","false")
-bad=[w for w in ("'stage_6'","그림자 가렌","그림자 엘라","바로 너였어","serviceWorker") if w in s];assert not bad,bad
+bad=[w for w in ("'stage_6'","그림자 가렌","그림자 엘라","바로 너였구나","그림자 리네아","serviceWorker") if w in s];assert not bad,bad
 if len(sys.argv)>1:
     D=sys.argv[1];shutil.rmtree(D,ignore_errors=True);os.makedirs(D)
     for d in('assets','icons'):shutil.copytree(f'{R}/{d}',f'{D}/{d}')
