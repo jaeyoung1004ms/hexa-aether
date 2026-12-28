@@ -59,6 +59,8 @@
     #bark i { flex: none; width: 46px; height: 46px; border-radius: 10px; background: rgba(148,163,184,.22) center/cover; display: grid; place-items: center; font-style: normal; font-size: 24px; overflow: hidden; }
     #bark b { display: block; font-size: 12px; font-weight: 900; color: var(--c, #fcd34d); }
     #bark span { font-size: 14px; line-height: 1.35; font-weight: 600; color: #f8fafc; }
+    .code-box { display: block; width: 100%; margin: 6px 0; padding: 8px 10px; border-radius: 8px; border: 1px solid #8a6a3a; background: #fffaf0; color: #2b1a0d; font: 16px/1.35 ui-monospace, Menlo, monospace; resize: none; word-break: break-all; }
+    #codeLoad:disabled { opacity: .45; }
     .stance-btn { width: 56px; border-radius: 12px; background: var(--c); border: 1px solid var(--b); color: #fff; font-size: 13px; font-weight: 900; line-height: 1.2; text-align: center; white-space: nowrap; box-shadow: 0 4px 10px rgba(0,0,0,.35); }
     .stance-btn small, #endTurnBtn small { display: block; font-size: 10px; font-weight: 700; opacity: .92; }
     .auto-end { background-image: linear-gradient(#fff7d6, #fff7d6); background-repeat: no-repeat; animation: autoEndFill linear both; }
@@ -552,6 +554,7 @@
           <div class="set-row"><div><b>인트로</b><small>이야기 다시 보기</small></div><button id="introBtn" class="game-btn w-16 h-10 rounded-lg btn-wood text-[13px] font-black">보기</button></div>
           <div class="set-row"><div><b>캠페인 처음부터</b><small id="resetText">깬 장, 별, 강화를 지우고 1장부터</small></div><button id="resetCampBtn" class="game-btn w-16 h-10 rounded-lg bg-rose-900 border border-rose-400/60 text-white text-[13px] font-black">초기화</button></div>
           <div class="set-row"><div><b>자동 저장</b><small>전투 중에 꺼도 메뉴에서 이어서 할 수 있어요</small></div></div>
+          <div class="set-row"><div><b>기록 옮기기</b><small>다른 기기로 옮기거나 따로 보관하기</small></div><button id="codeBtn" class="game-btn w-16 h-10 rounded-lg btn-gold text-[13px] font-black">열기</button></div>
           <div class="set-row"><div><b>버전</b><small id="verText"></small></div></div>
           <div id="assetRow" class="set-row"><div><b>그림 파일 상태</b><small>불러온 이미지 <span id="assetCountMini">0/67</span></small></div><button id="openAssetsBtn" class="game-btn w-16 h-10 rounded-lg btn-wood text-[13px] font-black">확인</button></div>
         </div>
@@ -611,6 +614,22 @@
 
   <!-- 동료 합류 -->
   <div id="joinModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4"></div>
+
+  <!-- 기록 옮기기 -->
+  <div id="codeModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="paper w-full max-w-sm rounded-xl p-4 fade-up" style="color:#3b2414">
+      <h2 class="text-[20px] font-black text-center">기록 옮기기</h2>
+      <p class="mt-3 text-[15px] font-black">1. 이 기기의 기록 코드</p>
+      <p id="codeMine" class="text-[13px]"></p>
+      <textarea id="codeOut" readonly rows="3" aria-label="이 기기의 기록 코드" class="code-box"></textarea>
+      <button id="codeCopy" class="game-btn btn-gold w-full h-11 rounded-lg text-[15px] font-black">코드 복사</button>
+      <p class="mt-4 text-[15px] font-black">2. 다른 기기의 코드 넣기</p>
+      <textarea id="codeIn" rows="3" placeholder="복사한 코드를 여기에 붙여 넣으세요" aria-label="다른 기기의 기록 코드" autocomplete="off" autocapitalize="off" spellcheck="false" class="code-box"></textarea>
+      <p id="codeMsg" role="status" class="text-[13px] font-bold min-h-[20px]"></p>
+      <button id="codeLoad" class="game-btn btn-wood w-full h-11 rounded-lg text-[15px] font-black" disabled>불러오기</button>
+      <button id="codeClose" class="game-btn w-full h-11 mt-2 text-[15px] font-black underline">닫기</button>
+    </div>
+  </div>
 
   <!-- 캠페인 강화 고르기 -->
   <div id="boonModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
@@ -5933,6 +5952,62 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
     document.getElementById('verText').textContent = `테세리아 ${PART1 ? '1부 ' : '개발용 전체판 '}${VERSION}`; document.getElementById('assetRow').classList.toggle('hidden', PART1);
     document.getElementById('volRange').oninput = e => { settings.volume = Number(e.target.value); saveSettings(); if (Sfx.out) Sfx.out.gain.value = settings.volume / 125; document.getElementById('volText').textContent = `${settings.volume}%`; };
     document.getElementById('volRange').onchange = () => Sfx.play('capture');
+    // ---- 기록 옮기기: 깬 장, 별, 강화, 조각, 상점 구매, 덱을 글자 코드로. 서버 없이 복사해 붙여 넣음 ----
+    const codeSum = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
+    function makeCode() {
+      const { run, ...m } = meta, d = JSON.stringify({ m, s: { decks: settings.decks, master: settings.master, guardSeen: settings.guardSeen || [] } });
+      const b = btoa(String.fromCharCode(...new TextEncoder().encode(d))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      return `TS1.${b}.${codeSum(b)}`;
+    }
+    // 붙여 넣은 글에서 코드를 찾아 읽음. 아는 값만 골라 담으므로 잘못된 코드로 기록이 망가지지 않음
+    function readCode(text) {
+      const x = /TS1\.([\w-]+)\.([0-9a-z]+)/.exec(String(text).replace(/\s+/g, ''));
+      if (!x || codeSum(x[1]) !== x[2]) return null;
+      try {
+        const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(x[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))), m = d.m || {}, s = d.s || {};
+        const int = (v, max) => Math.max(0, Math.min(max, Math.floor(Number(v)) || 0)), list = v => (Array.isArray(v) ? v : []), obj = v => (v && typeof v === 'object' ? v : {});
+        const ids = CAMPAIGN_STAGES.map(q => q.id), out = structuredClone(META_DEFAULT);
+        out.shards = int(m.shards, 999999); out.bestRun = int(m.bestRun, 9999);
+        out.cleared = ids.filter(i => list(m.cleared).includes(i));
+        for (const i of ids) { const g = [0, 1].filter(n => list(obj(m.goals)[i]).includes(n)); if (g.length) out.goals[i] = g; }
+        for (const b of BOONS) { const n = int(obj(m.boons)[b.id], b.max); if (n) out.boons[b.id] = n; }
+        const offer = list(m.boonOffer).filter(i => BOONS.some(b => b.id === i)); out.boonOffer = offer.length ? offer : null;
+        for (const k in out.master) out.master[k] = int(obj(m.master)[k], 20);
+        for (const k in out.elements) out.elements[k] = int(obj(m.elements)[k], 20);
+        out.relics = RELICS.map(q => q.id).filter(i => list(m.relics).includes(i)); out.equippedRelic = out.relics.includes(m.equippedRelic) ? m.equippedRelic : null;
+        const decks = {};
+        for (const c of MASTER_CLASSES) { const L = [...new Set(list(obj(s.decks)[c.id]))].filter(i => SUMMON_DEFS.some(q => q.id === i)); if (L.length === DECK_SIZE) decks[c.id] = L; }
+        return { meta: out, settings: { decks, master: MASTER_CLASSES.some(c => c.id === s.master) ? s.master : null, guardSeen: list(s.guardSeen).filter(i => typeof i === 'string').slice(0, 60) } };
+      } catch { return null; }
+    }
+    const recordText = m => `깬 장 ${m.cleared.length} · 별 ${Object.values(m.goals).reduce((n, g) => n + g.length, 0) + m.cleared.length} · 조각 ${m.shards}`;
+    let codeGot = null, codeArm = false;
+    const codeModal = document.getElementById('codeModal'), codeIn = document.getElementById('codeIn'), codeMsg = document.getElementById('codeMsg'), codeLoad = document.getElementById('codeLoad');
+    function checkCode() {
+      codeGot = codeIn.value.trim() ? readCode(codeIn.value) : null; codeArm = false;
+      codeLoad.disabled = !codeGot; codeLoad.textContent = '불러오기';
+      codeMsg.style.color = codeGot ? '#166534' : '#9f1239';
+      codeMsg.textContent = !codeIn.value.trim() ? '' : codeGot ? `찾은 기록: ${recordText(codeGot.meta)}` : '코드가 맞지 않아요. 처음부터 끝까지 다시 복사해 주세요';
+    }
+    document.getElementById('codeBtn').onclick = () => {
+      document.getElementById('codeOut').value = makeCode(); document.getElementById('codeMine').textContent = recordText(meta);
+      document.getElementById('codeCopy').textContent = '코드 복사'; codeIn.value = ''; checkCode(); codeModal.classList.remove('hidden');
+    };
+    document.getElementById('codeClose').onclick = () => codeModal.classList.add('hidden');
+    document.getElementById('codeCopy').onclick = async () => {
+      const box = document.getElementById('codeOut'); let ok = false;
+      try { await navigator.clipboard.writeText(box.value); ok = true; } catch { box.focus(); box.setSelectionRange(0, box.value.length); try { ok = document.execCommand('copy'); } catch {} }
+      document.getElementById('codeCopy').textContent = ok ? '복사했어요. 메모나 메신저에 붙여 넣으세요' : '위 코드를 길게 눌러 복사해 주세요';
+    };
+    codeIn.oninput = checkCode;
+    codeLoad.onclick = () => {
+      if (!codeGot) return;
+      if (!codeArm) { codeArm = true; codeLoad.textContent = '한 번 더 누르면 바꿉니다'; codeMsg.style.color = '#9f1239'; codeMsg.textContent = `지금 기록(${recordText(meta)})은 사라져요`; return; }
+      codeLoad.disabled = true; meta = codeGot.meta; saveMeta(); Object.assign(settings, codeGot.settings); saveSettings();
+      state.gameOver = true; clearSave(); // 하던 전투는 옛 기록의 것이므로 지움
+      codeMsg.style.color = '#166534'; codeMsg.textContent = '불러왔어요. 게임을 다시 엽니다'; setTimeout(() => location.reload(), 900);
+    };
+
     // 캠페인 초기화: 실수로 지우지 않게 4초 안에 한 번 더 눌러야 실행. 마정석 조각과 상점 구매는 그대로
     let resetArm = 0, resetDone = false;
     const resetLabel = (text, btn) => { document.getElementById('resetText').textContent = text; document.getElementById('resetCampBtn').textContent = btn; };
@@ -6041,6 +6116,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
     const isOpen = id => !document.getElementById(id).classList.contains('hidden');
     function appBack() {
       if (isOpen('assetModal')) { document.getElementById('closeAssetBtn').click(); return false; }
+      if (isOpen('codeModal')) { codeModal.classList.add('hidden'); return false; }
       if (isOpen('resultModal') || isOpen('joinModal') || isOpen('boonModal') || isOpen('dialogueOverlay')) return false; // 고르거나 읽어야 넘어가는 창
       if (!hubModal.classList.contains('hidden')) {
         if (page === 'intro') { document.getElementById('introSkip').click(); return false; }
