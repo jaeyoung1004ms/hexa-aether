@@ -87,6 +87,7 @@
     #powerMine { position: absolute; left: 0; top: 0; bottom: 0; width: 50%; background: #0369a1; border-right: 3px solid #fff; transition: width .7s cubic-bezier(.2,.8,.3,1); }
     #powerBar i { position: absolute; left: 50%; top: 0; bottom: 0; width: 0; border-left: 1px dashed rgba(255,255,255,.55); }
     #powerBar b { position: absolute; top: 0; line-height: 20px; font-size: 12px; font-weight: 900; color: #fff; text-shadow: 0 1px 2px #000; }
+    #powerBar small { font-size: 12px; margin: 0 9px; }
     #powerL { left: 8px; } #powerR { right: 8px; }
     #powerPanel { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); width: 290px; max-width: 94%; z-index: 30; border-radius: 12px; border: 1px solid #7dd3fc; background: #020617; padding: 10px 12px; font-size: 13px; color: #f1f5f9; box-shadow: 0 8px 24px rgba(0,0,0,.6); }
     #powerPanel.hidden { display: none; }
@@ -289,28 +290,28 @@
 
     <!-- 1. 상단 상태 바 -->
     <header class="panel-glass border-b px-2.5 py-1.5 sm:px-4 sm:py-2 flex items-center justify-between gap-1.5 shrink-0 z-20">
-      <div class="flex items-center gap-1.5 min-w-0">
+      <div class="flex items-center gap-1 shrink-0">
         <span id="turnText" class="text-[11px] sm:text-xs font-black text-amber-300 bg-slate-800/90 px-2 py-0.5 rounded-lg border border-amber-400/30 whitespace-nowrap">턴 1</span>
         <span id="timeBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-400 text-amber-950 whitespace-nowrap">☀️ 낮(3)</span>
-        <span id="phaseBadge" class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-600 text-white whitespace-nowrap">내 턴</span>
+        <span id="phaseBadge" class="hidden sm:inline text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-600 text-white whitespace-nowrap">내 턴</span>
       </div>
 
+      <div id="oaTimeline" class="flex items-center gap-1 overflow-x-auto no-scrollbar min-w-0 flex-1"></div>
       <div class="hidden md:flex items-center gap-2 text-xs font-bold">
         <span class="bg-blue-950/90 border border-blue-500/40 px-2 py-0.5 rounded-lg text-blue-200" id="desktopPlayerStat">🔵 HP 20 · MP 10 · 💎 1</span>
         <span class="bg-red-950/90 border border-red-500/40 px-2 py-0.5 rounded-lg text-red-200" id="desktopAiStat">🔴 AI · 💎 1</span>
       </div>
 
       <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-        <button id="rotateBtn" class="game-btn bg-slate-800 text-sky-200 text-[11px] font-bold px-2 py-1 rounded-lg border border-sky-400/30 whitespace-nowrap" title="맵 돌리기 (60도씩, 키보드 Q/E)">⟳ 회전</button>
+        <button id="rotateBtn" class="hidden sm:block game-btn bg-slate-800 text-sky-200 text-[11px] font-bold px-2 py-1 rounded-lg border border-sky-400/30 whitespace-nowrap" title="맵 돌리기 (60도씩, 키보드 Q/E)">⟳ 회전</button>
         <button id="resetCamBtn" class="game-btn bg-slate-800 text-amber-200 text-[11px] font-bold px-2 py-1 rounded-lg border border-amber-400/30" title="내 마스터 보기 / 한 번 더: 맵 전체 보기">🎯</button>
         <button id="openHubBtn" class="game-btn bg-slate-700 text-slate-100 text-[11px] sm:text-xs font-bold px-2 py-1 rounded-lg border border-slate-500">메뉴</button>
       </div>
     </header>
 
     <!-- 모바일 2줄 요약 바 + OA 턴 큐 타임라인 -->
-    <div class="panel-glass border-b px-2.5 py-1 flex items-center justify-between gap-2 text-[10px] sm:text-[11px] font-bold shrink-0 z-10">
+    <div class="panel-glass border-b px-2.5 py-1 hidden sm:flex items-center justify-between gap-2 text-[10px] sm:text-[11px] font-bold shrink-0 z-10">
       <div class="md:hidden text-blue-300 whitespace-nowrap" id="mobilePlayerStat">🔵 HP 20 · MP 10 · 💎 1</div>
-      <div id="oaTimeline" class="flex items-center gap-1 overflow-x-auto no-scrollbar min-w-0 flex-1"></div>
       <div class="md:hidden text-amber-300 whitespace-nowrap" id="mobileShardStat">✨ 0</div>
       <div class="hidden sm:block text-amber-200 whitespace-nowrap" id="mapTraitBadge"></div>
     </div>
@@ -331,7 +332,7 @@
       <!-- 상단 배너 & 실시간 전투 미리보기 배지 -->
       <div class="pointer-events-none absolute top-[50px] left-2 right-[70px] flex flex-wrap items-center justify-between gap-1.5 z-10">
         <div id="modeBanner" class="transition-opacity duration-700 bg-slate-950/80 text-amber-200 text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full border border-amber-400/30 backdrop-blur-sm">
-          길게 누르기: 정보 · 핀치: 줌
+          미니맵 두 번 톡톡: 맵 돌리기
         </div>
         <div id="previewBadge" class="hidden bg-slate-950/95 text-slate-100 text-[10px] sm:text-xs font-bold px-2.5 py-1 rounded-xl border border-amber-400/70 shadow-lg"></div>
       </div>
@@ -4875,8 +4876,9 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
     function updatePower() {
       const P = powerState(), p = P.pct;
       document.getElementById('powerMine').style.width = p + '%';
-      document.getElementById('powerL').textContent = `나 ${p}`;
-      document.getElementById('powerR').textContent = `${100 - p} 적`;
+      const hpOf = t => { const m = masterUnit(t); return m ? m.hp : 0; };
+      document.getElementById('powerL').innerHTML = `나 ${p}<small>❤️ ${hpOf('player')}</small>`;
+      document.getElementById('powerR').innerHTML = `<small>❤️ ${hpOf('ai')}</small>${100 - p} 적`;
       document.getElementById('powerBar').setAttribute('aria-label', `지금 판세: 나 ${p}, 적 ${100 - p}. 누르면 이유를 볼 수 있어요`);
       const box = document.getElementById('powerPanel');
       if (box.classList.contains('hidden')) return;
@@ -4899,7 +4901,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       num.innerHTML = `<small>MP</small>${mp}`;
       if (mpShown !== null && mp > mpShown) { num.classList.remove('pop'); void num.offsetWidth; num.classList.add('pop'); }
       mpShown = mp;
-      ie.innerHTML = `${signed(inc)}<small>${low ? '곧 바닥!' : '라운드마다'}</small>`; ie.className = inc < 0 ? 'minus' : '';
+      ie.innerHTML = `${signed(inc)}<small>${state.starved.player ? '고갈: 공격 -25%' : low ? '곧 바닥!' : `매 라운드 · 💎${countCrystals('player')}`}</small>`; ie.className = inc < 0 ? 'minus' : '';
       document.getElementById('mpBar').classList.toggle('low', low);
       const box = document.getElementById('mpBuy'), L = [...deckOf('player')].sort((a, b) => summonCost('player', a) - summonCost('player', b)).slice(0, 6);
       const key = L.map(d => d.id + summonCost('player', d) + (mp >= summonCost('player', d))).join();
@@ -4918,7 +4920,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
         <div><span>소환수 유지비</span><span class="b">-${up}</span></div>
         <div class="sum"><span>다음 라운드</span><span>${state.playerMp} → <span class="${inc < 0 ? 'b' : 'g'}">${next}</span></span></div>
         <div><span>적의 MP</span><span>${state.aiMp} (${signed(mpIncome('ai'))})</span></div>
-        <p>${inc < 0 ? '나가는 MP가 더 많아요. 마정석을 더 차지하세요.' : 'MP로 정령을 부르고 스킬을 씁니다. 적의 마정석을 빼앗으면 내 수입은 늘고 적의 수입은 줄어요.'}</p>`;
+        <p>${inc < 0 ? '나가는 MP가 더 많아요. MP가 모자라면 <b class="b">마나 고갈</b>: 그 라운드 동안 내 소환수의 공격이 25% 약해지고, 정령을 부를 MP도 없어요. 마정석을 더 차지하세요.' : 'MP로 정령을 부르고 스킬을 씁니다. 적의 마정석을 빼앗으면 내 수입은 늘고 적의 수입은 줄어요.'}</p>`;
     }
     const toggleMp = on => { document.getElementById('mpPanel').classList.toggle('hidden', !on); if (on) { togglePower(false); renderMpPanel(); } };
     // 라운드가 바뀔 때: 내 마정석에서 MP가 날아와 쌓임
@@ -4939,11 +4941,11 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       const pm = state.units.find(u => u.hp > 0 && u.team === 'player' && u.isMaster);
       const pc = countCrystals('player'), ac = countCrystals('ai');
       turnText.textContent = `R${state.turn}`;
-      timeBadge.textContent = state.timeOfDay === 'day' ? `☀️ 낮(${state.timeCounter})` : `🌙 밤(${state.timeCounter})`;
+      timeBadge.textContent = state.timeOfDay === 'day' ? `☀️ ${state.timeCounter}` : `🌙 ${state.timeCounter}`;
       phaseBadge.textContent = state.currentTeam === 'player' ? '내 턴' : state.currentTeam === 'wild' ? '중립' : 'AI 턴';
       const ep = document.getElementById('eventPill'), ev = state.event && EVENTS[state.event.id];
       ep.classList.toggle('hidden', !ev); if (ev) ep.textContent = `${ev.icon} ${ev.name}`;
-      phaseBadge.className = `text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${state.currentTeam === 'player' ? 'bg-sky-600 text-white' : 'bg-red-600 text-white'}`;
+      phaseBadge.className = `hidden sm:inline text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${state.currentTeam === 'player' ? 'bg-sky-600 text-white' : 'bg-red-600 text-white'}`;
       updateMpBar();
       const pTxt = `❤️ ${pm ? pm.hp : 0} · 💎 ${pc}`;
 [mobilePlayerStat, desktopPlayerStat].forEach(el => { el.title = '내 캐릭터 체력 · 차지한 마정석 수'; });

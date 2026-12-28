@@ -27,7 +27,7 @@ try:
      g.camera.zoom=1;return o}""")
     print('rotation',R)
     b2=g.evaluate("async()=>{const g=__g;g.startBattle({...{mode:'free',mapId:'twin_bridges',size:'M',shapeId:'hourglass',seed:4,playerMasterId:'thief',aiMasterId:'mage',foe:g.FOE_LEVELS.easy}});await new Promise(r=>setTimeout(r,900));}")
-    g.tap('#rotateBtn');g.wait_for_timeout(500);shot();g.tap('#rotateBtn');g.wait_for_timeout(500);shot()
+    g.evaluate("document.getElementById('rotateBtn').click()");g.wait_for_timeout(500);shot();g.evaluate("document.getElementById('rotateBtn').click()");g.wait_for_timeout(500);shot()
     # 전투 중 메뉴에서 캐릭터를 바꿔도 진행 중인 전투는 유지
     g.tap('#openHubBtn');print('resume',vis('#closeHubBtn'));g.tap('[data-page-to=chars]');g.tap('#masterThumbs button:nth-child(2)');print('keep battle master',g.evaluate("__g.state.playerMasterId"));g.tap('#pageBack');shot();g.tap('#closeHubBtn');print('returned',not vis('#hubModal'))
     g.tap('#openHubBtn');g.tap('[data-page-to=settings]');g.wait_for_timeout(300);shot();g.tap('#autoEndBtn');print('autoEnd',g.evaluate("__g.settings.autoEnd"),g.evaluate("localStorage.getItem('hexa_aether_settings')"));g.tap('#pageBack')
