@@ -48,7 +48,7 @@ def run(jobs):
     g.goto('http://localhost/hx/');R=g.evaluate(JS,[MODE,jobs]);b.close();return R,errs[:3]
 if __name__=='__main__':
   C=['warlord','summoner','thief','paladin','mage','ranger','assassin','eclipse'];t=time.time()
-  J=[dict(p=p,st=st,how=h) for st in range(12) for p in C for h in (('old','naive') if not NC else ('old',)) for _ in range(N)] if MODE=='camp' else [dict(p=p,a=a) for p in C for a in C for _ in range(N)]
+  J=[dict(p=p,st=st,how=h) for st in (map(int,os.environ['ST'].split()) if 'ST' in os.environ else range(12)) for p in C for h in (('old','naive') if not NC else ('old',)) for _ in range(N)] if MODE=='camp' else [dict(p=p,a=a) for p in C for a in C for _ in range(N)]
   random.shuffle(J);B=[J[i:i+40] for i in range(0,len(J),40)];E=set();n=0
   with Pool(3) as P,open(OUT,'w') as f:
     for R,e in P.imap_unordered(run,B):

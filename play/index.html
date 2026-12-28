@@ -961,6 +961,7 @@
         } else if (mapId === 'twin_bridges') {
           h = n1 > 0.6 ? 2 : 1;
           if (gap <= 1) { bridge = onRoad || lucky(c, 0.16); t = bridge ? 'stone' : 'water'; h = bridge ? 1 : 0; }
+          else if (far && !onRoad && n2 > 0.56) { t = 'water'; h = 0; } // 양쪽 강가의 물줄기
         } else if (mapId === 'sky_spire') {
           h = Math.max(0, Math.min(3, Math.floor((1 - gap / maxGap) * 2.4 + n1 * 1.3)));
           t = h >= 2 ? 'stone' : (h === 0 && far && n2 > 0.55 ? 'water' : 'grass');
@@ -1072,8 +1073,10 @@
           { s: '세라피나 (팔라딘)', t: '그렇게 말하며 빛을 훔쳐 간 자가 셋이었습니다. 이 방패 앞에서 증명하십시오.' }],
         coach: [{ s: '가렌 (워로드)', t: '봤나? 골렘이 주인 대신 맞았다. 골렘과 노움은 바로 옆 소환사를 라운드마다 한 번 감싸 준다.' },
           { s: '가렌 (워로드)', t: '다만 마법과 등 뒤 공격은 못 막는다. 벽에도 뒤통수는 있으니까.' },
-          { s: '나', t: '그럼 우리 골렘도 내 옆에 세우자. 좁은 다리니까 길도 함께 막을 수 있겠어.' }],
+          { s: '나', t: '그럼 우리 골렘도 내 옆에 세우자. 좁은 다리니까 길도 함께 막을 수 있겠어.' },
+          { s: '빛의 목소리', t: '강을 무서워하지 마. 물의 아이들은 물 위에서 가장 강하단다.' }],
         tasks: [{ who: '가렌 (워로드)', k: 'guarded', n: 1, t: '벽이 되어 주는 친구', ok: '하하, 듬직하지! 지켜 주는 녀석이 있으면 앞만 볼 수 있다.', rule: 'guard' },
+          { who: '빛의 목소리', k: 'afloat', n: 1, t: '강이 기억하는 노래', d: '닉스를 물 칸(화살표)에 세우고 적을 공격해 보세요. 닉스와 운디네는 물 위에서 공격 +2, 방어 +1을 받고 느려지지 않습니다.', ok: '들리니? 강이 다시 노래하기 시작했어.', rule: 'afloat', gift: 'nix' },
           { who: '가렌 (워로드)', k: 'guards', n: 1, t: '방패를 드는 법', d: '공격하지 않은 차례에 [방어]를 눌러 마쳐 보세요. 받는 피해가 60% 줄지만, 다음 차례가 늦게 옵니다.', ok: '그거다. 물러서는 게 아니라 버티는 거야.' }],
         half: { s: '세라피나 (팔라딘)', t: '이상하군요. 당신의 정령들은… 두려워하지 않는군요.' },
         clear: [{ s: '세라피나 (팔라딘)', t: '빛을 빼앗는 자의 정령은 떱니다. 당신의 정령들에게서는 공명의 기운이 느껴지는군요.' },
@@ -1150,7 +1153,7 @@
       assist: { icon: '🤝', name: '협공', seen: ['assist'], demo: '소환사가 공격한 적이 닉스나 운디네의 사거리 안에 있으면, 정령이 함께 쏜다.', drill: '운디네의 사거리 안에 있는 적을 내 소환사로 공격해 보세요.', k: 'assist' }
     };
     const ruleOn = id => !state.rules || state.rules.has(id);
-    const rulesFor = stageId => { const at = CAMPAIGN_STAGES.findIndex(x => x.id === stageId); return at < 0 ? null : new Set(CAMPAIGN_STAGES.filter((x, i) => x.rule && (i <= at || meta.cleared.includes(x.id))).map(x => x.rule)); };
+    const rulesFor = stageId => { const at = CAMPAIGN_STAGES.findIndex(x => x.id === stageId); return at < 0 ? null : new Set(['afloat', ...CAMPAIGN_STAGES.filter((x, i) => x.rule && (i <= at || meta.cleared.includes(x.id))).map(x => x.rule)]); }; // 물의 힘은 1장부터 항상
 
     // ============================================================
     // 2. Stage 3: 2D 픽셀아트 스프라이트 (8 마스터 + 8 소환수)
@@ -2262,7 +2265,7 @@
 
     // 모든 피해는 여기로: 수호자의 방패(1회 생존)를 반격·충돌·추락에도 적용
     // ---- 전략 목표 기록 ----
-    const newStats = () => ({ crystals: 0, summons: 0, back: 0, backTaken: 0, good: 0, bad: 0, high: 0, timed: 0, bump: 0, fly: 0, kos: 0, countered: 0, repaid: 0, hits: 0, moved: 0, skills: 0, spread: 0, surplus: 0, guards: 0, counters: 0, masterDmg: 0, novaMax: 0, starved: 0, guarded: 0, perch: 0, topple: 0, afloat: 0, assist: 0 });
+    const newStats = () => ({ crystals: 0, summons: 0, back: 0, backTaken: 0, good: 0, bad: 0, high: 0, timed: 0, bump: 0, fly: 0, kos: 0, countered: 0, repaid: 0, hits: 0, moved: 0, skills: 0, spread: 0, surplus: 0, afloatKo: 0, guards: 0, counters: 0, masterDmg: 0, novaMax: 0, starved: 0, guarded: 0, perch: 0, topple: 0, afloat: 0, assist: 0 });
     const statValue = k => (k === 'mastery' ? ['guarded', 'perch', 'topple', 'afloat', 'assist'].filter(x => state.stats[x] > 0).length : k === 'rounds' ? state.turn : k === 'called' ? state.called.length : k === 'alive' ? state.units.filter(u => u.hp > 0 && u.team === 'player' && !u.isMaster).length : state.stats[k]);
     // min=이만큼 하기, max=이 이하로 지키기(승리 시 판정), end=승리하는 순간의 값으로 판정
     const goalMet = g => (g.min !== undefined ? statValue(g.k) >= g.min : statValue(g.k) <= g.max);
@@ -2884,7 +2887,7 @@
       state.isBusy = false;
       state.attackable.clear();
       if (!getUnitById(state.selectedId)) { state.selectedId = null; state.reachable.clear(); }
-      if (atk.team === 'player') advanceTut(4);
+      if (atk.team === 'player') { if (def.hp <= 0 && isAfloat(atk)) state.stats.afloatKo++; advanceTut(4); }
       checkVictory();
       updateHUD();
       // 반격으로 쓰러지면 차례를 자동으로 넘김
@@ -4035,7 +4038,11 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       const keys = Object.keys(MAP_SHAPES);
       const pickFrom = Array.isArray(shapeId) ? shapeId : (MAP_SHAPES[shapeId] ? [shapeId] : keys);
       state.shapeId = pickFrom[Math.floor(Math.random() * pickFrom.length)];
-      const gen = generateMap(mapId, state.shapeId, size, seed);
+      let gen = generateMap(mapId, state.shapeId, size, seed);
+      if (state.tasks.some(t => t.rule === 'afloat')) // 물을 배우는 장: 내 시작점 가까이에 물 칸이 있는 지형이 나올 때까지 다시 만듦
+        for (let k = 1; k <= 30 && gen.tiles.filter(t => t.terrain === 'water' && hexDist(t, gen.player) <= 6).length < 2; k++) {
+          state.shapeId = pickFrom[k % pickFrom.length]; gen = generateMap(mapId, state.shapeId, size, seed + k * 101);
+        }
       state.tiles = gen.tiles;
       gen.tiles.forEach(t => state.map.set(hexKey(t.q, t.r), t));
       viewRot = 0; pendingRot = 0; refreshView();
@@ -4055,6 +4062,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       for (let i = 0; i < 1 + (foe.units || 0); i++) { const t = beside(am, P); if (t) spawnSummon(i ? extra[(i - 1) % extra.length] : defOf(MASTER_KIT[aiMasterId].mate), 'ai', t.q, t.r, am.facing); }
 
       if (lessonSt) { // 이 장에서 배우는 규칙에 맞는 동료(gift=내 편, ally=적)
+        for (const t of state.tasks) if (t.gift && !state.decks.player.includes(t.gift)) state.decks.player.push(t.gift);
         for (const id of lessonSt.gift || []) {
           if (!state.decks.player.includes(id)) state.decks.player.push(id); // 쓰러져도 다시 불러 배울 수 있게 이 장에서만 덱에 더함
           const t = beside(pm, A), g = t && spawnSummon(defOf(id), 'player', t.q, t.r, pm.facing);
@@ -4842,7 +4850,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       document.getElementById('tutTitle').textContent = `${R ? R.icon + ' ' : ''}${T.t}${T.n > 1 ? ` (${Math.min(T.n, statValue(T.k))}/${T.n})` : ''}`;
       let d = T.d || R.drill;
       if (R) {
-        const pals = state.units.filter(isStudent), gift = (st.gift || [])[0], gn = gift && SUMMON_DEFS.find(x => x.id === gift).name;
+        const pals = state.units.filter(isStudent), gift = T.gift || (st.gift || [])[0], gn = gift && SUMMON_DEFS.find(x => x.id === gift).name;
         if (!pals.length && gn) d = `지금은 할 수 있는 유닛이 없어요. 내 캐릭터 차례에 [소환]에서 ${gn}${(gn.charCodeAt(gn.length - 1) - 44032) % 28 ? '을' : '를'} 불러 주세요.`;
         else if (pals.length && !pals.some(p => p.id === state.activeId)) d += ' 노란 [실습] 표시가 있는 유닛의 차례에 할 수 있어요.';
       }
