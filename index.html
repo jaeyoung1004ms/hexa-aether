@@ -551,6 +551,7 @@
           <div class="set-row"><div><b>튜토리얼</b><small>기본 조작을 5단계로 배우기</small></div><button id="startTutBtn" class="game-btn w-16 h-10 rounded-lg btn-gold text-[13px] font-black">시작</button></div>
           <div class="set-row"><div><b>인트로</b><small>이야기 다시 보기</small></div><button id="introBtn" class="game-btn w-16 h-10 rounded-lg btn-wood text-[13px] font-black">보기</button></div>
           <div class="set-row"><div><b>캠페인 처음부터</b><small id="resetText">깬 장, 별, 강화를 지우고 1장부터</small></div><button id="resetCampBtn" class="game-btn w-16 h-10 rounded-lg bg-rose-900 border border-rose-400/60 text-white text-[13px] font-black">초기화</button></div>
+          <div class="set-row"><div><b>자동 저장</b><small>전투 중에 꺼도 메뉴에서 이어서 할 수 있어요</small></div></div>
           <div class="set-row"><div><b>버전</b><small id="verText"></small></div></div>
           <div id="assetRow" class="set-row"><div><b>그림 파일 상태</b><small>불러온 이미지 <span id="assetCountMini">0/67</span></small></div><button id="openAssetsBtn" class="game-btn w-16 h-10 rounded-lg btn-wood text-[13px] font-black">확인</button></div>
         </div>
@@ -3173,7 +3174,7 @@
       const pm = state.units.find(u => u.hp > 0 && u.team === 'player' && u.isMaster);
       const am = state.units.find(u => u.hp > 0 && u.team === 'ai' && u.isMaster);
       if (pm && am) { cheerFlip(); return false; }
-      state.gameOver = true;
+      state.gameOver = true; clearSave();
       const win = !!pm && !am;
       cheerFlip(); if (state.mark) logTurn(); else logRound();
       const rm = document.getElementById('resMoment'), card = momentCard(win); rm.innerHTML = card; rm.classList.toggle('hidden', !card);
@@ -3485,7 +3486,7 @@
         announceTurn(u);
         if (u.team === 'player' && state.coach) { if (state.coach.take) takeTurn(u); else { state.menuId = null; runCoachUnit(u); } }
         else if (u.team === 'player') selectActive();
-        else { updateHUD(); runAiUnit(u); }
+        else { updateHUD(); saveBattle(); runAiUnit(u); }
         return;
       }
     }
@@ -4133,8 +4134,56 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       if (!over()) { state.isBusy = false; state.reachable.clear(); }
     }
 
-    function startBattle({ mode, stageId = null, mapId = 'plains', size = 'M', shapeId = 'random', seed = Math.floor(Math.random() * 1e9), foe = FOE_LEVELS.normal, playerMasterId = 'summoner', aiMasterId = 'warlord', tutorial = false, deck = null, boons = null }) {
-      state.lastBattle = { ...arguments[0] };
+    // 전투 화면으로 들어가며 다른 창을 모두 닫음
+    function enterField() {
+      hubModal.classList.add('hidden');
+      resultModal.classList.add('hidden');
+      summonMenu.classList.add('hidden'); document.getElementById('callMenu').classList.add('hidden'); document.getElementById('joinModal').classList.add('hidden'); state.menuId = null; state.summonView = null;
+      document.getElementById('elementChart').classList.add('hidden'); document.getElementById('goalPanel').classList.add('hidden');
+      const hint = document.getElementById('modeBanner'); // 조작 안내는 잠깐만 표시
+      hint.style.opacity = 1; clearTimeout(state.hintTimer); state.hintTimer = setTimeout(() => { hint.style.opacity = 0; }, 6000);
+      facingBar.classList.add('hidden');
+    }
+
+    // ---- 전투 자동 저장: 내 행동이 끝날 때마다, 적 차례가 시작될 때마다. 끄거나 멈춰도 이어서 할 수 있음(감독 모드 제외) ----
+    const SAVE_KEY = 'hexa_aether_battle', SAVE_V = 1;
+    const SAVED = ['mode', 'stageId', 'mapId', 'size', 'shapeId', 'foe', 'playerMasterId', 'aiMasterId', 'tiles', 'units', 'wind', 'starved', 'stats', 'log', 'turn', 'timeOfDay', 'timeCounter', 'timeCycle', 'currentTeam', 'activeId', 'roundTimer', 'called', 'calls', 'callTurn', 'decks', 'boons', 'event', 'lastEvent', 'surge', 'nextEvent', 'playerMp', 'aiMp', 'nextUid', 'tutStep', 'tasks', 'taskN', 'said', 'drill', 'flips'];
+    let saveTimer = 0;
+    function saveBattle() {
+      clearTimeout(saveTimer); saveTimer = 0;
+      const u = getUnitById(state.activeId);
+      if (state.gameOver || state.coach || !u || u.hp <= 0) return;
+      const d = {}; for (const k of SAVED) d[k] = state[k];
+      d.units = state.units.filter(x => x.hp > 0).map(x => ({ ...x, lx: 0, ly: 0, hopZ: 0, hitFlash: 0, animActive: false, animX: 0, animY: 0 }));
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: SAVE_V, at: Date.now(), rules: state.rules && [...state.rules], rot: viewRot, last: state.lastBattle, s: d })); } catch {}
+    }
+    const stable = () => state.currentTeam === 'player' && !state.isBusy && !state.gameOver && !!state.activeId && !state.skillTargeting;
+    const saveSoon = () => { if (stable() && !state.coach && !saveTimer) saveTimer = setTimeout(() => { saveTimer = 0; if (stable()) saveBattle(); }, 200); };
+    function clearSave() { clearTimeout(saveTimer); saveTimer = 0; try { localStorage.removeItem(SAVE_KEY); } catch {} }
+    function readSave() {
+      try { const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); return d && d.v === SAVE_V && d.s.units.some(u => u.id === d.s.activeId) && MAP_PRESETS[d.s.mapId] && (!d.s.stageId || CAMPAIGN_STAGES.some(x => x.id === d.s.stageId)) ? d : null; } catch { return null; }
+    }
+    const saveName = d => { const st = CAMPAIGN_STAGES.find(x => x.id === d.s.stageId); return `${st ? st.title.split('.')[0] : '프리 배틀'} · ${d.s.turn}라운드`; };
+    function resumeBattle() {
+      const d = readSave(); if (!d) { clearSave(); openPage('menu'); return; }
+      try { startBattle({ ...d.last, resume: d }); } catch (e) { console.error(e); clearSave(); state.gameOver = true; openPage('menu'); }
+    }
+    function restoreBattle(d) {
+      Object.assign(state, d.s, { stats: { ...newStats(), ...d.s.stats }, rules: d.rules ? new Set(d.rules) : null });
+      state.tiles.forEach(t => state.map.set(hexKey(t.q, t.r), t));
+      viewRot = d.rot || 0; pendingRot = 0; refreshView();
+      enterField(); resizeCanvas();
+      const u = getUnitById(state.activeId);
+      focusOnTile(u.q, u.r); markTurn(u);
+      showBanner('▶', '이어서 합니다', saveName(d));
+      if (u.team === 'player') { state.menuId = u.isMaster ? u.id : null; selectActive(); }
+      else { updateHUD(); runAiUnit(u); }
+    }
+    document.addEventListener('visibilitychange', () => { if (document.hidden && stable()) saveBattle(); });
+    window.addEventListener('pagehide', () => { if (stable()) saveBattle(); });
+
+    function startBattle({ mode, stageId = null, mapId = 'plains', size = 'M', shapeId = 'random', seed = Math.floor(Math.random() * 1e9), foe = FOE_LEVELS.normal, playerMasterId = 'summoner', aiMasterId = 'warlord', tutorial = false, deck = null, boons = null, resume = null }) {
+      state.lastBattle = { ...arguments[0] }; delete state.lastBattle.resume;
       state.battleId += 1; state.undo = null; hideInfo(); state.hoverPath = []; state.dlgQueue = []; state.dlgAfter = null; hushBark();
       state.mode = mode; state.stageId = stageId; state.mapId = mapId; state.size = size; state.foe = foe;
       state.playerMasterId = playerMasterId; state.aiMasterId = aiMasterId;
@@ -4158,6 +4207,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       state.rules = lessonSt ? rulesFor(stageId) : null;
       state.tasks = lessonSt && lessonSt.tasks && !meta.cleared.includes(stageId) ? [...lessonSt.tasks] : []; state.taskN = state.tasks.length; state.said = {};
       state.drill = (state.tasks.length && state.tasks[0].rule) || null;
+      if (resume) { restoreBattle(resume); return; }
 
       const keys = Object.keys(MAP_SHAPES);
       const pickFrom = Array.isArray(shapeId) ? shapeId : (MAP_SHAPES[shapeId] ? [shapeId] : keys);
@@ -4204,13 +4254,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
         if (nearC) nearC.owner = 'player';
       }
 
-      hubModal.classList.add('hidden');
-      resultModal.classList.add('hidden');
-      summonMenu.classList.add('hidden'); document.getElementById('callMenu').classList.add('hidden'); document.getElementById('joinModal').classList.add('hidden'); state.menuId = null; state.summonView = null;
-      document.getElementById('elementChart').classList.add('hidden'); document.getElementById('goalPanel').classList.add('hidden');
-      const hint = document.getElementById('modeBanner'); // 조작 안내는 잠깐만 표시
-      hint.style.opacity = 1; clearTimeout(state.hintTimer); state.hintTimer = setTimeout(() => { hint.style.opacity = 0; }, 6000);
-      facingBar.classList.add('hidden');
+      enterField();
       resizeCanvas();
       focusOnTile(pm.q, pm.r);
       updateHUD();
@@ -4937,6 +4981,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       });
     }
     function updateHUD() {
+      saveSoon();
       updatePower(); updateWindPill(); updateCoachBar();
       const pm = state.units.find(u => u.hp > 0 && u.team === 'player' && u.isMaster);
       const pc = countCrystals('player'), ac = countCrystals('ai');
@@ -5366,7 +5411,8 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       document.querySelectorAll('.hub-page').forEach(p => p.classList.toggle('hidden', p.id !== `page-${name}`));
       document.getElementById('subPages').classList.toggle('hidden', !PAGES[name]);
       document.getElementById('pageTitle').textContent = PAGES[name] || '';
-      closeHubBtn.classList.toggle('hidden', !inBattle());
+      const held = !inBattle() && readSave(); // 끄고 다시 켰을 때: 저장된 전투
+      closeHubBtn.classList.toggle('hidden', !inBattle() && !held); closeHubBtn.lastChild.textContent = held ? `하던 전투 이어하기 (${saveName(held)})` : '전투로 돌아가기';
       const box = document.getElementById('masterPicker'), usePicker = name === 'chars' || name === 'pick';
       box.classList.toggle('hidden', !usePicker);
       document.getElementById('pageAction').classList.toggle('hidden', name !== 'pick' && name !== 'free' && name !== 'coach'); if (name === 'coach') renderCoach();
@@ -5866,7 +5912,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       if (pm) focusOnTile(pm.q, pm.r);
     };
     document.getElementById('openHubBtn').onclick = () => openPage('menu');
-    closeHubBtn.onclick = () => { hubModal.classList.add('hidden'); updateHUD(); };
+    closeHubBtn.onclick = () => { if (!inBattle()) { resumeBattle(); return; } hubModal.classList.add('hidden'); updateHUD(); };
     document.getElementById('resHubBtn').onclick = () => { resultModal.classList.add('hidden'); if (state.mode === 'coach' && !runTab()) rollMatch(); openPage(state.mode === 'campaign' ? 'campaign' : state.mode === 'coach' ? 'coach' : 'menu'); };
     document.getElementById('rotateBtn').onclick = () => rotateView(1);
     window.addEventListener('keydown', e => { if (hubModal.classList.contains('hidden') && !e.repeat) { if (e.key === 'q' || e.key === 'Q') rotateView(-1); if (e.key === 'e' || e.key === 'E') rotateView(1); } });
@@ -5895,7 +5941,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       clearTimeout(resetArm);
       const back = () => { resetArm = 0; resetLabel('깬 장, 별, 강화를 지우고 1장부터', '초기화'); };
       if (!resetArm) { resetLabel('되돌릴 수 없어요. 지우려면 한 번 더 누르세요', '지우기'); resetArm = setTimeout(back, 4000); return; }
-      meta.cleared = []; meta.goals = {}; meta.boons = {}; meta.boonOffer = null; saveMeta();
+      meta.cleared = []; meta.goals = {}; meta.boons = {}; meta.boonOffer = null; saveMeta(); const kept = readSave(); if (kept && kept.s.mode === 'campaign' && !inBattle()) clearSave();
       settings.guardSeen = []; saveSettings();
       resetLabel('초기화했어요. 캠페인 1장부터 시작하세요', '완료'); resetArm = setTimeout(back, 3000);
       resetDone = true; setTimeout(() => { resetDone = false; }, 3000);
