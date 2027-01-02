@@ -125,6 +125,8 @@ hexa-aether/
 
 **전투 자동 저장 (2026-12-28, 재영 요청)**: `saveBattle`이 내 행동이 끝날 때마다(`updateHUD`→`saveSoon`), 적 차례가 시작될 때, 화면을 벗어날 때 `hexa_aether_battle`에 저장. 메뉴의 '하던 전투 이어하기' → `resumeBattle` → `startBattle({resume})` → `restoreBattle`. 전투가 끝나면 지움. 감독 모드는 저장하지 않음(연승 기록은 따로 저장됨). **전투 상태(`state`)에 새 값을 더하면 `SAVED`에도 넣을 것.** 저장 모양이 바뀌면 `SAVE_V`를 올림. 시험 `sv.py`.
 
+**로고 인트로 (2027-01-02)**: `<body>` 바로 뒤 `#jylab-intro`와 그 스크립트. 원본은 드라이브 `JY_LAB_GAMES_Brand/jylab-intro.html`이며 셰이더·길이(1.95+0.28초)·소리는 그대로 둠. `sessionStorage.jylab_intro`로 한 번 켤 때 1회, 설정 `#logoBtn`에서 다시 보기. 재생 중 `html.jylab-on`이 붙어 타이틀 움직임이 멈춤. 시험 `lg.py`; 나머지 시험은 `sitecustomize.py`(PYTHONPATH=.)가 로고를 건너뜀.
+
 **기록 옮기기 (2026-12-28)**: 설정의 `#codeModal`. `makeCode`가 `TS1.내용.검사값` 글자 코드를 만들고 `readCode`가 아는 값만 골라 읽음. `meta`에 새 값을 더하면 `readCode`에도 넣을 것. 하던 전투와 감독 모드 연승 도전(`meta.run`)은 옮기지 않음. 시험 `cd.py`.
 
 **그림 주소의 `?v=`**: `tools/stamp_art.py`(ship.sh가 자동 실행)가 폴더별 내용 해시를 붙임. 그림만 바꿔도 폰에 저장된 옛 그림이 나오지 않음. 새 그림 주소도 `assets/폴더/이름.webp` 꼴로 쓰면 자동으로 붙음.
