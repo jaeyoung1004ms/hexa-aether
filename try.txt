@@ -1,0 +1,35 @@
+Performing Streamed Install
+Success
+    versionCode=21 minSdk=26 targetSdk=37
+    versionName=1.0.0-trial
+    versionName=133.0.6943.137
+Status: ok
+TotalTime: 4899
+뒤로 1번: 앞에 떠 있음
+이어서 뒤로 2번: 닫힘
+Status: ok
+TotalTime: 2881
+error: closed
+adb: device offline
+error: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+error: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+error: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+error: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+error: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+error: device 'emulator-5554' not found
+- waiting for device -
