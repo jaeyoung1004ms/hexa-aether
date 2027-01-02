@@ -289,6 +289,19 @@
     .run-card { display: flex; flex-direction: column; align-items: center; gap: 7px; min-height: 196px; padding: 14px 6px 10px; border-radius: 14px; border: 2px solid #fbbf24; background: linear-gradient(180deg, #78350f, #0f172a 62%); text-align: center; color: #fff; }
     .run-card.rare { border-color: #c4b5fd; background: linear-gradient(180deg, #5b21b6, #0f172a 62%); box-shadow: 0 0 16px rgba(167,139,250,.45); }
     .run-card b { font-size: 15px; font-weight: 900; line-height: 1.15; color: #fef3c7; } .run-card small { font-size: 12.5px; line-height: 1.35; color: #f1f5f9; word-break: keep-all; } .run-card i { margin-top: auto; font-style: normal; font-size: 12px; font-weight: 800; color: #fde68a; } .run-card.rare i { color: #ddd6fe; }
+    /* 넓은 화면 분할 화면: 전장을 줄이고 옆(가로) 또는 아래(세로)에 창을 둠 */
+    @media (min-width:700px) and (min-height:600px) and (orientation:landscape) {
+      body:has(#summonMenu:not(.hidden)) #appRoot, body:has(#callMenu:not(.hidden)) #appRoot { padding-right: 380px; }
+      #summonMenu { left: auto; width: 380px; padding: 0 !important; backdrop-filter: none; background: #0b1120; }
+      #summonMenu > div { height: 100%; max-height: none; max-width: none; border-radius: 0; border-width: 0 0 0 1px; }
+      #callMenu { position: fixed; inset: 0 0 0 auto; width: 380px; margin: 0; border-radius: 0; overflow-y: auto; }
+    }
+    @media (min-width:700px) and (min-height:600px) and (orientation:portrait) {
+      body:has(#summonMenu:not(.hidden)) #appRoot, body:has(#callMenu:not(.hidden)) #appRoot { padding-bottom: 50dvh; }
+      #summonMenu { top: auto; height: 50dvh; padding: 0 !important; backdrop-filter: none; background: #0b1120; }
+      #summonMenu > div { height: 100%; max-height: none; max-width: none; border-radius: 0; border-width: 1px 0 0; }
+      #callMenu { position: fixed; inset: auto 0 0 0; height: 50dvh; max-width: none; border-radius: 0; overflow-y: auto; }
+    }
   </style>
   <!-- tools/build_css.sh로 생성 -->
   <link rel="stylesheet" href="./tailwind.css" />
@@ -1716,7 +1729,7 @@
     // 유닛 몸통 중심(맵 좌표)
     function unitCenter(u) {
       const t = state.map.get(hexKey(u.q, u.r)), p = hexToPixel(u.q, u.r, t ? t.height : 0);
-      return { x: p.x, y: p.y - hexSize * 0.7 };
+      return { x: p.x, y: p.y - bodySize * 0.7 };
     }
     function fxBurst(kind, x, y, n, power, dir = null) {
       const cols = FX_COLORS[kind];
@@ -1735,15 +1748,15 @@
       const n = strong ? 26 : 14, pw = strong ? 1.35 : 1;
       state.fx.push({ k: 'flash', x: h.x, y: h.y, r: hexSize * (strong ? 1.5 : 1), color: FX_COLORS[el][0], t: 0, dur: 0.14 });
       if (el === 'air' || el === 'none') for (let i = 0; i < (el === 'air' ? 3 : (strong ? 2 : 1)); i++) state.fx.push({ k: 'slash', x: h.x, y: h.y, a: h.a + (i - 0.5) * 1.1 + 0.6, r: hexSize * (strong ? 1.25 : 0.95), color: FX_COLORS[el][1], t: -i * 0.04, dur: 0.2 });
-      if (el === 'water') { fxRing(h.x, h.y + hexSize * 0.6, '#7dd3fc', hexSize * 1.2 * pw, 0.4); }
-      if (el === 'earth') fxRing(h.x, h.y + hexSize * 0.6, '#a3895a', hexSize * 1.1 * pw, 0.35);
+      if (el === 'water') { fxRing(h.x, h.y + bodySize * 0.6, '#7dd3fc', bodySize * 1.2 * pw, 0.4); }
+      if (el === 'earth') fxRing(h.x, h.y + bodySize * 0.6, '#a3895a', bodySize * 1.1 * pw, 0.35);
       if (el === 'fire') fxRing(h.x, h.y, '#fb923c', hexSize * pw, 0.3, false);
       fxBurst(el, h.x, h.y, n, pw, h.a);
     }
     function skillFx(name, q, r, extra) {
       const t = state.map.get(hexKey(q, r));
       if (!t) return;
-      const p = hexToPixel(q, r, t.height), y = p.y - hexSize * 0.6;
+      const p = hexToPixel(q, r, t.height), y = p.y - bodySize * 0.6;
       const pillar = color => state.fx.push({ k: 'pillar', x: p.x, y: p.y, color, t: 0, dur: 0.5 });
       if (name === 'summon') { const c = FX_COLORS[extra] || FX_COLORS.spirit; pillar(c[2]); fxRing(p.x, p.y, c[1], hexSize * 1.3, 0.5); fxBurst(FX_COLORS[extra] ? extra : 'spirit', p.x, y, 12, 0.7); }
       else if (name === 'capture') { const c = extra === 'player' ? '#38bdf8' : '#f87171'; pillar(c); fxRing(p.x, p.y, c, hexSize * 1.6, 0.6); }
@@ -1756,7 +1769,7 @@
       Sfx.play(name === 'eclipse' ? 'mana' : name);
     }
     // ---- 마법 도트 ----
-    const fxCell = () => Math.max(24, hexSize) * 0.0285;             // 캐릭터 도트와 같은 칸 크기
+    const fxCell = () => Math.max(24, bodySize) * 0.0285;             // 캐릭터 도트와 같은 칸 크기
     function drawFxFrame(kind, x, y, frame, rot = 0, scale = 1, alpha = 1, anchorY = 32) {
       const img = SpriteManager.get('fx', kind), c = fxCell() * scale;
       if (!img) { ctx.globalAlpha = alpha * 0.8; ctx.fillStyle = FX_COLORS[MAGIC_FX[kind].el][1]; ctx.beginPath(); ctx.arc(x, y - (anchorY - 32) * c, 11 * c, 0, Math.PI * 2); ctx.fill(); return; }
@@ -1783,10 +1796,10 @@
       nix:      { kind: 'bubble',  c: [-0.75, 0.7],  m: [1.3, 0.2] }
     };
     function drawCharge(f, p) { // 도트가 모여들며 커짐
-      const m = MAGIC_FX[f.kind], cols = FX_COLORS[m.el], z = Math.max(2, hexSize * 0.055);
+      const m = MAGIC_FX[f.kind], cols = FX_COLORS[m.el], z = Math.max(2, bodySize * 0.055);
       ctx.globalCompositeOperation = 'source-over';
       for (let i = 0; i < 12; i++) {
-        const q = (p * 1.6 + i / 12) % 1, a = i * 2.4 + p * 2, R = hexSize * 0.95 * (1 - q);
+        const q = (p * 1.6 + i / 12) % 1, a = i * 2.4 + p * 2, R = bodySize * 0.95 * (1 - q);
         ctx.globalAlpha = q; ctx.fillStyle = cols[i % cols.length];
         ctx.fillRect(Math.round((f.x + Math.cos(a) * R) / z) * z, Math.round((f.y + Math.sin(a) * R) / z) * z, z, z);
       }
@@ -1796,7 +1809,7 @@
       const m = MAGIC_FX[f.kind], at = q => [lerp(f.x0, f.x1, q), lerp(f.y0, f.y1, q)]; // 마법은 곧게 날아감
       const [x, y] = at(p), [bx, by] = at(p - 0.05), rot = m.spin ? f.t * m.spin : Math.atan2(y - by, x - bx) + Math.PI; // 그림은 왼쪽을 보고 있음
       if (m.spin) for (const k of [0.2, 0.1]) if (p > k) { const [gx, gy] = at(p - k); drawFxFrame(f.kind, gx, gy, 0, (f.t - k * f.dur) * m.spin, m.size * 0.92, 0.3); }
-      if (Math.random() < 0.7) { const cols = FX_COLORS[m.el]; state.fx.push({ k: 'dot', shape: 'dot', x, y: y + (Math.random() - 0.5) * hexSize * 0.3, vx: (f.x0 - f.x1) * 0.25, vy: (Math.random() - 0.5) * 40, g: f.kind === 'fire' ? -120 : 60, size: hexSize * 0.045, color: cols[1 + Math.floor(Math.random() * 3)], glow: false, t: 0, dur: 0.35 }); }
+      if (Math.random() < 0.7) { const cols = FX_COLORS[m.el]; state.fx.push({ k: 'dot', shape: 'dot', x, y: y + (Math.random() - 0.5) * bodySize * 0.3, vx: (f.x0 - f.x1) * 0.25, vy: (Math.random() - 0.5) * 40, g: f.kind === 'fire' ? -120 : 60, size: bodySize * 0.045, color: cols[1 + Math.floor(Math.random() * 3)], glow: false, t: 0, dur: 0.35 }); }
       drawFxFrame(f.kind, x, y, Math.floor(f.t * 16) % 2, rot, m.size);
     }
 
@@ -1805,7 +1818,7 @@
     const FALL = { hit: 0.16, land: 0.52, rest: 0.78 };             // 움찔 → 날아감 → 땅에 부딪힘 → 멈춤(초)
     const dissolveNoise = Array.from({ length: 40 * 30 }, (_, i) => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); });
     function drawFallen(f, p) {
-      const T = f.t, H = hexSize, away = f.away, left = away > 0, tint = i => (f.shadow && i ? shadeOf(i) : i), fall = tint(SpriteManager.get('hits', f.key)), img = tint(SpriteManager.get('sprites', f.key));
+      const T = f.t, H = bodySize, away = f.away, left = away > 0, tint = i => (f.shadow && i ? shadeOf(i) : i), fall = tint(SpriteManager.get('hits', f.key)), img = tint(SpriteManager.get('sprites', f.key));
       let q = 0, z = 0, frame = 0, rot = 0;
       if (T < FALL.hit) { q = 0.08 * (T / FALL.hit); rot = 0.14 * (T / FALL.hit); }
       else if (T < FALL.land) { const k = (T - FALL.hit) / (FALL.land - FALL.hit); q = 0.08 + 0.72 * k; z = Math.sin(k * Math.PI) * 0.42; frame = 1; rot = fall ? 0.5 * k : 0.14 + 1.3 * k * k; }
@@ -1894,7 +1907,7 @@
           ctx.globalAlpha = 1; ctx.fillStyle = c[0]; ctx.beginPath(); ctx.arc(x, y, f.el === 'none' ? 3 : 6, 0, Math.PI * 2); ctx.fill();
         } else if (f.k === 'arrow') { // 화살: 날아가는 방향으로 기울고 뒤에 속성 색 바람 자국
           const at = q => [lerp(f.x0, f.x1, q), lerp(f.y0, f.y1, q) - Math.sin(q * Math.PI) * f.arc];
-          const [x, y] = at(p), [bx, by] = at(p - 0.05), [tx, ty] = at(Math.max(0, p - 0.35)), c = FX_COLORS[f.el], L = Math.max(24, hexSize * 0.95), w = L / 24;
+          const [x, y] = at(p), [bx, by] = at(p - 0.05), [tx, ty] = at(Math.max(0, p - 0.35)), c = FX_COLORS[f.el], L = Math.max(24, bodySize * 0.95), w = L / 24;
           ctx.save();
           ctx.globalCompositeOperation = 'source-over';
           ctx.globalAlpha = 0.55; ctx.strokeStyle = c[1]; ctx.lineWidth = 3 * w; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(x, y); ctx.stroke();
@@ -1908,7 +1921,7 @@
           ctx.restore();
         } else if (f.k === 'arc') { // 베기 궤적(속성 색). 머리 위에서 앞쪽 아래로 휘두른 초승달
           const c = FX_COLORS[f.el], e = 0.55 + 0.45 * (1 - (1 - p) * (1 - p));
-          ctx.save(); ctx.translate(f.x, f.y + hexSize * 0.1); ctx.scale(f.left ? 1 : -1, 1); ctx.globalAlpha = 1 - p * p;
+          ctx.save(); ctx.translate(f.x, f.y + bodySize * 0.1); ctx.scale(f.left ? 1 : -1, 1); ctx.globalAlpha = 1 - p * p;
           const from = -1.9 + p * 0.9, to = -1.9 - e * 2.0, N = 18; // 왼쪽을 보는 기준: 머리 위(-1.9) → 앞쪽 아래
           for (const [col, w, k] of [[c[2], 0.5, 1], [c[1], 0.32, 1.01], ['#ffffff', 0.14, 1.03]]) {
             ctx.fillStyle = col; ctx.beginPath();
@@ -2122,8 +2135,9 @@
     const boonsOwed = () => Math.max(0, meta.cleared.filter(id => CAMPAIGN_STAGES.some(x => x.id === id)).length - Object.values(meta.boons).reduce((a, b) => a + b, 0));
 
     const camera = { x: 0, y: 0, targetX: 0, targetY: 0, zoom: 1, shake: 0 };
-    let viewW = 800, viewH = 600, hexSize = 30;
-    const ELEV_STEP = 10;
+    let viewW = 800, viewH = 600, hexSize = 45, bodySize = 22.5;
+    const TILE_K = 1.5, BODY_K = 0.5; // 타일 크기 배율, 타일 대비 캐릭터 크기(타일:캐릭터가 예전의 2배)
+    const ELEV_STEP = 15;
     const ISO_Y = 0.5; // 세로 압축 비율(타일 아트의 시점). 1이면 위에서 내려다본 평면
 
     // DOM 참조
@@ -2309,7 +2323,7 @@
       const w = screenToWorld(clientX, clientY);
       const hit = state.units.filter(u => u.hp > 0).sort((a, b) => viewOrder(b, a)).find(u => {
         const t = state.map.get(hexKey(u.q, u.r)), p = hexToPixel(u.q, u.r, t ? t.height : 0);
-        return Math.abs(w.x - p.x) < hexSize * 0.42 && w.y < p.y + hexSize * 0.3 && w.y > p.y - hexSize * 1.3;
+        return Math.abs(w.x - p.x) < bodySize * 0.42 && w.y < p.y + bodySize * 0.3 && w.y > p.y - bodySize * 1.3;
       });
       if (hit) return state.map.get(hexKey(hit.q, hit.r));
       const act = getUnitById(state.activeId); // 쓰러뜨릴 수 있는 기둥은 기둥 몸통을 눌러도 됨
@@ -2320,7 +2334,7 @@
       const t = state.map.get(hexKey(q, r));
       if (!t) return;
       const p = hexToPixel(q, r, t.height);
-      state.floatingTexts.push({ x: p.x, y: p.y - hexSize * 0.7 - offsetY, text, color, size, life: 1.0 });
+      state.floatingTexts.push({ x: p.x, y: p.y - bodySize * 0.7 - offsetY, text, color, size, life: 1.0 });
     }
     function resizeCanvas() {
       const parent = canvas.parentElement;
@@ -2332,7 +2346,8 @@
       canvas.width = Math.round(viewW * dpr);
       canvas.height = Math.round(viewH * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      hexSize = Math.max(29, Math.min(42, Math.min(viewW, viewH) / 16));
+      hexSize = Math.max(29, Math.min(42, Math.min(viewW, viewH) / 16)) * TILE_K;
+      bodySize = hexSize * BODY_K;
     }
 
     // ============================================================
@@ -2629,7 +2644,7 @@
         }
         const c = unitCenter(u);
         if (u.isMaster) state.fx.push({ k: 'dim', x: c.x, y: c.y, t: 0, dur: KO_TIME.master - 0.3 });
-        state.fx.push({ k: 'ghost', shadow: u.shadow, key: u.isMaster ? u.classId : u.defId, master: !!u.isMaster, el: u.element, away: u.hitDir, x: c.x, y: c.y + hexSize * 0.7, t: 0, dur: u.isMaster ? KO_TIME.master : KO_TIME.summon });
+        state.fx.push({ k: 'ghost', shadow: u.shadow, key: u.isMaster ? u.classId : u.defId, master: !!u.isMaster, el: u.element, away: u.hitDir, x: c.x, y: c.y + bodySize * 0.7, t: 0, dur: u.isMaster ? KO_TIME.master : KO_TIME.summon });
         fxBurst('none', c.x, c.y, 8, 0.8);
         addFloat(u.q, u.r, 'KO!', '#fef08a', 24, 18);
         Sfx.play('ko');
@@ -2775,7 +2790,7 @@
       ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
       if (push) {
         ctx.save(); ctx.translate(b.x, b.y); ctx.scale(1, ISO_Y);
-        ctx.beginPath(); ctx.arc(0, 0, hexSize * 0.66, 0, Math.PI * 2); ctx.fillStyle = k.dmg ? 'rgba(251,146,60,0.35)' : 'rgba(253,224,71,0.3)'; ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, bodySize * 0.66, 0, Math.PI * 2); ctx.fillStyle = k.dmg ? 'rgba(251,146,60,0.35)' : 'rgba(253,224,71,0.3)'; ctx.fill();
         ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.setLineDash([7, 5]); ctx.stroke(); ctx.restore();
         const img = SpriteManager.get('sprites', key), vf = viewDir(e.facing);
         if (img) { ctx.save(); ctx.globalAlpha = 0.35 + pulse * 0.2; drawSprite(img, key, b.x, b.y + 4, vf === 2 || vf === 3 || vf === 4, 1, 1, 0); ctx.restore(); }
@@ -2801,7 +2816,7 @@
         const now = state.attackable.has(e.id), later = !now && state.reachable.size && state.strike.has(e.id);
         if (!now && !later) continue;
         const c = unitCenter(e), on = now || state.aimId === e.id, pul = on ? 2.5 * Math.sin(state.animTime * 5) : 0;
-        const w = hexSize * 0.82 + pul, foot = c.y + hexSize * 0.78 + pul, top = c.y + hexSize * 0.7 - spriteHeight(e.isMaster ? e.classId : e.defId) * 0.92 - pul, L = hexSize * 0.3;
+        const w = bodySize * 0.82 + pul, foot = c.y + bodySize * 0.78 + pul, top = c.y + bodySize * 0.7 - spriteHeight(e.isMaster ? e.classId : e.defId) * 0.92 - pul, L = bodySize * 0.3;
         ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
         for (const [col, lw] of [['rgba(15,5,5,0.85)', 5.5], [now ? '#ef4444' : '#fb923c', 3]]) {
           ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
@@ -2830,7 +2845,7 @@
         if (!f) continue;
         if (f.kb) drawKnockPreview(e, f.kb);
         const G = f.guard, gt = G && { block: `🛡️ ${guardName(G.g)}이 막음 -${f.gd}`, double: `🛡️-${f.gd} 뒤 한 번 더`, split: `🛡️ 반반 -${f.gd}`, magic: '✨ 호위 관통', behind: '🗡️ 호위 등 뒤' }[G.how];
-        const c = unitCenter(e); let top = c.y + hexSize * 0.7 - spriteHeight(e.isMaster ? e.classId : e.defId) + 2 - (e.isMaster ? 30 : 17);
+        const c = unitCenter(e); let top = c.y + bodySize * 0.7 - spriteHeight(e.isMaster ? e.classId : e.defId) + 2 - (e.isMaster ? 30 : 17);
         const parts = [[f.ko ? `⚔${f.dmg} KO` : `⚔${f.dmg}`, f.ko ? '#fde047' : '#ffffff']];
         if (f.back && !(sk && sk.id !== 'backstab_ambush')) parts.push([`↩${f.back}${f.backKo ? '!' : ''}`, '#fca5a5']);
         ctx.save();
@@ -2910,7 +2925,7 @@
           await sleep(170);
         } else if (cast) {                                           // 마법: 지팡이나 손에 기운을 모음
           Sfx.play('charge', el);
-          state.fx.push({ k: 'charge', kind: cast.kind, left: vx < 0, x: a.x + side * cast.c[0] * hexSize, y: a.y - cast.c[1] * hexSize, t: 0, dur: 0.42 });
+          state.fx.push({ k: 'charge', kind: cast.kind, left: vx < 0, x: a.x + side * cast.c[0] * bodySize, y: a.y - cast.c[1] * bodySize, t: 0, dur: 0.42 });
           await tween(8, p => pose(-3 * p));
           await sleep(270);
         } else {
@@ -2920,10 +2935,10 @@
         frame(1);
         Sfx.play(bow ? 'arrow' : 'shoot', el);
         const dir = Math.atan2(vy, vx), mf = cast && MAGIC_FX[cast.kind], gap = 0.055, dur = mf ? mf.time + (mf.shots - 1) * gap : bow ? Math.min(0.24, 0.09 + len / 1100) : Math.min(0.32, 0.12 + len / 800);
-        if (bow) state.fx.push({ k: 'arrow', el, x0: a.x + ux * hexSize * 0.5, y0: a.y + uy * hexSize * 0.5 - hexSize * 0.34, x1: d.x, y1: d.y, arc: len * 0.05, t: 0, dur });
+        if (bow) state.fx.push({ k: 'arrow', el, x0: a.x + ux * bodySize * 0.5, y0: a.y + uy * bodySize * 0.5 - bodySize * 0.34, x1: d.x, y1: d.y, arc: len * 0.05, t: 0, dur });
         else if (mf) {
-          const x0 = a.x + side * Math.min(cast.m[0] * hexSize, Math.abs(vx) * 0.45), y0 = a.y - cast.m[1] * hexSize;
-          for (let i = 0; i < mf.shots; i++) { const o = mf.shots > 1 ? (i - 2) * hexSize * 0.24 * (i % 2 ? -1 : 1) : 0; state.fx.push({ k: 'magic', kind: cast.kind, x0, y0: y0 + o, x1: d.x, y1: d.y + o * 0.5, t: -i * gap, dur: mf.time }); }
+          const x0 = a.x + side * Math.min(cast.m[0] * bodySize, Math.abs(vx) * 0.45), y0 = a.y - cast.m[1] * bodySize;
+          for (let i = 0; i < mf.shots; i++) { const o = mf.shots > 1 ? (i - 2) * bodySize * 0.24 * (i % 2 ? -1 : 1) : 0; state.fx.push({ k: 'magic', kind: cast.kind, x0, y0: y0 + o, x1: d.x, y1: d.y + o * 0.5, t: -i * gap, dur: mf.time }); }
         } else {
           fxBurst(el, a.x + ux * 12, a.y + uy * 12, 6, 0.6, dir);
           state.fx.push({ k: 'proj', el, x0: a.x + ux * 10, y0: a.y + uy * 10, x1: d.x, y1: d.y, arc: 0, t: 0, dur });
@@ -2938,11 +2953,11 @@
         await sleep(hold);
         Sfx.play(heavy ? 'swingHeavy' : 'swing', el);
         await tween(4, p => { if (p > 0.5) frame(1); pose(-4 + (reach + 4) * ease(p), z * (1 - p)); });
-        if (sheet && !PUNCHERS.has(atk.classId || atk.defId)) state.fx.push({ k: 'arc', el, x: a.x + ux * reach, y: a.y + uy * reach, left: vx < 0, r: hexSize * 1.25, t: 0, dur: 0.22 });
+        if (sheet && !PUNCHERS.has(atk.classId || atk.defId)) state.fx.push({ k: 'arc', el, x: a.x + ux * reach, y: a.y + uy * reach, left: vx < 0, r: bodySize * 1.25, t: 0, dur: 0.22 });
         end = reach;
       }
       state.hitFrom = { x: a.x, t: performance.now() };              // 맞은 쪽이 밀려날 방향
-      if (cast) { state.fx.push({ k: 'burst', kind: cast.kind, x: d.x, y: d.y + hexSize * 0.86, t: 0, dur: 0.62 }); shake(6); }
+      if (cast) { state.fx.push({ k: 'burst', kind: cast.kind, x: d.x, y: d.y + bodySize * 0.86, t: 0, dur: 0.62 }); shake(6); }
       onHit({ x: d.x, y: d.y, a: Math.atan2(vy, vx) });
       state.freezeUntil = performance.now() + HIT_STOP; state.freezeId = def.id;
       await sleep(HIT_STOP);
@@ -3450,10 +3465,10 @@
       if (tile) focusOnTile(tile.q, tile.r);
       await sleep(820); if (stale()) return;
       const spot = tile || state.map.get(hexKey(u.q, u.r)), c = hexToPixel(spot.q, spot.r, spot.height), me = unitCenter(u), hit = sk.targetType === 'enemy' || id === 'mage';
-      const side = me.x <= c.x ? -1 : 1, gx = c.x + side * hexSize * (hit ? 1.25 : 0.9);
+      const side = me.x <= c.x ? -1 : 1, gx = c.x + side * bodySize * (hit ? 1.25 : 0.9);
       const g = state.ghost = { id, x: gx, y: c.y, left: side > 0, a: 0, frame: -1 };
       for (let i = 1; i <= 5; i++) { g.a = i / 5; await sleep(16); }
-      if (hit) { g.frame = 0; await sleep(130); g.frame = 1; for (let i = 1; i <= 4; i++) { g.x = gx - side * hexSize * 0.55 * i / 4; await sleep(16); } }
+      if (hit) { g.frame = 0; await sleep(130); g.frame = 1; for (let i = 1; i <= 4; i++) { g.x = gx - side * bodySize * 0.55 * i / 4; await sleep(16); } }
       if (stale()) return;
       const ok = await sk.execute(u, tile, skillCtx);
       if (stale()) return;
@@ -4623,7 +4638,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
           }
           const e = hexToPixel(o.cells[o.cells.length - 1].q, o.cells[o.cells.length - 1].r, o.cells[o.cells.length - 1].height);
           const ang = Math.atan2(e.x - p.x, -(e.y - p.y)); drawColumnAt(p.x, p.y, ang * (0.55 + 0.1 * Math.sin(state.animTime * 7)), 0.45);
-          for (const h of o.hits) { const c = unitCenter(h.e); label(`💥-${h.dmg}${h.ko ? ' KO' : ''}`, c.x, c.y - hexSize * 0.2, h.e.team === u.team ? '#9f1239' : '#9a3412', '#fdba74', 14); }
+          for (const h of o.hits) { const c = unitCenter(h.e); label(`💥-${h.dmg}${h.ko ? ' KO' : ''}`, c.x, c.y - bodySize * 0.2, h.e.team === u.team ? '#9f1239' : '#9a3412', '#fdba74', 14); }
         } else {
           const y = p.y - hexSize * (CRYSTAL_MAPS.has(state.mapId) ? 1.25 : 2.15) - Math.abs(Math.sin(state.animTime * 3)) * 3;
           label(foe.length ? `💥 -${foe.reduce((n, h) => n + h.dmg, 0)}` : '💥', p.x, y, foe.length ? '#c2410c' : 'rgba(15,23,42,0.85)', foe.length ? '#fde68a' : '#fb923c');
@@ -4679,8 +4694,8 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
         ctx.save();
         ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
         // 높은 칸은 돌 블록을 쌓아 절벽을 채우고, 맵 가장자리는 떠 있는 섬처럼 아래로 더 두껍게
-        const deep = t.edge ? 34 : 0;
-        if (deep) for (let off = t.height * ELEV_STEP + deep; off > t.height * ELEV_STEP; off -= 12) ctx.drawImage(darkBlock(tileSheet), dx, dy + off, dw, dh);
+        const deep = t.edge ? 50 : 0;
+        if (deep) for (let off = t.height * ELEV_STEP + deep; off > t.height * ELEV_STEP; off -= 18) ctx.drawImage(darkBlock(tileSheet), dx, dy + off, dw, dh);
         for (let off = t.height * ELEV_STEP; off > 0; off -= ELEV_STEP) ctx.drawImage(tileSheet, cw, 0, cw, ch, dx, dy + off, dw, dh);
         ctx.drawImage(tileSheet, col * cw, row * ch, cw, ch, dx, dy, dw, dh);
         ctx.restore();
@@ -4798,7 +4813,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
     };
     const DEFAULT_FIT = { x: 0.5, y: 0.95, h: 0.9, size: 1.9 };
     const fitOf = key => SPRITE_FIT[key] || DEFAULT_FIT;
-    const spriteHeight = key => Math.max(24, hexSize) * fitOf(key).size;
+    const spriteHeight = key => Math.max(24, bodySize) * fitOf(key).size;
     // 떠 있는 모습으로 그리는 유닛(연출일 뿐, 비행 규칙은 isFlying)
     const HOVER = new Set(['nix', 'undine', 'imp', 'ifrit', 'harpy', 'griffin', 'eclipse']);
     const shadeCache = new Map();
@@ -4849,7 +4864,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
 
     // 지금 차례인 캐릭터: 바닥에서 퍼지는 고리와 빛기둥(내 편 금색, 적 붉은색)
     function drawTurnAura(x, y, mine) {
-      const c = mine ? '253,224,71' : '251,113,133', w = hexSize * 0.62, h = hexSize * 2.3, k = 0.75 + 0.25 * Math.sin(state.animTime * 4);
+      const c = mine ? '253,224,71' : '251,113,133', w = bodySize * 0.62, h = bodySize * 2.3, k = 0.75 + 0.25 * Math.sin(state.animTime * 4);
       ctx.save();
       const g = ctx.createLinearGradient(0, y, 0, y - h);
       g.addColorStop(0, `rgba(${c},${0.62 * k})`); g.addColorStop(1, `rgba(${c},0)`);
@@ -4858,7 +4873,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       ctx.translate(x, y); ctx.scale(1, ISO_Y);
       for (const o of [0, 0.5]) {
         const p = (state.animTime * 0.8 + o) % 1;
-        ctx.strokeStyle = `rgba(${c},${(1 - p) * 0.95})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, hexSize * (0.6 + p * 0.75), 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = `rgba(${c},${(1 - p) * 0.95})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, bodySize * (0.6 + p * 0.75), 0, Math.PI * 2); ctx.stroke();
       }
       ctx.restore();
     }
@@ -4866,8 +4881,8 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
     function drawTurnSpot() {
       const u = getUnitById(state.activeId), t = (performance.now() - (state.turnAt || -1e9)) / TURN_SPOT_MS;
       if (!u || t >= 1 || state.gameOver || u.striking) return;
-      const c = unitCenter(u), x = u.animActive ? u.animX : c.x, y = u.animActive ? u.animY - hexSize * 0.7 : c.y, a = (u.team === 'player' ? 0.62 : 0.4) * Math.min(1, (1 - t) * 2.2) * Math.min(1, t * 8);
-      const g = ctx.createRadialGradient(x, y, hexSize * 1.1, x, y, hexSize * 3.2);
+      const c = unitCenter(u), x = u.animActive ? u.animX : c.x, y = u.animActive ? u.animY - bodySize * 0.7 : c.y, a = (u.team === 'player' ? 0.62 : 0.4) * Math.min(1, (1 - t) * 2.2) * Math.min(1, t * 8);
+      const g = ctx.createRadialGradient(x, y, bodySize * 1.1, x, y, bodySize * 3.2);
       g.addColorStop(0, 'rgba(4,6,18,0)'); g.addColorStop(1, `rgba(4,6,18,${a})`);
       const W = viewW / camera.zoom, H = viewH / camera.zoom;
       ctx.fillStyle = g; ctx.fillRect(-camera.x / camera.zoom - W, -camera.y / camera.zoom - H, W * 2, H * 2);
@@ -4890,7 +4905,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       const jit = stopped || flash > 0 ? Math.sin(performance.now() * 0.09) * 3 * (stopped ? 1 : flash) : 0; // 맞은 뒤 미세한 흔들림
       const hk = u.animActive || u.striking ? 0 : Math.max(0, ((u.hitUntil || 0) - performance.now()) / HIT_POSE_MS); // 1→0
       const reel = Math.sin(Math.min(1, (1 - hk) * 1.6) * Math.PI) * (hk > 0 ? 1 : 0) * (u.hitDir || 1);               // 뒤로 밀렸다가 돌아옴
-      const drawX = base.x + (u.lx || 0) + jit + reel * hexSize * 0.14;
+      const drawX = base.x + (u.lx || 0) + jit + reel * bodySize * 0.14;
       const footY = base.y + (u.ly || 0) - (u.hopZ || 0), drawY = footY - lift;
 
       // 그림자
@@ -4898,21 +4913,21 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       const air = lift + (u.hopZ || 0), sh = Math.max(0.55, 1 - air * 0.028); // 높이 뜰수록 그림자가 작고 옅어짐
       ctx.fillStyle = `rgba(10,6,14,${(0.52 * sh).toFixed(3)})`;
       ctx.beginPath();
-      ctx.ellipse(base.x + (u.lx || 0), base.y + 3, hexSize * 0.46 * sh, hexSize * 0.22 * sh, 0, 0, Math.PI * 2);
+      ctx.ellipse(base.x + (u.lx || 0), base.y + 3, bodySize * 0.46 * sh, bodySize * 0.22 * sh, 0, 0, Math.PI * 2);
       ctx.fill();
 
       // 속성 오라 & 진영 링
       ctx.translate(base.x + (u.lx || 0), base.y + 2);
       ctx.scale(1, ISO_Y);
       ctx.fillStyle = aura.glow;
-      ctx.beginPath(); ctx.arc(0, 0, hexSize * 0.58, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 0, bodySize * 0.58, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = isSelected ? '#fef08a' : teamCol;
       ctx.lineWidth = isSelected ? 3 : 2;
       ctx.stroke();
       // 바라보는 방향 표시(측면/후면 판정용)
       ctx.rotate(DIR_ANGLES[viewDir(u.facing)] || 0);
       ctx.fillStyle = ctx.strokeStyle;
-      ctx.beginPath(); ctx.moveTo(hexSize * 0.86, 0); ctx.lineTo(hexSize * 0.6, -hexSize * 0.2); ctx.lineTo(hexSize * 0.6, hexSize * 0.2); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(bodySize * 0.86, 0); ctx.lineTo(bodySize * 0.6, -bodySize * 0.2); ctx.lineTo(bodySize * 0.6, bodySize * 0.2); ctx.closePath(); ctx.fill();
       ctx.restore();
 
       if (u.id === state.activeId && !state.gameOver) drawTurnAura(base.x + (u.lx || 0), base.y + 2, u.team === 'player');
@@ -4932,7 +4947,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       ctx.restore();
 
       // HP 바 & 왕관
-      const barW = Math.max(24, hexSize * 0.9), barH = 4;
+      const barW = Math.max(24, bodySize * 0.9), barH = 4;
       const barX = drawX - barW / 2, barY = extSprite ? footY - (hover ? 12 : 0) - spriteHeight(spriteKey) - 3 : drawY - 34 * (pxScale / 3.2);
       const r = Math.max(0, Math.min(1, u.hp / u.maxHp));
       ctx.fillStyle = 'rgba(15,23,42,0.9)'; ctx.fillRect(barX - 1, barY - 1, barW + 2, barH + 2);
@@ -5046,7 +5061,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       drawFx(frozen ? 0 : dt);
       if (state.ghost) { // 부른 동료
         const g = state.ghost, key = CLASS_TO_SPRITE_KEY[g.id] && g.id, sh = SpriteManager.get('attacks', key), im = SpriteManager.get('sprites', key);
-        ctx.save(); ctx.globalAlpha = g.a; ctx.fillStyle = 'rgba(253,224,71,.35)'; ctx.beginPath(); ctx.ellipse(g.x, g.y + 3, hexSize * 0.6, hexSize * 0.3, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.save(); ctx.globalAlpha = g.a; ctx.fillStyle = 'rgba(253,224,71,.35)'; ctx.beginPath(); ctx.ellipse(g.x, g.y + 3, bodySize * 0.6, bodySize * 0.3, 0, 0, Math.PI * 2); ctx.fill();
         if (g.frame >= 0 && sh) drawAttackFrame(sh, key, g.x, g.y + 4, g.left, g.frame, 0); else if (im) drawSprite(im, key, g.x, g.y + 4, g.left, 1, 1, 0);
         ctx.restore();
       }
@@ -5150,6 +5165,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       });
     }
     function updateHUD() {
+      if (splitView.matches && !summonMenu.classList.contains('hidden')) renderSummonMenu(); // 분할 화면에선 전장을 눌러 상태가 바뀔 수 있음
       saveSoon();
       updatePower(); updateWindPill(); updateCoachBar();
       const pm = state.units.find(u => u.hp > 0 && u.team === 'player' && u.isMaster);
@@ -5271,7 +5287,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
     // 행동 메뉴 자리: 오른쪽·왼쪽(세로)·위·아래(가로) 중 캐릭터, 적, 이동할 칸을 가장 덜 가리는 곳
     const menuSpot = { id: null, side: null, at: 0 };
     function menuRects(u, x, y) {
-      const n = commandMenu.querySelectorAll('button:not(.hidden)').length, r = hexSize * camera.zoom;
+      const n = commandMenu.querySelectorAll('button:not(.hidden)').length, r = bodySize * camera.zoom;
       const side = r * 0.75 + 8, up = r * 1.3 + 44, down = r * 1.15 + 6; // 캐릭터 몸통(체력 바 포함)과의 간격
       const cw = 132, ch = n * 46, rw = Math.min(viewW - 12, n * 112), rh = 46;
       const fit = (v, size, lo, hi) => Math.max(lo, Math.min(hi - size, v));
@@ -5281,7 +5297,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       return out;
     }
     function menuCost(u, x, y, o) {
-      const r = hexSize * camera.zoom, z = camera.zoom;
+      const r = bodySize * camera.zoom, z = camera.zoom;
       const over = (l, t, w, h) => Math.max(0, Math.min(o.l + o.w, l + w) - Math.max(o.l, l)) * Math.max(0, Math.min(o.t + o.h, t + h) - Math.max(o.t, t)) / (w * h); // 가려지는 비율
       let c = o.off * 0.02 + over(x - r * 0.6, y - r * 1.3, r * 1.2, r * 2.2) * 40;
       c += over(settings.mapSide === 'left' ? 0 : viewW - 82, viewH - 76, 82, 76) * 3; // 미니맵
@@ -5320,6 +5336,7 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
     }
 
     // ---- 소환 메뉴 ----
+    const splitView = matchMedia('(min-width:700px) and (min-height:600px)'); // 넓은 화면: 전장과 창을 나눠 보여 줌
     function summonBlock(d) { // 지금 소환할 수 없는 이유 (없으면 '')
       const a = getUnitById(state.activeId), lack = summonCost('player', d) - state.playerMp;
       if (!state.decks.player.includes(d.id)) return '이번 덱에 없는 정령이에요';
@@ -5332,6 +5349,8 @@ t.innerHTML = manual ? '✋ 내가 두는 중' : C.take ? '✋ 다음 차례 받
       hideInfo(); renderSummonMenu();
       summonMenu.classList.remove('hidden');
       document.getElementById('summonDetail').scrollTop = 0;
+      const a = getUnitById(state.activeId);
+      if (splitView.matches && a) { resizeCanvas(); focusOnTile(a.q, a.r); }
     }
     function renderSummonMenu() {
       const inc = mpIncome('player'), sign = v => (v < 0 ? v : '+' + v);
