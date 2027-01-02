@@ -21,6 +21,10 @@ try:
         for i,w in enumerate((350,500,600)):
             g.wait_for_timeout(w);
             if path=='/hexa-aether/':g.screenshot(path=f'lg{i}.png')
+        if path=='/hexa-aether/':
+            from PIL import Image
+            h=Image.open('lg1.png').convert('RGB');W,H=h.size;box=[h.getpixel((x,y)) for x in range(0,W,7) for y in range(0,H,7) if not(W*.3<x<W*.7 and H*.4<y<H*.6)]
+            ck('로고 밖은 모두 순수 검정, 안내 글자 없음',set(box)=={(0,0,0)} and not g.locator('.jylab-hint').count(),list(set(box))[:3])
         g.wait_for_function("window.__t.end",timeout=9000);t=g.evaluate("__t");d=t['end']-t['start'];ck('길이 1.95+0.28초',2150<d<2700,f"{d:.0f}ms, {t['n']}장");g.wait_for_timeout(500)
         ck('끝나면 타이틀',g.is_visible('#page-title') and not g.is_visible('#jylab-intro') and g.evaluate("!document.documentElement.classList.contains('jylab-on')"))
         g.reload();g.wait_for_timeout(500);ck('새로 고쳐도 다시 안 나옴',not g.is_visible('#jylab-intro'))
